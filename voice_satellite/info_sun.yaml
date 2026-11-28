@@ -1,0 +1,21 @@
+# Voice Satellite – Info-Seite: Sonnenaufgang und Sonnenuntergang
+
+packages:
+  sunset_rise: !include ../common/sunset_rise.yaml
+
+script:
+  - id: update_sunrise_sunset
+    then:
+      - script.execute: update_sunset_rise
+      - script.wait: update_sunset_rise
+      - lambda: |-
+          id(display_icon) = id(my_sun_icon);
+          id(display_message1) = id(my_sunrise_time);
+          id(display_message2) = id(my_sunset_time);
+          id(display_message3).clear();
+
+  - id: !extend register_info_screens
+    then:
+      - lambda: |-
+          voice_satellite::register_info_screen(
+              id(my_idle_updater_scripts), []() { id(update_sunrise_sunset).execute(); });

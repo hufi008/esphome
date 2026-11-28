@@ -1,0 +1,28 @@
+# Voice Satellite – Info-Seite: Uhrzeit
+#
+# Der Zeitgeber wird projektseitig bereitgestellt (aktuell Home Assistant).
+# Diese Infoseite benötigt nur die ESPHome-Time-Schnittstelle.
+
+script:
+  - id: update_time
+    then:
+      - lambda: |-
+          id(display_icon) = id(my_icon_time);
+          id(display_message2).clear();
+          id(display_message3).clear();
+
+          const auto now = id(my_esptime).now();
+
+          if (!now.is_valid()) {
+            id(display_message1) = "--:--";
+            ESP_LOGW("info_time", "Zeit ist noch nicht verfügbar.");
+            return;
+          }
+
+          id(display_message1) = str_snprintf("%02d:%02d", 32, now.hour, now.minute);
+
+  - id: !extend register_info_screens
+    then:
+      - lambda: |-
+          voice_satellite::register_info_screen(
+              id(my_idle_updater_scripts), []() { id(update_time).execute(); });

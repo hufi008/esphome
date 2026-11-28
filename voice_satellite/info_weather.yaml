@@ -1,0 +1,57 @@
+# Voice Satellite – Info-Seite: stündliche Wettervorhersage
+
+packages:
+  weather: !include ../common/weather.yaml
+
+globals:
+  - id: my_current_hourly_index
+    type: int
+    initial_value: '0'
+
+script:
+  - id: update_weather_hourly
+    then:
+      - script.execute:
+          id: update_weather_data
+          forecast_index: !lambda "return id(my_current_hourly_index);"
+      - script.wait: update_weather_data
+      - lambda: |-
+          id(display_icon) = id(my_weather_icon);
+
+          if (!id(my_weather_available)) {
+            id(display_message1) = "Keine Wetterdaten";
+            id(display_message2).clear();
+            id(display_message3).clear();
+            return;
+          }
+
+          static const char* weekdays[] = {
+            "Sonntag", "Montag", "Dienstag", "Mittwoch",
+            "Donnerstag", "Freitag", "Samstag"
+          };
+          const int weekday = id(my_weather_weekday);
+          const bool time_valid = id(my_esptime).now().is_valid();
+          const int today = time_valid ? id(my_esptime).now().day_of_week - 1 : -1;
+          const int day_difference = (weekday >= 0 && time_valid)
+              ? (weekday - today + 7) % 7 : -1;
+
+          const std::string day_label = day_difference == 0 ? "Heute" :
+                                        day_difference == 1 ? "Morgen" :
+                                        (weekday >= 0 ? weekdays[weekday] : "Unbekannt");
+
+          id(display_message1) = str_sprintf("%s %s",
+              day_label.c_str(), id(my_weather_hour).c_str());
+          id(display_message2) = str_sprintf("%.1f°C | %.0f%%",
+              id(my_weather_temperature), id(my_weather_precipitation));
+          id(display_message3).clear();
+
+          const size_t forecast_size =
+              id(my_forecast_repository).as<JsonArrayConst>().size();
+          id(my_current_hourly_index) = forecast_size > 0
+              ? (id(my_current_hourly_index) + 1) % forecast_size : 0;
+
+  - id: !extend register_info_screens
+    then:
+      - lambda: |-
+          voice_satellite::register_info_screen(
+              id(my_idle_updater_scripts), []() { id(update_weather_hourly).execute(); });

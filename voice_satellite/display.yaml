@@ -1,0 +1,351 @@
+# API-Verbindungsstatus: Symbol und Connect-/Disconnect-Sounds aktualisieren.
+# api_id ist bereits in der gemeinsamen Basis-Konfiguration deklariert.
+api:
+  on_client_connected:
+    - lambda: |-
+        // id(play_ui_sound).execute(id(my_snd_connect));
+    - script.execute: update_symbols
+  on_client_disconnected:
+    - lambda: |-
+        // id(play_ui_sound).execute(id(my_snd_disconnect));
+    - script.execute: update_symbols
+
+# WLAN-Verbindungsstatus: Symbol bei Connect und Disconnect neu bewerten.
+wifi:
+  on_connect:
+    - script.execute: update_symbols
+  on_disconnect:
+    - script.execute: update_symbols
+
+# Voice Satellite 1 – Info Screen und Display-Ausgabe
+#
+# Die Hardware-Komponenten werden in hardware.yaml deklariert und hier
+# ausschließlich um ihr funktionsbezogenes Verhalten erweitert.
+
+sensor:
+  - id: !extend my_wifi_rssi
+    on_value:
+      - script.execute: update_symbols
+
+display:
+  - id: !extend my_display
+    lambda: |-
+      // Statussymbole in der Kopfzeile (jeweils 16x16 Pixel)
+      for (int i = 0; i < 4; i++) {
+        auto *img = id(my_status_symbols)[i];
+        if (img != nullptr) {
+          it.image(112 - (i * 16), 0, img);
+        }
+      }
+
+      it.line(0, 15, 127, 15);
+      it.print(0, 0, id(my_font_medium), id(my_display_title).c_str());
+
+      int cx = 64;
+      int cy = 40;
+      int width = 128;
+      if (id(display_icon) != nullptr) {
+        it.image(1, 21, id(display_icon));
+        cx += 16;
+        width -= 32;
+      }
+
+      const uint32_t now_ms = millis();
+      if (id(display_message3).empty() && id(display_message2).empty()) {
+        voice_satellite::scroll_marquee(it, cx, cy, width, id(my_font_huge),
+                                        id(display_message1), TextAlign::CENTER, now_ms);
+      } else if (id(display_message3).empty()) {
+        voice_satellite::scroll_marquee(it, cx, cy - 10, width, id(my_font_large),
+                                        id(display_message1), TextAlign::CENTER, now_ms);
+        voice_satellite::scroll_marquee(it, cx, cy + 10, width, id(my_font_large),
+                                        id(display_message2), TextAlign::CENTER, now_ms);
+      } else {
+        voice_satellite::scroll_marquee(it, cx, cy - 13, width, id(my_font_medium),
+                                        id(display_message1), TextAlign::CENTER, now_ms);
+        voice_satellite::scroll_marquee(it, cx, cy, width, id(my_font_medium),
+                                        id(display_message2), TextAlign::CENTER, now_ms);
+        voice_satellite::scroll_marquee(it, cx, cy + 13, width, id(my_font_medium),
+                                        id(display_message3), TextAlign::CENTER, now_ms);
+      }
+
+      // Fortschrittsbalken des aktuellen Info-Slots am unteren Displayrand.
+      if (id(my_info_page_show_progress)) {
+        const int bar_width = (int) (128.0f * id(my_info_page_progress));
+        it.filled_rectangle(0, 62, bar_width, 2);
+      }
+
+globals:
+  - id: my_status_symbols
+    type: 'image::Image*[4]'
+    initial_value: '{nullptr, nullptr, nullptr, nullptr}'
+  - id: my_voice_assistant_connected
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+
+  # Gemeinsamer Textpuffer für alle drei Display-Zeilen.
+  - id: my_display_title
+    type: std::string
+    initial_value: '"BOOT"'
+  - id: display_message1
+    type: std::string
+    initial_value: '"Voice Satellite 1"'
+  - id: display_message2
+    type: std::string
+    initial_value: '"Initialisierung"'
+  - id: display_message3
+    type: std::string
+    initial_value: '""'
+
+  # Icon passend zum aktuell gerenderten Inhalt.
+  - id: display_icon
+    type: 'image::Image*'
+    initial_value: 'nullptr'
+
+  - id: my_idle_updater_scripts
+    type: 'std::vector<std::function<void()>>'
+    initial_value: 'std::vector<std::function<void()>>()'
+  - id: my_idle_updater_index
+    type: size_t
+    restore_value: no
+    initial_value: '0'
+
+  # Fortschritt und Laufzeit des aktuellen Info-Slots.
+  - id: my_info_page_elapsed
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+  - id: my_info_page_initialized
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: my_info_page_progress
+    type: float
+    restore_value: no
+    initial_value: '0.0f'
+  - id: my_info_page_show_progress
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: my_info_timer_active
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+
+  # Aufbereitete Anzeigetexte der aktiven Timer.
+  - id: my_timer_message1
+    type: std::string
+    initial_value: '" "'
+  - id: my_timer_message2
+    type: std::string
+    initial_value: '" "'
+  - id: my_timer_message3
+    type: std::string
+    initial_value: '" "'
+  - id: my_info_pages_allowed
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+
+number:
+  - platform: template
+    id: my_page_info_duration
+    name: "Info Speed"
+    entity_category: config
+    min_value: 5
+    max_value: 300
+    step: 15
+    initial_value: 60
+    optimistic: true
+    restore_value: true
+
+script:
+  # Aktualisiert ausschließlich die Statussymbole (gelber Bereich).
+  - id: update_symbols
+    mode: restart
+    then:
+      - lambda: |-
+          id(my_status_symbols)[0] =
+            !id(wifi_id).is_connected() ? nullptr :
+            id(my_wifi_rssi).state > -55 ? id(my_symbol_wifi_4) :
+            id(my_wifi_rssi).state > -65 ? id(my_symbol_wifi_3) :
+            id(my_wifi_rssi).state > -75 ? id(my_symbol_wifi_2) :
+                                           id(my_symbol_wifi_1);
+          id(my_status_symbols)[1] =
+            id(my_microphone).get_mute_state() ? id(my_symbol_deaf) :
+            id(my_voice_assistant_connected) ? id(my_symbol_va) :
+            id(api_id).is_connected() ? id(my_symbol_api) : nullptr;
+
+          id(my_status_symbols)[2] =
+            id(my_va_player).is_muted() ? id(my_symbol_mute) :
+            id(my_va_player).state == media_player::MEDIA_PLAYER_STATE_ANNOUNCING ? id(my_symbol_mp_announce) :
+            id(my_va_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING ? id(my_symbol_mp_play) :
+            id(my_va_player).state == media_player::MEDIA_PLAYER_STATE_PAUSED ? id(my_symbol_mp_pause) :
+            id(my_va_player).state == media_player::MEDIA_PLAYER_STATE_IDLE ? id(my_symbol_mp_idle) :
+            nullptr;
+
+          id(my_status_symbols)[3] = nullptr;
+      - component.update: my_display
+
+  # Zentrale Prioritätsauflösung für den Display-Inhalt (blauer Bereich).
+  - id: update_content
+    mode: restart
+    then:
+      - lambda: |-
+          id(my_display_title).clear();
+          id(display_message1).clear();
+          id(display_message2).clear();
+          id(display_message3).clear();
+          id(display_icon) = nullptr;
+
+          switch (id(my_overlay_mode)) {
+            case OverlayMode::VOLUME:
+              id(display_icon) = id(my_icon_volume);
+              id(my_display_title) = "VOLUME";
+              id(display_message1) = str_sprintf("%.0f %% Vol", id(my_va_player).volume * 100.0f);
+              break;
+
+            case OverlayMode::ERROR:
+              id(display_icon) = id(my_icon_error);
+              id(my_display_title) = "ERROR";
+              id(display_message1) = "Voice Assistant";
+              id(display_message2) = "Fehler";
+              break;
+
+            case OverlayMode::ALARM:
+              id(display_icon) = id(my_icon_alarm);
+              id(my_display_title) = "ALARM";
+              id(display_message1) = "Timer beendet";
+              id(display_message2) = " ";
+              break;
+
+            case OverlayMode::NONE:
+              switch (id(my_assist_mode)) {
+                case AssistMode::LISTEN:
+                  id(display_icon) = id(my_icon_listen);
+                  id(my_display_title) = "ASSIST";
+                  id(display_message1) = "höre";
+                  id(display_message2) = " ";
+                  break;
+
+                case AssistMode::THINK:
+                  id(display_icon) = id(my_icon_think);
+                  id(my_display_title) = "ASSIST";
+                  id(display_message1) = "denke";
+                  id(display_message2) = " ";
+                  break;
+
+                case AssistMode::ANNOUNCE:
+                  id(display_icon) = id(my_icon_announce);
+                  id(my_display_title) = "ASSIST";
+                  id(display_message1) = "antworte";
+                  id(display_message2) = " ";
+                  break;
+
+                case AssistMode::NONE:
+                  switch (id(my_content_mode)) {
+                    case ContentMode::BOOT:
+                      id(display_icon) = id(my_icon_boot);
+                      id(my_display_title) = "BOOT";
+                      id(display_message1) = str_sprintf("PRO: %s", ESPHOME_PROJECT_VERSION);
+                      id(display_message2) = str_sprintf("IDF: %s", esp_get_idf_version());
+                      id(display_message3) = str_sprintf("ESP: %s", ESPHOME_VERSION);
+                      break;
+
+                    case ContentMode::IDLE:
+                      if (id(my_info_timer_active)) {
+                        id(display_icon) = id(my_icon_timer);
+                        id(my_display_title) = "TIMER";
+                        id(display_message1) = id(my_timer_message1);
+                        id(display_message2) = id(my_timer_message2);
+                        id(display_message3) = id(my_timer_message3);
+                      } else {
+                        id(my_display_title) = "INFO";
+                        id(my_info_page_initialized) = false;
+                      }
+                      break;
+
+                    case ContentMode::PLAY:
+                      id(display_icon) = id(my_icon_play);
+                      id(my_display_title) = "PLAYER";
+                      id(display_message1) = "Wiedergabe";
+                      break;
+
+                    case ContentMode::PAUSE:
+                      id(display_icon) = id(my_icon_pause);
+                      id(my_display_title) = "PLAYER";
+                      id(display_message1) = "Pausiert";
+                      break;
+
+                    case ContentMode::SHUTDOWN:
+                      id(display_icon) = id(my_icon_unknown);
+                      id(my_display_title) = "SYSTEM";
+                      id(display_message1) = "Abschaltung";
+                      break;
+                  }
+                  break;
+              }
+              break;
+          }
+
+          ESP_LOGD("display", "render: %s | %s | %s | %s",
+                   id(my_display_title).c_str(),
+                   id(display_message1).c_str(),
+                   id(display_message2).c_str(),
+                   id(display_message3).c_str());
+      - component.update: my_display
+
+# Prüfung und Aktualisierung einmal pro Sekunde.
+# Die normale Seite wechselt erst nach Ablauf ihrer eingestellten Anzeigedauer.
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          id(my_info_pages_allowed) = false;
+
+          if (id(my_content_mode) != ContentMode::IDLE ||
+              id(my_assist_mode) != AssistMode::NONE ||
+              id(my_overlay_mode) != OverlayMode::NONE) {
+            id(my_info_page_show_progress) = false;
+            return;
+          }
+
+          if (id(my_info_timer_active)) {
+            id(my_info_page_show_progress) = false;
+            return;
+          }
+
+          id(my_info_pages_allowed) = true;
+      - if:
+          condition:
+            lambda: return id(my_info_pages_allowed);
+          then:
+            - lambda: |-
+                const size_t count = id(my_idle_updater_scripts).size();
+                if (count == 0) {
+                  id(my_info_page_show_progress) = false;
+                  return;
+                }
+
+                const uint32_t duration = (uint32_t) id(my_page_info_duration).state;
+                if (duration == 0) return;
+
+                if (!id(my_info_page_initialized)) {
+                  id(my_idle_updater_index) %= count;
+                  id(my_idle_updater_scripts)[id(my_idle_updater_index)]();
+                  id(my_info_page_initialized) = true;
+                  id(my_info_page_elapsed) = 0;
+                } else {
+                  id(my_info_page_elapsed)++;
+                  if (id(my_info_page_elapsed) >= duration) {
+                    id(my_idle_updater_index) =
+                        (id(my_idle_updater_index) + 1) % count;
+                    id(my_idle_updater_scripts)[id(my_idle_updater_index)]();
+                    id(my_info_page_elapsed) = 0;
+                  }
+                }
+
+                id(my_info_page_progress) =
+                    (float) id(my_info_page_elapsed) / (float) duration;
+                id(my_info_page_show_progress) = true;
+            - component.update: my_display

@@ -1,207 +1,205 @@
 # common/weather.yaml
+#
+# Stellt die stündliche Wettervorhersage und passende Icons bereit.
+# Aufruf: script.execute mit Parameter forecast_index
+# Ergebnisse: my_weather_weekday, my_weather_hour,
+#             my_weather_temperature, my_weather_precipitation,
+#             my_weather_icon, my_weather_available
+#
+# Die Auswahl und Rotation des Forecast-Eintrags übernimmt der aufrufende Adapter.
 
 image:
   # Sonnig / Klar
   - platform: file
     file: mdi:weather-sunny
-    id: icon_weather_sunny
+    id: my_icon_weather_sunny
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:weather-night
-    id: icon_weather_clear_night
+    id: my_icon_weather_clear_night
     type: binary
     resize: 32x32
 
   # Bewölkung
   - platform: file
     file: mdi:weather-partly-cloudy
-    id: icon_weather_partlycloudy
+    id: my_icon_weather_partlycloudy
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:weather-cloudy
-    id: icon_weather_cloudy
+    id: my_icon_weather_cloudy
     type: binary
     resize: 32x32
 
-  # Nebel / Dunst
+  # Nebel
   - platform: file
     file: mdi:weather-fog
-    id: icon_weather_fog
+    id: my_icon_weather_fog
     type: binary
     resize: 32x32
 
   # Regen
   - platform: file
     file: mdi:weather-pouring
-    id: icon_weather_pouring
+    id: my_icon_weather_pouring
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:weather-rainy
-    id: icon_weather_rainy
+    id: my_icon_weather_rainy
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:weather-hail
-    id: icon_weather_hail
+    id: my_icon_weather_hail
     type: binary
     resize: 32x32
 
   # Schnee
   - platform: file
     file: mdi:weather-snowy
-    id: icon_weather_snowy
+    id: my_icon_weather_snowy
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:weather-snowy-rainy
-    id: icon_weather_snowy_rainy
+    id: my_icon_weather_snowy_rainy
     type: binary
     resize: 32x32
 
   # Gewitter / Wind
   - platform: file
     file: mdi:weather-lightning
-    id: icon_weather_lightning
+    id: my_icon_weather_lightning
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:weather-lightning-rainy
-    id: icon_weather_lightning_rainy
+    id: my_icon_weather_lightning_rainy
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:weather-windy
-    id: icon_weather_windy
+    id: my_icon_weather_windy
     type: binary
     resize: 32x32
 
   # Ausnahme / Unbekannt
   - platform: file
     file: mdi:weather-sunny-off
-    id: icon_weather_exceptional
+    id: my_icon_weather_exceptional
     type: binary
     resize: 32x32
 
-
-esphome:
-  includes:
-    - "<sstream>"
-  on_boot:
-    - priority: 250
-      then:
-      - lambda: |-
-          ESP_LOGD(__FILE__, "Register Updater Scripts");
-          id(idle_updater_scripts).push_back([]() { id(update_weather_hourly).execute(); });
-
 globals:
-  - id: forcast_repository
+  - id: my_forecast_repository
     type: JsonDocument
     initial_value: 'JsonDocument()'
+  - id: my_weather_weekday
+    type: int
+    initial_value: '-1'
+  - id: my_weather_hour
+    type: std::string
+    initial_value: '""'
+  - id: my_weather_temperature
+    type: float
+    initial_value: '0.0f'
+  - id: my_weather_precipitation
+    type: float
+    initial_value: '0.0f'
+  - id: my_weather_icon
+    type: 'image::Image*'
+    initial_value: 'nullptr'
+  - id: my_weather_available
+    type: bool
+    initial_value: 'false'
 
 interval:
   - interval: 30min
-    startup_delay: 5sec      
-    then: 
-      homeassistant.action:
-        action: weather.get_forecasts
-        data:
-          entity_id: weather.forecast_home
-          type: hourly
-        capture_response: true
-        response_template: >-
-          [
-            {% for h in response['weather.forecast_home']['forecast'] %}
-              {
-                "wday": {{ as_local(as_datetime(h.datetime)).strftime('%w') }},
-                "hour": "{{ as_local(as_datetime(h.datetime)).strftime('%H:%M') }}",
-                "cond": "{{ h.condition }}",
-                "temp": {{ h.temperature | default(0) }},
-                "prec": {{ h.precipitation_probability | default(0) }}
-              }{% if not loop.last %},{% endif %}
-            {% endfor %}
-          ]
-
-        on_success:
-          - lambda: |-
-              // 1. Tiefe Kopie in die globale Variable
-              id(forcast_repository) = response["response"];
-              
-              // 2. Offizielle Längenabfrage des Arrays im globalen Dokument
-              ESP_LOGD(__FILE__, "forcast_repository %zu items received.", id(forcast_repository).size());
-              
-              // 3. Schreibgeschützte Ansicht für die Schleife generieren
-              JsonArrayConst forecast = id(forcast_repository).as<JsonArrayConst>();
-              
-              // 4. Jedes Item mit den gekürzten Schlüsseln auslesen und loggen
-              size_t idx = 0;
-              for (JsonObjectConst hour_data : forecast) {
-                int wday         = hour_data["wday"].is<int>() ? hour_data["wday"].as<int>() : 0;
-                std::string hour = hour_data["hour"].is<std::string>() ? hour_data["hour"].as<std::string>() : "00:00";
-                std::string cond = hour_data["cond"].is<std::string>() ? hour_data["cond"].as<std::string>() : "Unbekannt";
-                float temp       = hour_data["temp"].is<float>() ? hour_data["temp"].as<float>() : 0.0;
-                float prec       = hour_data["prec"].is<float>() ? hour_data["prec"].as<float>() : 0.0;
-                
-                // Kompakte tabellarische Zeile im ESPHome-Log ausgeben
-                ESP_LOGD(__FILE__, "[#%02zu] WDay: %d | Zeit: %s | Cond: %-15s | Temp: %5.1f°C | Regen: %3.0f%%", 
-                          idx, wday, hour.c_str(), cond.c_str(), temp, prec);
-                idx++;
-              }
-
-              ESP_LOGD(__FILE__, "--- Ende Wetter-Forecast ---");
+    startup_delay: 5sec
+    then:
+      - homeassistant.action:
+          action: weather.get_forecasts
+          data:
+            entity_id: ${weather_entity}
+            type: hourly
+          capture_response: true
+          response_template: >-
+            [
+              {% for h in response['${weather_entity}']['forecast'] %}
+                {
+                  "wday": {{ as_local(as_datetime(h.datetime)).strftime('%w') }},
+                  "hour": "{{ as_local(as_datetime(h.datetime)).strftime('%H:%M') }}",
+                  "cond": "{{ h.condition }}",
+                  "temp": {{ h.temperature | default(0) }},
+                  "prec": {{ h.precipitation_probability | default(0) }}
+                }{% if not loop.last %},{% endif %}
+              {% endfor %}
+            ]
+          on_success:
+            - lambda: |-
+                id(my_forecast_repository) = response["response"];
+                ESP_LOGD("weather", "%zu forecast items received.",
+                         id(my_forecast_repository).size());
+          on_error:
+            - lambda: |-
+                id(my_forecast_repository).clear();
+                ESP_LOGE("weather", "weather.get_forecasts action failed.");
 
 script:
-  - id: update_weather_hourly
+  - id: update_weather_data
+    parameters:
+      forecast_index: int
     then:
       - lambda: |-
-          static const char* weekdays[] = {"Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"};
-          static const std::map<std::string, esphome::image::Image*> weather_icon_map = {
-            {"sunny",           id(icon_weather_sunny)},
-            {"clear-night",     id(icon_weather_clear_night)},
-            {"partlycloudy",    id(icon_weather_partlycloudy)},
-            {"cloudy",          id(icon_weather_cloudy)},
-            {"fog",             id(icon_weather_fog)},
-            {"pouring",         id(icon_weather_pouring)},
-            {"rainy",           id(icon_weather_rainy)},
-            {"hail",            id(icon_weather_hail)},
-            {"snowy",           id(icon_weather_snowy)},
-            {"snowy-rainy",     id(icon_weather_snowy_rainy)},
-            {"lightning",       id(icon_weather_lightning)},
-            {"lightning-rainy", id(icon_weather_lightning_rainy)},
-            {"windy",           id(icon_weather_windy)},
-            {"windy-variant",   id(icon_weather_windy)}
+          static const char* conditions[] = {
+            "sunny", "clear-night", "partlycloudy", "cloudy", "fog",
+            "pouring", "rainy", "hail", "snowy", "snowy-rainy",
+            "lightning", "lightning-rainy", "windy", "windy-variant",
+            "exceptional"
+          };
+          static esphome::image::Image* icons[] = {
+            id(my_icon_weather_sunny), id(my_icon_weather_clear_night),
+            id(my_icon_weather_partlycloudy), id(my_icon_weather_cloudy),
+            id(my_icon_weather_fog), id(my_icon_weather_pouring),
+            id(my_icon_weather_rainy), id(my_icon_weather_hail),
+            id(my_icon_weather_snowy), id(my_icon_weather_snowy_rainy),
+            id(my_icon_weather_lightning), id(my_icon_weather_lightning_rainy),
+            id(my_icon_weather_windy), id(my_icon_weather_windy),
+            id(my_icon_weather_exceptional)
           };
 
-          static size_t current_hourly_index = 0;
-          JsonArrayConst forecast = id(forcast_repository).as<JsonArrayConst>();
-          if (current_hourly_index >= forecast.size()) { current_hourly_index = 0; }
-          JsonObjectConst hour_data = forecast[current_hourly_index].as<JsonObjectConst>();
+          JsonArrayConst forecast = id(my_forecast_repository).as<JsonArrayConst>();
+          id(my_weather_available) = forecast.size() > 0;
+          id(my_weather_weekday) = -1;
+          id(my_weather_hour).clear();
+          id(my_weather_temperature) = 0.0f;
+          id(my_weather_precipitation) = 0.0f;
+          id(my_weather_icon) = id(my_icon_weather_exceptional);
 
-          ESP_LOGD(__FILE__, "update_weather_hourly %d", current_hourly_index);
+          if (forecast.size() == 0) return;
 
-          int wday = hour_data["wday"].as<int>();
-          int today_wday = id(esptime).now().day_of_week - 1; 
+          const size_t index = forecast_index >= 0 ? forecast_index : 0;
+          const size_t selected_index = index < forecast.size() ? index : 0;
+          JsonObjectConst hour_data = forecast[selected_index].as<JsonObjectConst>();
 
-          // Differenz der Wochentage berechnen (unter Berücksichtigung des Wochenwechsels)
-          int diff_days = (wday - today_wday + 7) % 7;
+          const int wday = hour_data["wday"].as<int>();
+          id(my_weather_weekday) = (wday >= 0 && wday < 7) ? wday : -1;
+          id(my_weather_hour) = hour_data["hour"].as<std::string>();
+          id(my_weather_temperature) = hour_data["temp"].as<float>();
+          id(my_weather_precipitation) = hour_data["prec"].as<float>();
 
-          std::string day_str = "";
-          if (diff_days == 0) {
-            day_str = "Heute";
-          } else if (diff_days == 1) {
-            day_str = "Morgen";
-          } else {
-            day_str = weekdays[wday];
+          const std::string condition = hour_data["cond"].as<std::string>();
+          for (size_t i = 0; i < sizeof(conditions) / sizeof(conditions[0]); i++) {
+            if (conditions[i] == condition) {
+              id(my_weather_icon) = icons[i];
+              break;
+            }
           }
 
-          std::string hour_str = hour_data["hour"].as<std::string>();
-          float temp = hour_data["temp"].as<float>();
-          float prec = hour_data["prec"].as<float>();
-
-          // Ausgabe an das Display
-          id(idle_message1) = str_sprintf("%s %s", day_str.c_str(), hour_str.c_str());
-          id(idle_message2) = str_sprintf("%.1f°C | %.0f%%", temp, prec);
-
-          current_hourly_index++;
+          ESP_LOGD("weather", "%d %s | %.1f°C | %.0f%% | %s",
+                   id(my_weather_weekday), id(my_weather_hour).c_str(),
+                   id(my_weather_temperature), id(my_weather_precipitation),
+                   condition.c_str());

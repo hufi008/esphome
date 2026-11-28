@@ -1,38 +1,53 @@
 # common/sunset_rise.yaml
-
-substitutions:
+#
+# Stellt Sonnenaufgang/-untergang und das zugehörige Icon bereit.
+# Aufruf: script.execute: update_sunset_rise
+# Ergebnisse: my_sunrise_time, my_sunset_time, my_sun_icon
 
 sun:
-  id: sun_id
+  id: my_sun
   latitude: !secret latitude
   longitude: !secret longitude
 
-text_sensor:  
+text_sensor:
   - platform: sun
-    id: sunrise_id
+    id: my_sunrise
     name: "Sonnenaufgang"
     type: sunrise
     format: "%H:%M"
-    
+
   - platform: sun
-    id: sunset_id
+    id: my_sunset
     name: "Sonnenuntergang"
     type: sunset
     format: "%H:%M"
 
-esphome:
-  on_boot:
-    - priority: 250
-      then:
-      - lambda: |-
-          ESP_LOGD(__FILE__, "Register Updater Scripts");
-          id(idle_updater_scripts).push_back([]() { id(update_sunset_rise).execute(); });
+image:
+  - platform: file
+    file: mdi:weather-sunset
+    id: my_icon_sun
+    type: binary
+    resize: 32x32
+
+globals:
+  - id: my_sunrise_time
+    type: std::string
+    initial_value: '"--:--"'
+  - id: my_sunset_time
+    type: std::string
+    initial_value: '"--:--"'
+  - id: my_sun_icon
+    type: 'image::Image*'
+    initial_value: 'nullptr'
 
 script:
   - id: update_sunset_rise
     then:
       - lambda: |-
-          ESP_LOGD(__FILE__, "update_sunset_rise");
-          id(image_icon)    = id(icon_sun);
-          id(idle_message1) = str_sprintf("%s", id(sunrise_id).state.c_str());
-          id(idle_message2) = str_sprintf("%s", id(sunset_id).state.c_str());
+          id(my_sunrise_time) = id(my_sunrise).has_state() && !id(my_sunrise).state.empty()
+              ? id(my_sunrise).state : "--:--";
+          id(my_sunset_time) = id(my_sunset).has_state() && !id(my_sunset).state.empty()
+              ? id(my_sunset).state : "--:--";
+          id(my_sun_icon) = id(my_icon_sun);
+          ESP_LOGD("sun", "Sonnenaufgang: %s | Sonnenuntergang: %s",
+                   id(my_sunrise_time).c_str(), id(my_sunset_time).c_str());

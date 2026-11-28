@@ -1,0 +1,130 @@
+# Voice Satellite 1 – Home Assistant Voice Assistant
+#
+
+micro_wake_word:
+  id: my_micro_wake_word
+  microphone:
+    microphone: my_microphone
+    bits_per_sample: 16
+    channels: 0
+    gain_factor: 4
+  models:
+    - model: okay_nabu
+      id: my_wake_word_model
+  on_wake_word_detected:
+    - voice_assistant.start:
+        wake_word: !lambda return wake_word;
+
+voice_assistant:
+  id: my_voice_assistant
+  microphone:
+    - microphone: my_microphone
+      channels: 0
+    - microphone: my_microphone
+      channels: 1
+  media_player: my_va_player
+  micro_wake_word: my_micro_wake_word
+  use_wake_word: false
+  auto_gain: 16dBFS
+  noise_suppression_level: 1
+  volume_multiplier: 2.0
+  conversation_timeout: 300s
+
+  on_client_connected:
+    - lambda: |-
+        id(my_voice_assistant_connected) = true;
+        id(update_symbols).execute();
+        id(play_ui_sound).execute(id(my_snd_connect));
+    - delay: 300ms
+    - if:
+        condition:
+          not:
+            microphone.is_muted: my_microphone
+        then:
+          - micro_wake_word.start:
+
+  on_client_disconnected:
+    - micro_wake_word.stop:
+    - lambda: |-
+        id(my_voice_assistant_connected) = false;
+        id(update_symbols).execute();
+        id(play_ui_sound).execute(id(my_snd_disconnect));
+
+  on_listening:
+    - lambda: |-
+        id(play_ui_sound).execute(id(my_snd_wake));
+        id(set_assist_mode).execute(AssistMode::LISTEN);
+
+  on_stt_vad_end:
+    - lambda: |-
+        id(play_ui_sound).execute(id(my_snd_thinking));
+        id(set_assist_mode).execute(AssistMode::THINK);
+
+  on_stt_end:
+    - lambda: |-
+        ESP_LOGI("voice_assistant", "STT: %s", x.c_str());
+
+  on_tts_start:
+    - lambda: |-
+        ESP_LOGI("voice_assistant", "TTS: %s", x.c_str());
+        id(play_ui_sound).execute(id(my_snd_success));
+        id(set_assist_mode).execute(AssistMode::ANNOUNCE);
+
+  on_end:
+    - wait_until:
+        condition:
+          not:
+            voice_assistant.is_running:
+    - if:
+        condition:
+          and:
+            - not:
+                micro_wake_word.is_running:
+            - not:
+                microphone.is_muted: my_microphone
+        then:
+          - micro_wake_word.start:
+    - lambda: |-
+        id(set_assist_mode).execute(AssistMode::NONE);
+    - script.execute: update_timer
+
+  on_error:
+    - lambda: |-
+        id(play_ui_sound).execute(id(my_snd_error));
+        id(set_assist_mode).execute(AssistMode::NONE);
+        id(show_error).execute();
+    - if:
+        condition:
+          and:
+            - not:
+                micro_wake_word.is_running:
+            - not:
+                microphone.is_muted: my_microphone
+        then:
+          - micro_wake_word.start:
+
+  # Timer-Ereignisse aktualisieren die Anzeige unmittelbar.
+  on_timer_started:
+    - script.execute: update_timer
+
+  on_timer_updated:
+    - script.execute: update_timer
+
+  on_timer_cancelled:
+    - script.execute: update_timer
+
+  on_timer_tick:
+    - if:
+        condition:
+          lambda: |-
+            for (const auto &timer : timers) {
+              if (timer.is_active) return true;
+            }
+            return false;
+        then:
+          - script.execute: update_timer
+
+  on_timer_finished:
+    - script.execute: update_timer
+    - script.execute: show_alarm
+

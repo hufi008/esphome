@@ -1,0 +1,36 @@
+# Voice Satellite – Info-Seiten: HTU21D
+# Die Sensor-Hardware wird in hardware.yaml bereitgestellt.
+
+script:
+  - id: update_temp
+    then:
+      - lambda: |-
+          id(display_icon) = id(my_icon_temperature);
+          id(display_message2).clear();
+          id(display_message3).clear();
+
+          const float temperature = id(my_room_temp).state;
+          id(display_message1) = isnan(temperature)
+              ? "Keine Daten"
+              : str_sprintf("%.1f °C", temperature);
+
+  - id: update_hum
+    then:
+      - lambda: |-
+          id(display_icon) = id(my_icon_humidity);
+          id(display_message2).clear();
+          id(display_message3).clear();
+
+          const float humidity = id(my_room_hum).state;
+          id(display_message1) = isnan(humidity)
+              ? "Keine Daten"
+              : str_sprintf("%.0f%% rF", humidity);
+
+  - id: !extend register_info_screens
+    then:
+      - lambda: |-
+          voice_satellite::register_info_screen(
+              id(my_idle_updater_scripts), []() { id(update_temp).execute(); });
+      - lambda: |-
+          voice_satellite::register_info_screen(
+              id(my_idle_updater_scripts), []() { id(update_hum).execute(); });

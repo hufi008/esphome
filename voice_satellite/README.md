@@ -1,50 +1,124 @@
 # Voice Satellite
 
-ESPHome-basiertes Smart-Speaker-/Voice-Assistant-Satellite-Projekt für ein ESP32-S3-Board.
+**Voice Satellite V1.0** ist ein ESPHome-basierter Sprachassistent für Home Assistant auf einem ESP32-S3 DevKitC-1. Das Gerät kombiniert ein Stereo-Mikrofon, einen Stereo-Lautsprecherausgang, ein OLED-Display, einen WS2812-LED-Strip und vier Tasten.
 
 ## Funktionen
 
-- Sprachsteuerung / Voice Assistant mit lokalem Wake Word
-- I2S-Mikrofon INMP441
-- I2S-Audioausgang über MAX98357A
-- WS2812-LED-Statusring
-- OLED-Display
-- Klima- und Wetterdaten (je nach Geräte-Konfiguration BME280 oder HTU21)
-- Home-Assistant-Integration für Media Player, Textsensoren, Sensoren und Button-Events
-- Audio-Feedback für Boot, Wake, Fehler, Klicks, Timer und weitere Ereignisse
+### Sprachassistent
+
+- Home-Assistant Voice Assistant mit lokalem Wake Word **„Okay Nabu“** über Micro Wake Word.
+- Zwei Mikrofonkanäle des INMP441 werden dem Voice Assistant als getrennte Kanäle bereitgestellt.
+- Audioverarbeitung mit automatischer Verstärkung, Rauschunterdrückung und konfigurierbarem Lautstärkemultiplikator.
+- Akustische Rückmeldungen für Boot, Tastendrücke, Wake Word, Verbindungsereignisse, Fehler und Timeralarme.
+- Mikrofon-Stummschaltung über eine Taste; bei stummgeschaltetem Mikrofon wird Micro Wake Word angehalten.
+
+### Audio
+
+- I²S-Audioausgang über MAX98357A-Verstärker.
+- Getrennte Pipelines für UI-Sounds und Voice-Assistant-Ansagen, die über Resampler und einen Mixer auf den gemeinsamen Lautsprecherausgang geführt werden.
+- Lautstärkeregelung in 5-%-Schritten.
+- Lautsprecher-Mute und Volume-Anzeige auf dem Display.
+
+### Display und Status
+
+- SSD1306-OLED mit 128 × 64 Pixeln.
+- Statuszeile mit WLAN-Qualität, Home-Assistant-/Voice-Assistant-Verbindung, Mikrofon-Mute und Audiozustand.
+- Info-Seiten für Uhrzeit, Datum, Wochentag, Temperatur/Luftfeuchtigkeit, Mondphase, Sonnenzeiten und Wetter.
+- Anzeige aktiver Home-Assistant-Timer; bei Timerende erscheint ein Alarm-Overlay.
+- Konfigurierbare Anzeigedauer der Info-Seiten und Fortschrittsanzeige.
+
+### LED-Statusanzeige
+
+Der WS2812-Strip zeigt den aktuellen Gerätezustand an. Es gibt getrennte Effekte für Boot, Idle, Wiedergabe/Pause, Assistant-Phasen sowie Lautstärke, Fehler und Timeralarm. Die LED-Ausgabe folgt derselben Prioritätslogik wie die Displayzustände.
+
+## Tastenbelegung
+
+Die vier Tasten unterscheiden zwischen kurzem und langem Druck.
+
+| Taste | Kurzer Druck (bis 0,5 s) | Langer Druck (ab 1 s) |
+|---|---|---|
+| 1 | Voice Assistant starten oder laufenden Vorgang stoppen | Noch ohne Funktion; für Media-Player-Power vorgesehen |
+| 2 | Noch ohne Funktion; Play/Pause für einen späteren Media Player vorgesehen | Noch ohne Funktion; Stop für einen späteren Media Player vorgesehen |
+| 3 | Lautstärke verringern | Lautsprecher stummschalten bzw. Stummschaltung aufheben |
+| 4 | Lautstärke erhöhen | Mikrofon stummschalten bzw. Stummschaltung aufheben |
+
+Die Media-Player-Steuerung über Taste 1 (lang) und Taste 2 ist in dieser Version noch nicht implementiert.
+
+## Hardware
+
+Referenzaufbau:
+
+- ESP32-S3 DevKitC-1
+- Zwei INMP441-Mikrofone als Stereo-Eingang
+- Zwei MAX98357A-Verstärker am gemeinsamen Stereo-I²S-Ausgang
+- SSD1306-OLED, 128 × 64 Pixel, I²C-Adresse 0x3C
+- WS2812-LED-Strip mit 10 LEDs
+- Vier TTP221-Touch-Tasten
+- HTU21D Temperatur-/Luftfeuchtigkeitssensor
+
+### Pinbelegung
+
+| Funktion | GPIO |
+|---|---:|
+| I²C SDA | GPIO17 |
+| I²C SCL | GPIO18 |
+| HTU21D | I²C, Adresse 0x40 |
+| WS2812 DIN | GPIO8 |
+| INMP441 WS | GPIO6 |
+| INMP441 SCK | GPIO5 |
+| INMP441 SD | GPIO4 |
+| MAX98357A LRC | GPIO40 |
+| MAX98357A BCLK | GPIO39 |
+| MAX98357A DIN | GPIO38 |
+| Taste 1 | GPIO11 |
+| Taste 2 | GPIO12 |
+| Taste 3 | GPIO13 |
+| Taste 4 | GPIO14 |
+
+Die genaue Verdrahtung der Verstärker, Mikrofone und Tasten muss zum verwendeten Modul passen. Die Pinbelegung ist in `devices/voice_satellite_1.yaml` zentral über Substitutionswerte definiert.
+
+## Home Assistant und Konfiguration
+
+Das Gerät benötigt eine funktionierende ESPHome-API-Verbindung zu Home Assistant sowie die dort konfigurierte Voice-Assistant-Integration.
+
+Die Wetterseite verwendet standardmäßig die Entität:
+
+```yaml
+weather_entity: "weather.forecast_home"
+```
+
+Diese Substitution kann in `devices/voice_satellite_1.yaml` an die eigene Wetter-Entität angepasst werden.
+
+Der HTU21D wird über den gemeinsamen Hardware-Baustein eingebunden. Für die Info-Seiten werden außerdem Home-Assistant-Zeit und – für die Wetteranzeige – eine passende Wetter-Entität benötigt.
 
 ## Projektstruktur
 
-- `hardware.yaml` – Pins, Sensoren/Aktoren, Display, LEDs, I2S, Mikrofon, Lautsprecher und Audio-Dateien
-- `main.yaml` – Voice-Assistant- und Media-Player-Logik, Modi, Events und Callbacks
-- `scripts.yaml` – wiederverwendbare Skripte
-- `../my_components/` – eigene ESPHome-Komponenten
-- `../sounds/` – Audio-Dateien
+Die Gerätekonfiguration `devices/voice_satellite_1.yaml` legt Board, Pins und Packages fest.
 
-Die physischen Geräte-Konfigurationen liegen unter `devices/`:
-- `speaker_2.yaml`
-- `speaker_3.yaml`
-- `speaker_4.yaml`
+Im Verzeichnis `voice_satellite/` sind die Funktionen aufgeteilt:
 
-## Hardware – Referenzaufbau
+- `hardware.yaml` – I²C, Sensor, Tasten, LEDs, I²S, Mikrofon, Lautsprecher, Audio-Dateien und Bildressourcen.
+- `main.yaml` – Projektmetadaten, Bootablauf und Registrierung der Info-Seiten.
+- `assistant.yaml` – Micro Wake Word, Voice Assistant, Ereignisse und Timer.
+- `audio.yaml` – Audio-Rückmeldungen und Media-Player-Ereignisse.
+- `buttons.yaml` – Kurz-/Langdruck-Funktionen der vier Tasten.
+- `display.yaml` – Statussymbole, Display-Rendering, Info-Seiten-Taktung und Inhaltsaktualisierung.
+- `modes.yaml` und `modes.h` – priorisierte Content-, Assistant- und Overlay-Modi.
+- `ledstrip.yaml` – LED-Effekte und deren Prioritätssteuerung.
+- `info_*.yaml` – einzelne Info-Seiten und Timeranzeige.
+- `utils.h` – gemeinsame Hilfsfunktionen für die Displaydarstellung.
 
-- ESP32-S3 DevKitC-1
-- MAX98357A: BCLK GPIO39, LRC GPIO40, DIN GPIO38
-- INMP441: WS GPIO6, SCK GPIO5, SD GPIO4
-- WS2812: DIN GPIO42, 10 LEDs
-- I²C: SDA GPIO17, SCL GPIO18
-- OLED: SSD1306 128×64, Adresse 0x3C
-- TTP221-Touch-Tasten: GPIO11 bis GPIO14
+Gemeinsame Hardware- und Sensorbausteine liegen in `common/`; Audio-Dateien befinden sich in `sounds/`.
 
-Die tatsächliche Pinbelegung und optionale Sensorbestückung ist je Gerät in der jeweiligen Datei unter `devices/` festgelegt.
-
-## Kompilieren
+## Konfiguration prüfen und kompilieren
 
 Vom Repository-Root aus:
 
 ```sh
-esphome config devices/speaker_2.yaml
-esphome compile devices/speaker_2.yaml
+esphome config devices/voice_satellite_1.yaml
+esphome compile devices/voice_satellite_1.yaml
 ```
 
-Die ESPHome-Secrets müssen lokal vorhanden sein. `secrets.yaml` wird nicht versioniert.
+Zum Flashen und Starten kann statt `compile` der Befehl `run` verwendet werden.
+
+Die lokale `devices/secrets.yaml` muss die WLAN- und API-Zugangsdaten enthalten. Secrets dürfen nicht eingecheckt werden.

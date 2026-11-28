@@ -8,49 +8,21 @@ substitutions:
 
 sensor:
   - platform: bme280_i2c
-    id: climate_id
+    id: my_bme280
     update_interval: 60s
-    address: 0x76
+    address: ${bme_addr}
     temperature:
-      id: room_temp
+      id: my_room_temp
       name: Temperature
       device_class: temperature
-      state_class: measurement      
+      state_class: measurement
     humidity:
-      id: room_hum
+      id: my_room_hum
       name: Humidity
       device_class: humidity
-      state_class: measurement      
+      state_class: measurement
     pressure:
-      id: room_press
+      id: my_room_press
       name: Pressure
       device_class: atmospheric_pressure
       state_class: measurement
-
-esphome:
-  on_boot:
-    - priority: 250
-      then:
-      - lambda: |-
-          ESP_LOGD(__FILE__, "Register Updater Scripts");
-          id(idle_updater_scripts).push_back([]() { id(update_temp).execute(); });
-          id(idle_updater_scripts).push_back([]() { id(update_hum).execute(); });
-          id(idle_updater_scripts).push_back([]() { id(update_press).execute(); });
-
-script:
-  - id: update_temp
-    then:
-      - lambda: |-
-          ESP_LOGD(__FILE__, "update_temp");
-          id(idle_message1) = str_sprintf("%.1f °C", id(room_temp).state);
-  - id: update_hum
-    then:
-      - lambda: |-          
-          ESP_LOGD(__FILE__, "update_hum");
-          id(idle_message1) = str_sprintf("%.0f%% rF", id(room_hum).state);
-  - id: update_press
-    then:
-      - lambda: |-
-          ESP_LOGD(__FILE__, "update_press");
-          id(idle_message1) = str_sprintf("%.0f hPa", id(room_press).state);
-

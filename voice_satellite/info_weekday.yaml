@@ -1,0 +1,27 @@
+# Voice Satellite – Info-Seite: Wochentag
+
+script:
+  - id: update_weekday
+    then:
+      - lambda: |-
+          id(display_icon) = id(my_icon_weekday);
+          id(display_message3).clear();
+
+          auto now = id(my_esptime).now();
+          
+          if (!now.is_valid()) {
+            id(display_message1) = "--------";
+            id(display_message2) = "--.--.--";
+            ESP_LOGW("info_weekday", "Zeit ist noch nicht verfügbar.");
+            return;
+          }
+          
+          static const char *weekdays[] = {"Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"};
+          id(display_message1) = weekdays[now.day_of_week - 1];
+          id(display_message2) = str_snprintf("%02d.%02d.%02d", 32, now.day_of_month, now.month, now.year % 100);
+
+  - id: !extend register_info_screens
+    then:
+      - lambda: |-
+          voice_satellite::register_info_screen(
+              id(my_idle_updater_scripts), []() { id(update_weekday).execute(); });

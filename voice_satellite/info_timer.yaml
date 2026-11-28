@@ -1,0 +1,44 @@
+# Voice Satellite – aktive Timer
+#
+# Bereitet die Timertexte auf. Die Anzeige selbst steuert update_content.
+
+script:
+  - id: update_timer
+    then:
+      - lambda: |-
+          const auto &timers = id(my_voice_assistant).get_timers();
+          std::vector<const esphome::voice_assistant::Timer *> active_timers;
+
+          for (const auto &timer : timers) {
+            if (timer.is_active) active_timers.push_back(&timer);
+          }
+
+          std::sort(active_timers.begin(), active_timers.end(),
+                    [](const auto *a, const auto *b) {
+                      return a->seconds_left < b->seconds_left;
+                    });
+
+          id(my_info_timer_active) = !active_timers.empty();
+          id(my_timer_message1) = " ";
+          id(my_timer_message2) = " ";
+          id(my_timer_message3) = " ";
+
+          if (!active_timers.empty()) {
+            auto timer_text = [](const auto *timer) {
+              const std::string name = timer->name.empty() ? "Timer" : timer->name;
+              return name + ": " + std::to_string(timer->seconds_left) + " s";
+            };
+
+            id(my_timer_message1) = timer_text(active_timers[0]);
+
+            if (active_timers.size() > 1) {
+              id(my_timer_message2) = timer_text(active_timers[1]);
+            }
+
+            if (active_timers.size() > 2) {
+              id(my_timer_message3) = active_timers.size() > 3
+                  ? std::to_string(active_timers.size()) + " Timer"
+                  : timer_text(active_timers[2]);
+            }
+          }
+      - script.execute: update_content

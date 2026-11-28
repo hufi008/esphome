@@ -1,0 +1,24 @@
+# Voice Satellite – Info-Seite: Mondphase
+#
+# Die Common-Komponente ermittelt Mondphase, Phasentext und Icon.
+# Dieses Paket adaptiert die Ergebnisse für die Display-Schnittstelle.
+
+packages:
+  moonphase: !include ../common/moonphase.yaml
+
+script:
+  - id: update_moonphase_display
+    then:
+      - script.execute: update_moon_phase
+      - script.wait: update_moon_phase
+      - lambda: |-
+          id(display_icon) = id(my_moon_phase_icon);
+          id(display_message1) = str_sprintf("Mond (%d/8)", id(my_moon_phase_index));
+          id(display_message2) = id(my_moon_phase_text);
+          id(display_message3).clear();
+
+  - id: !extend register_info_screens
+    then:
+      - lambda: |-
+          voice_satellite::register_info_screen(
+              id(my_idle_updater_scripts), []() { id(update_moonphase_display).execute(); });

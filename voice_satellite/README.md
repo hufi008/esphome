@@ -15,7 +15,7 @@
 ### Audio
 
 - I²S-Audioausgang über MAX98357A-Verstärker.
-- Getrennte Medien- und Ansage-Pipelines, die über Resampler und einen Mixer auf den gemeinsamen Lautsprecherausgang geführt werden.
+- Getrennte Pipelines für UI-Sounds und Voice-Assistant-Ansagen, die über Resampler und einen Mixer auf den gemeinsamen Lautsprecherausgang geführt werden.
 - Lautstärkeregelung in 5-%-Schritten.
 - Lautsprecher-Mute und Volume-Anzeige auf dem Display.
 
@@ -37,8 +37,8 @@ Die vier Tasten unterscheiden zwischen kurzem und langem Druck.
 
 | Taste | Kurzer Druck (bis 0,5 s) | Langer Druck (ab 1 s) |
 |---|---|---|
-| 1 | Voice Assistant starten oder laufenden Vorgang stoppen | Für Media-Player-Power vorgesehen; noch ohne Funktion |
-| 2 | Klick-Rückmeldung; Play/Pause ist für einen späteren Media Player vorgesehen | Klick-Rückmeldung; Stop ist für einen späteren Media Player vorgesehen |
+| 1 | Voice Assistant starten oder laufenden Vorgang stoppen | Noch ohne Funktion; für Media-Player-Power vorgesehen |
+| 2 | Noch ohne Funktion; Play/Pause für einen späteren Media Player vorgesehen | Noch ohne Funktion; Stop für einen späteren Media Player vorgesehen |
 | 3 | Lautstärke verringern | Lautsprecher stummschalten bzw. Stummschaltung aufheben |
 | 4 | Lautstärke erhöhen | Mikrofon stummschalten bzw. Stummschaltung aufheben |
 

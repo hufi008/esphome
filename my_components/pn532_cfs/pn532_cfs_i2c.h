@@ -17,7 +17,17 @@ class PN532CFSI2C final : public pn532::PN532, public i2c::I2CDevice {
  public:
   void dump_config() override;
 
+  // HUFI: Make decoded CFS metadata available to the project-level Spoolman lookup.
+  const std::string &get_cfs_material_id() const { return cfs_material_id_; }
+  const std::string &get_cfs_color() const { return cfs_color_; }
+  const std::string &get_cfs_material_length() const { return cfs_material_length_; }
+
  protected:
+  // HUFI: Last successfully decoded CFS sector-1 metadata; cleared for every new tag.
+  std::string cfs_material_id_;
+  std::string cfs_color_;
+  std::string cfs_material_length_;
+
   // HUFI: Read CFS sectors first; fall back to the unchanged upstream NDEF reader for other Classic tags.
   std::unique_ptr<nfc::NfcTag> read_mifare_classic_tag_(nfc::NfcTagUid &uid) override;
 

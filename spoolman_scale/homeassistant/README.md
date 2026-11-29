@@ -6,10 +6,10 @@ Diese Integration gehört zum Projekt **Spoolman-Waage**. Sie liest die vollstä
 
 Es werden 16 Textsensoren angelegt:
 
-- `sensor.cfs_t1_a_rfid` bis `sensor.cfs_t1_d_rfid`
-- `sensor.cfs_t2_a_rfid` bis `sensor.cfs_t2_d_rfid`
-- `sensor.cfs_t3_a_rfid` bis `sensor.cfs_t3_d_rfid`
-- `sensor.cfs_t4_a_rfid` bis `sensor.cfs_t4_d_rfid`
+- `sensor.k2plus_cfs_box_1_slot_1_rfid` bis `sensor.k2plus_cfs_box_1_slot_4_rfid`
+- `sensor.k2plus_cfs_box_2_slot_1_rfid` bis `sensor.k2plus_cfs_box_2_slot_4_rfid`
+- `sensor.k2plus_cfs_box_3_slot_1_rfid` bis `sensor.k2plus_cfs_box_3_slot_4_rfid`
+- `sensor.k2plus_cfs_box_4_slot_1_rfid` bis `sensor.k2plus_cfs_box_4_slot_4_rfid`
 
 Jeder Sensor enthält den vollständigen, unveränderten String aus `base_data.Tn.vender[index]`. Der Wert `-1` wird ebenfalls unverändert ausgegeben. Die Felder werden nicht dekodiert oder umgeschrieben.
 

@@ -293,6 +293,8 @@ script:
       - globals.set:
           id: status_msg
           value: '""'
+      # HUFI: Restart the idle timer only after the RFID operation has finished.
+      - script.execute: sleep_after_idle
 
   - id: set_spool_state
     parameters:

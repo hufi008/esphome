@@ -20,6 +20,8 @@ deep_sleep:
 
 # HUFI: PN532 gehört zur Hardware; die Tag-Callbacks liegen in main.yaml.
 pn532_cfs:
+  # HUFI: Project logic reads the decoded tag metadata through this component ID.
+  id: my_pn532
   update_interval: 1s
 
 font:

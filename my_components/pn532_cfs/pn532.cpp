@@ -448,14 +448,27 @@ bool PN532::in_data_exchange_(const std::span<const uint8_t> command, PN532Frame
   // formatting a tag takes seconds of back-to-back exchanges inside loop(), longer than the task watchdog allows
   App.feed_wdt();
   if (!this->write_command_(command)) {
+    // HUFI: Distinguish a PN532 command/ACK transport failure from a tag authentication rejection.
+    ESP_LOGD(TAG, "InDataExchange command 0x%02X block 0x%02X: command ACK failed",
+             command.size() > 2 ? command[2] : 0, command.size() > 3 ? command[3] : 0);
     return false;
   }
   // output: Status, DataIn; a status of 0x00 means the exchange with the target succeeded (UM0701-02, 7.3.8)
-  if (!this->read_response(PN532_COMMAND_INDATAEXCHANGE, response) || response.empty()) {
+  if (!this->read_response(PN532_COMMAND_INDATAEXCHANGE, response)) {
+    // HUFI: Separate a missing/invalid PN532 response from a tag-reported failure status.
+    ESP_LOGD(TAG, "InDataExchange command 0x%02X block 0x%02X: response read failed",
+             command.size() > 2 ? command[2] : 0, command.size() > 3 ? command[3] : 0);
+    return false;
+  }
+  if (response.empty()) {
+    ESP_LOGD(TAG, "InDataExchange command 0x%02X block 0x%02X: empty response",
+             command.size() > 2 ? command[2] : 0, command.size() > 3 ? command[3] : 0);
     return false;
   }
   if (response[0] != 0x00) {
-    ESP_LOGV(TAG, "InDataExchange failed, status 0x%02X", response[0]);
+    // HUFI: Log the PN532 status byte so authentication failures can be diagnosed precisely.
+    ESP_LOGD(TAG, "InDataExchange command 0x%02X block 0x%02X: PN532 status 0x%02X",
+             command.size() > 2 ? command[2] : 0, command.size() > 3 ? command[3] : 0, response[0]);
     return false;
   }
   std::copy(response.begin() + 1, response.end(), response.begin());

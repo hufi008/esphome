@@ -25,7 +25,7 @@ static constexpr std::array<uint8_t, 16> CFS_DATA_AES_KEY = {
 
 // HUFI: Fixed diagnostic vector to compare mbedTLS against the Android AES/ECB/NoPadding reference.
 // HUFI: UID 56:E6:A1:DC is repeated four times, matching Utils.createKey().
-static void log_aes_test_vector() {
+void log_aes_test_vector() {
   constexpr std::array<uint8_t, 4> test_uid = {0x56, 0xE6, 0xA1, 0xDC};
   std::array<uint8_t, 16> input{};
   std::array<uint8_t, 16> encrypted{};
@@ -109,12 +109,6 @@ static void log_block(uint8_t block, const std::array<uint8_t, 16> &data) {
     pos += std::snprintf(hex + pos, sizeof(hex) - pos, "%02X ", value);
   }
   ESP_LOGD(TAG, "Block %u: %s", block, hex);
-}
-
-void PN532CFSI2C::setup() {
-  // HUFI: Keep the cryptographic test independent from tag communication and Spoolman.
-  log_aes_test_vector();
-  PN532::setup();
 }
 
 std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUid &uid) {

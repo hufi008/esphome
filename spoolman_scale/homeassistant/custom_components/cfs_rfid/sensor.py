@@ -32,7 +32,7 @@ async def async_setup_entry(
 class CFSRFIDSensor(CoordinatorEntity[CFSRFIDCoordinator], SensorEntity):
     """Expose one unmodified RFID string."""
 
-    _attr_has_entity_name = True
+    _attr_has_entity_name = False
     _attr_icon = "mdi:nfc"
 
     def __init__(
@@ -45,7 +45,7 @@ class CFSRFIDSensor(CoordinatorEntity[CFSRFIDCoordinator], SensorEntity):
         super().__init__(coordinator)
         self._key = f"T{box_number}_{slot}"
         self._attr_unique_id = f"{entry.entry_id}_{self._key.lower()}_rfid"
-        self._attr_name = f"CFS T{box_number} {slot} RFID"
+        self._attr_name = f"K2Plus CFS Box {box_number} Slot {SLOTS.index(slot) + 1} RFID"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name="Spoolman Waage – Creality CFS",

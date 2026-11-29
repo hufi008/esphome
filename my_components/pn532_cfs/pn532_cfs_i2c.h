@@ -18,6 +18,10 @@ class PN532CFSI2C final : public pn532::PN532, public i2c::I2CDevice {
  public:
   void dump_config() override;
 
+  // HUFI: Write only the six-character serial field in the existing CFS sector-1 record.
+  bool write_serial_number(const std::string &serial);
+  void clear_cfs_tag();
+
   // HUFI: Make decoded CFS metadata available to the project-level Spoolman lookup.
   const std::string &get_cfs_vendor_id() const { return cfs_vendor_id_; }
   const std::string &get_cfs_material_id() const { return cfs_material_id_; }
@@ -30,6 +34,8 @@ class PN532CFSI2C final : public pn532::PN532, public i2c::I2CDevice {
   std::string cfs_material_id_;
   std::string cfs_color_;
   std::string cfs_material_length_;
+  nfc::NfcTagUid cfs_uid_;
+  bool cfs_sector_1_encrypted_{false};
 
   // HUFI: Read CFS sectors first; fall back to the unchanged upstream NDEF reader for other Classic tags.
   std::unique_ptr<nfc::NfcTag> read_mifare_classic_tag_(nfc::NfcTagUid &uid) override;

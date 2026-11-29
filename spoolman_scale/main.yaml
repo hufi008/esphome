@@ -101,6 +101,7 @@ pn532_cfs:
           if (id(current_tag_uid) != x) {
             id(current_tag_uid) = x;
             id(spool_match_ok) = false;
+            id(status_msg).clear();
           }
       - if:
           condition:
@@ -119,6 +120,7 @@ pn532_cfs:
       - lambda: |-
           id(current_tag_uid).clear();
           id(spool_match_ok) = false;
+          id(status_msg).clear();
           id(my_pn532).clear_cfs_tag();
       - script.execute:
           id: set_spool_state

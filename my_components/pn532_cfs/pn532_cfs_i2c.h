@@ -5,6 +5,7 @@
 #include "esphome/components/i2c/i2c.h"
 
 #include <span>
+#include <string>
 
 namespace esphome::pn532_cfs_i2c {
 

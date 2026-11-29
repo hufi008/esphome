@@ -104,8 +104,10 @@ script:
                     const std::string info = vendor + " " + material;
                     ESP_LOGI("spoolman", "Spule gefunden (#%d): %s", found_id, info.c_str());
 
-                    // HUFI: Kein Vendorvergleich: CFS supplier kennzeichnet RFID-Herkunft (0276/0000),
-                    // HUFI: nicht zuverlässig den in Spoolman gepflegten Filamenthersteller.
+                    // HUFI: Vendor-ID und Spoolman-Hersteller vorerst nur informativ gegenüberstellen.
+                    // HUFI: Eine belastbare Zuordnung benötigt später eine Vendor-Tabelle (z. B. Creality, SimplyPrint, CFTAG).
+                    ESP_LOGI("spoolman", "Vendor-Info: CFS vendor_id '%s', Spoolman-Hersteller '%s' (noch kein Abgleich)",
+                             cfs_vendor_id.c_str(), vendor.c_str());
 
                     // HUFI: CFS material IDs 00001/00003 represent Generic PLA/PETG.
                     std::string expected_material;

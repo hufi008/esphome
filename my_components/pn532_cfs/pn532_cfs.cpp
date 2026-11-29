@@ -15,6 +15,56 @@ namespace esphome::pn532_cfs_i2c {
 
 static const char *const TAG = "pn532_cfs";
 
+ 
+// HUFI: Convert the complete 48-byte plaintext sector-1 record into typed fixed-width fields.
+CfsData decode_cfs_data(const std::array<uint8_t, 48> &raw) {
+  CfsData data{};
+  std::copy_n(raw.begin() + 0, 5, data.format.begin());
+  std::copy_n(raw.begin() + 5, 4, data.vendor_id.begin());
+  std::copy_n(raw.begin() + 9, 2, data.batch.begin());
+  data.filament_id_prefix = static_cast<char>(raw[11]);
+  std::copy_n(raw.begin() + 12, 5, data.material_id.begin());
+  data.color_prefix = static_cast<char>(raw[17]);
+  std::copy_n(raw.begin() + 18, 6, data.color.begin());
+  std::copy_n(raw.begin() + 24, 4, data.material_length.begin());
+  std::copy_n(raw.begin() + 28, 6, data.serial_number.begin());
+  std::copy_n(raw.begin() + 34, 14, data.reserved.begin());
+  return data;
+}
+
+// HUFI: Rebuild all 48 plaintext bytes. No hidden/original buffer is required.
+std::array<uint8_t, 48> encode_cfs_data(const CfsData &data) {
+  std::array<uint8_t, 48> raw{};
+  std::copy(data.format.begin(), data.format.end(), raw.begin() + 0);
+  std::copy(data.vendor_id.begin(), data.vendor_id.end(), raw.begin() + 5);
+  std::copy(data.batch.begin(), data.batch.end(), raw.begin() + 9);
+  raw[11] = static_cast<uint8_t>(data.filament_id_prefix);
+  std::copy(data.material_id.begin(), data.material_id.end(), raw.begin() + 12);
+  raw[17] = static_cast<uint8_t>(data.color_prefix);
+  std::copy(data.color.begin(), data.color.end(), raw.begin() + 18);
+  std::copy(data.material_length.begin(), data.material_length.end(), raw.begin() + 24);
+  std::copy(data.serial_number.begin(), data.serial_number.end(), raw.begin() + 28);
+  std::copy(data.reserved.begin(), data.reserved.end(), raw.begin() + 34);
+  return raw;
+}
+
+// HUFI: Observed complete default record from a working CFS tag.
+// HUFI: filament_id_stored starts with '1'; color has its own leading '0'.
+CfsData create_default_cfs_data() {
+  CfsData data{};
+  data.format = {'A', 'B', '1', '2', '4'};
+  data.vendor_id = {'0', '2', '7', '6'};
+  data.batch = {'A', '2'};
+  data.filament_id_prefix = '1';
+  data.material_id = {'0', '0', '0', '0', '1'};
+  data.color_prefix = '0';
+  data.color = {'0', '0', '0', '0', '0', '0'};
+  data.material_length = {'0', '3', '3', '0'};
+  data.serial_number = {'0', '0', '0', '0', '0', '1'};
+  data.reserved.fill('0');
+  return data;
+}
+
 // HUFI: DnG Utils.createKey() AES key (AES-128/ECB/NoPadding).
 static constexpr std::array<uint8_t, 16> CFS_UID_AES_KEY = {
     113, 51, 98, 117, 94, 116, 49, 110, 113, 102, 90, 40, 112, 102, 36, 49};
@@ -215,29 +265,23 @@ std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUi
     }
   }
 
-  // HUFI: Decode the 48-byte sector-1 record using the field layout from DnG WriteSpoolData().
+  // HUFI: Decode once; all consumers use the same complete field representation.
+  const CfsData cfs_data = decode_cfs_data(sector_1);
   log_cfs_sector_1_fields(sector_1);
 
-  // HUFI: Keep only the three fields needed by the Spoolman-side consistency checks.
-  // HUFI: Offsets/widths match the reference reader: material ID [12..16], color [18..23], length [24..27].
-  auto read_ascii_field = [&sector_1](size_t offset, size_t length) -> std::string {
-    std::string value;
-    value.reserve(length);
+  auto field_to_string = [](const char *begin, size_t length) -> std::string {
     for (size_t i = 0; i < length; i++) {
-      const uint8_t ch = sector_1[offset + i];
-      if (ch < 0x20 || ch > 0x7E) {
-        return "";
-      }
-      value.push_back(static_cast<char>(ch));
+      const uint8_t ch = static_cast<uint8_t>(begin[i]);
+      if (ch < 0x20 || ch > 0x7E) return "";
     }
-    return value;
+    return std::string(begin, length);
   };
   // HUFI: Only expose metadata when the record carries the known CFS format marker.
-  if (read_ascii_field(0, 5) == "AB124") {
-    this->cfs_vendor_id_ = read_ascii_field(5, 4);
-    this->cfs_material_id_ = read_ascii_field(12, 5);
-    this->cfs_color_ = read_ascii_field(18, 6);
-    this->cfs_material_length_ = read_ascii_field(24, 4);
+  if (field_to_string(cfs_data.format.data(), cfs_data.format.size()) == "AB124") {
+    this->cfs_vendor_id_ = field_to_string(cfs_data.vendor_id.data(), cfs_data.vendor_id.size());
+    this->cfs_material_id_ = field_to_string(cfs_data.material_id.data(), cfs_data.material_id.size());
+    this->cfs_color_ = field_to_string(cfs_data.color.data(), cfs_data.color.size());
+    this->cfs_material_length_ = field_to_string(cfs_data.material_length.data(), cfs_data.material_length.size());
     this->cfs_uid_ = uid;
     this->cfs_sector_1_encrypted_ = encrypted;
   } else {
@@ -305,10 +349,11 @@ bool PN532CFSI2C::write_serial_number(const std::string &serial) {
     return false;
   }
 
-  // HUFI: Keep the original plaintext record for a byte-for-byte preservation check after writing.
+  // HUFI: Decode, change one field, then encode the complete record again.
   const std::array<uint8_t, 48> original_sector_1 = sector_1;
-  // HUFI: Change exactly six bytes; every other byte in the 48-byte record remains untouched.
-  std::copy(serial.begin(), serial.end(), sector_1.begin() + 28);
+  CfsData cfs_data = decode_cfs_data(sector_1);
+  std::copy(serial.begin(), serial.end(), cfs_data.serial_number.begin());
+  sector_1 = encode_cfs_data(cfs_data);
   if (this->cfs_sector_1_encrypted_ && !encrypt_cfs_sector_1(sector_1)) {
     return false;
   }

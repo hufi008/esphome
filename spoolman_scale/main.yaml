@@ -36,6 +36,15 @@ globals:
     type: float
     restore_value: no
     initial_value: '0.0'
+  # HUFI: Track the currently scanned tag and fail closed until every Spoolman check passes.
+  - id: current_tag_uid
+    type: std::string
+    restore_value: no
+    initial_value: '""'
+  - id: spool_match_ok
+    type: bool
+    restore_value: no
+    initial_value: 'false'
 
 # HUFI: Funktionale Trigger werden hier per !extend an die Hardware-IDs angefügt.
 sensor:
@@ -67,17 +76,32 @@ sensor:
 
 binary_sensor:
   - id: !extend button1
-    on_press:
-      then:
-        - logger.log: "button1.on_click"
-        - script.execute: sleep_after_idle
-        - script.execute: measure_and_send
+    # HUFI: Short press keeps the existing weighing action; a >=1 s press writes the CFS serial.
+    on_multi_click:
+      - timing:
+          - ON for at least 1s
+        then:
+          - logger.log: "button1.long_press"
+          - script.execute: sleep_after_idle
+          - script.execute: write_spool_serial
+      - timing:
+          - ON for 50ms to 350ms
+          - OFF for at least 50ms
+        then:
+          - logger.log: "button1.short_click"
+          - script.execute: sleep_after_idle
+          - script.execute: measure_and_send
 
 # HUFI: pn532_cfs wird in hardware.yaml instanziiert; die Callback-Konfiguration
 # wird hier über die normale Mapping-Zusammenführung der Packages ergänzt.
 pn532_cfs:
   on_tag:
     then:
+      - lambda: |-
+          if (id(current_tag_uid) != x) {
+            id(current_tag_uid) = x;
+            id(spool_match_ok) = false;
+          }
       - if:
           condition:
             lambda: 'return !id(spoolman_url).state.empty();'
@@ -92,6 +116,10 @@ pn532_cfs:
 
   on_tag_removed:
     then:
+      - lambda: |-
+          id(current_tag_uid).clear();
+          id(spool_match_ok) = false;
+          id(my_pn532).clear_cfs_tag();
       - script.execute:
           id: set_spool_state
           uid: "-"

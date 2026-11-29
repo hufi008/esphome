@@ -1,0 +1,157 @@
+// HUFI: Read-only Creality CFS MIFARE Classic support.
+// Based on DnG-Crafts/K2-RFID Utils.createKey(), Utils.cipherData() and MainActivity.ReadTag().
+
+#include "pn532_cfs_i2c.h"
+
+#include <algorithm>
+#include <array>
+#include <cstdio>
+#include <string>
+
+#include "esphome/core/log.h"
+#include "mbedtls/aes.h"
+
+namespace esphome::pn532_cfs_i2c {
+
+static const char *const TAG = "pn532_cfs";
+
+// HUFI: DnG Utils.createKey() AES key (AES-128/ECB/NoPadding).
+static constexpr std::array<uint8_t, 16> CFS_UID_AES_KEY = {
+    113, 51, 98, 117, 94, 116, 49, 110, 113, 102, 90, 40, 112, 102, 36, 49};
+
+// HUFI: DnG Utils.cipherData() AES key used for sector-1 payload encryption.
+static constexpr std::array<uint8_t, 16> CFS_DATA_AES_KEY = {
+    72, 64, 67, 70, 107, 82, 110, 122, 64, 75, 65, 116, 66, 74, 112, 50};
+
+static bool derive_cfs_key(const nfc::NfcTagUid &uid, std::array<uint8_t, 6> &key) {
+  // HUFI: The DnG implementation explicitly supports four-byte UIDs and repeats those bytes four times.
+  if (uid.size() != 4) {
+    ESP_LOGW(TAG, "CFS key derivation needs a 4-byte UID (got %u bytes)", static_cast<unsigned>(uid.size()));
+    return false;
+  }
+
+  std::array<uint8_t, 16> input{};
+  std::array<uint8_t, 16> encrypted{};
+  for (size_t i = 0; i < input.size(); i++) {
+    input[i] = uid[i % 4];
+  }
+
+  mbedtls_aes_context aes;
+  mbedtls_aes_init(&aes);
+  int result = mbedtls_aes_setkey_enc(&aes, CFS_UID_AES_KEY.data(), 128);
+  if (result == 0) {
+    result = mbedtls_aes_crypt_ecb(&aes, MBEDTLS_AES_ENCRYPT, input.data(), encrypted.data());
+  }
+  mbedtls_aes_free(&aes);
+
+  if (result != 0) {
+    ESP_LOGE(TAG, "AES UID key derivation failed (%d)", result);
+    return false;
+  }
+
+  std::copy_n(encrypted.begin(), key.size(), key.begin());
+  ESP_LOGD(TAG, "Derived sector-1 Key A: %02X:%02X:%02X:%02X:%02X:%02X",
+           key[0], key[1], key[2], key[3], key[4], key[5]);
+  return true;
+}
+
+static bool decrypt_cfs_sector_1(std::array<uint8_t, 48> &data) {
+  mbedtls_aes_context aes;
+  mbedtls_aes_init(&aes);
+  int result = mbedtls_aes_setkey_dec(&aes, CFS_DATA_AES_KEY.data(), 128);
+  for (size_t offset = 0; result == 0 && offset < data.size(); offset += 16) {
+    result = mbedtls_aes_crypt_ecb(&aes, MBEDTLS_AES_DECRYPT, data.data() + offset, data.data() + offset);
+  }
+  mbedtls_aes_free(&aes);
+  if (result != 0) {
+    ESP_LOGE(TAG, "AES sector-1 decryption failed (%d)", result);
+    return false;
+  }
+  return true;
+}
+
+static void log_block(uint8_t block, const std::array<uint8_t, 16> &data) {
+  char hex[16 * 3 + 1]{};
+  size_t pos = 0;
+  for (uint8_t value : data) {
+    pos += std::snprintf(hex + pos, sizeof(hex) - pos, "%02X ", value);
+  }
+  ESP_LOGD(TAG, "Block %u: %s", block, hex);
+}
+
+std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUid &uid) {
+  // HUFI: CFS tags use a four-byte UID; leave other Classic tag types on the original NDEF path.
+  if (uid.size() != 4) {
+    return pn532::PN532::read_mifare_classic_tag_(uid);
+  }
+
+  char uid_text[nfc::FORMAT_UID_BUFFER_SIZE];
+  ESP_LOGD(TAG, "Checking MIFARE Classic tag %s for CFS data", nfc::format_uid_to(uid_text, uid));
+
+  std::array<uint8_t, 6> derived_key{};
+  if (!derive_cfs_key(uid, derived_key)) {
+    return pn532::PN532::read_mifare_classic_tag_(uid);
+  }
+
+  // HUFI: DnG CheckTag() first tries the UID-derived key to detect an encrypted CFS tag.
+  bool encrypted = this->auth_mifare_classic_block_(uid, 4, nfc::MIFARE_CMD_AUTH_A, derived_key.data(), false);
+  if (encrypted) {
+    ESP_LOGD(TAG, "CFS sector 1 authenticated with UID-derived key (encrypted tag)");
+  } else {
+    ESP_LOGD(TAG, "UID-derived key rejected; trying default Key A for an unencrypted CFS tag");
+    if (!this->auth_mifare_classic_block_(uid, 4, nfc::MIFARE_CMD_AUTH_A, nfc::DEFAULT_KEY, false)) {
+      ESP_LOGD(TAG, "CFS authentication did not match; using original NDEF reader");
+      return pn532::PN532::read_mifare_classic_tag_(uid);
+    }
+    ESP_LOGD(TAG, "CFS sector 1 authenticated with default Key A (plaintext tag)");
+  }
+
+  // HUFI: DnG ReadTag() reads data blocks 4, 5 and 6 (48 bytes), never the sector trailer.
+  std::array<uint8_t, 48> sector_1{};
+  for (uint8_t i = 0; i < 3; i++) {
+    pn532::MifareReadData block{};
+    const uint8_t block_number = static_cast<uint8_t>(4 + i);
+    if (!this->read_mifare_classic_block_(block_number, block)) {
+      ESP_LOGE(TAG, "CFS read failed at sector-1 block %u", block_number);
+      return make_unique<nfc::NfcTag>(uid, nfc::MIFARE_CLASSIC);
+    }
+    std::copy(block.begin(), block.end(), sector_1.begin() + (i * 16));
+    log_block(block_number, block);
+  }
+
+  // HUFI: DnG ReadTag() authenticates sector 2 with the MIFARE default key and reads blocks 8-10.
+  std::array<uint8_t, 48> sector_2{};
+  if (!this->auth_mifare_classic_block_(uid, 8, nfc::MIFARE_CMD_AUTH_A, nfc::DEFAULT_KEY, false)) {
+    ESP_LOGW(TAG, "CFS sector 2 authentication with default Key A failed");
+    return make_unique<nfc::NfcTag>(uid, nfc::MIFARE_CLASSIC);
+  }
+
+  for (uint8_t i = 0; i < 3; i++) {
+    pn532::MifareReadData block{};
+    const uint8_t block_number = static_cast<uint8_t>(8 + i);
+    if (!this->read_mifare_classic_block_(block_number, block)) {
+      ESP_LOGE(TAG, "CFS read failed at sector-2 block %u", block_number);
+      return make_unique<nfc::NfcTag>(uid, nfc::MIFARE_CLASSIC);
+    }
+    std::copy(block.begin(), block.end(), sector_2.begin() + (i * 16));
+    log_block(block_number, block);
+  }
+
+  if (encrypted) {
+    ESP_LOGD(TAG, "Decrypting CFS sector 1 (AES-128/ECB)");
+    if (!decrypt_cfs_sector_1(sector_1)) {
+      return make_unique<nfc::NfcTag>(uid, nfc::MIFARE_CLASSIC);
+    }
+  }
+
+  // HUFI: Print the two 48-byte payload halves as text for protocol bring-up.
+  ESP_LOGD(TAG, "CFS sector 1 %s: %.*s", encrypted ? "plaintext after AES" : "plaintext",
+           static_cast<int>(sector_1.size()), reinterpret_cast<const char *>(sector_1.data()));
+  ESP_LOGD(TAG, "CFS sector 2 plaintext: %.*s",
+           static_cast<int>(sector_2.size()), reinterpret_cast<const char *>(sector_2.data()));
+  ESP_LOGI(TAG, "CFS tag read complete (96 payload bytes, %s)", encrypted ? "encrypted sector 1" : "plaintext");
+
+  return make_unique<nfc::NfcTag>(uid, nfc::MIFARE_CLASSIC);
+}
+
+}  // namespace esphome::pn532_cfs_i2c

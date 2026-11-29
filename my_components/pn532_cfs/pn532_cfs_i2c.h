@@ -4,10 +4,33 @@
 #include "esphome/components/pn532_cfs/pn532.h"  // HUFI: PN532 core is bundled in this component
 #include "esphome/components/i2c/i2c.h"
 
+#include <array>
+#include <cstdint>
 #include <span>
 #include <string>
 
 namespace esphome::pn532_cfs_i2c {
+
+// HUFI: Complete plaintext representation of the 48-byte CFS sector-1 payload.
+// HUFI: The one-byte prefixes are separate because they overlap the stored identifiers:
+// HUFI: filament_id_stored = filament_id_prefix + material_id; color = color_prefix + color.
+struct CfsData {
+  std::array<char, 5> format{};
+  std::array<char, 4> vendor_id{};
+  std::array<char, 2> batch{};
+  char filament_id_prefix{};
+  std::array<char, 5> material_id{};
+  char color_prefix{};
+  std::array<char, 6> color{};
+  std::array<char, 4> material_length{};
+  std::array<char, 6> serial_number{};
+  std::array<uint8_t, 14> reserved{};
+};
+
+// HUFI: Bidirectional conversion of the complete plaintext sector-1 payload.
+CfsData decode_cfs_data(const std::array<uint8_t, 48> &raw);
+std::array<uint8_t, 48> encode_cfs_data(const CfsData &data);
+CfsData create_default_cfs_data();
 
 // HUFI: Expose the standalone AES diagnostic to the component config logger.
 void log_aes_test_vector();

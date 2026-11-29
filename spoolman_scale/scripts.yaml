@@ -66,6 +66,7 @@ script:
   - id: lookup_spool
     parameters:
       uid: string
+      cfs_vendor_id: string
       cfs_material_id: string
       cfs_color: string
       cfs_material_length: string
@@ -105,7 +106,6 @@ script:
 
                     // HUFI: Compare CFS metadata with the Spoolman filament/spool record.
                     // HUFI: Vendor-ID mapping is intentionally deferred until the CFS vendor table is verified.
-                    const std::string cfs_vendor_id = "0276";
                     ESP_LOGI("spoolman", "Vendorvergleich übersprungen (CFS vendor_id %s, Spoolman Vendor '%s'; Zuordnung offen)",
                              cfs_vendor_id.c_str(), vendor.c_str());
 
@@ -121,8 +121,11 @@ script:
                                cfs_material_id.c_str(), material.c_str());
                     } else {
                       std::string spoolman_material = material;
-                      std::transform(spoolman_material.begin(), spoolman_material.end(), spoolman_material.begin(),
-                                     [](unsigned char ch) { return static_cast<char>(std::toupper(ch)); });
+                      for (char &ch : spoolman_material) {
+                        if (ch >= 'a' && ch <= 'z') {
+                          ch = static_cast<char>(ch - 'a' + 'A');
+                        }
+                      }
                       if (spoolman_material == expected_material) {
                         ESP_LOGI("spoolman", "Material OK: CFS %s (%s) = Spoolman %s",
                                  cfs_material_id.c_str(), expected_material.c_str(), material.c_str());
@@ -138,8 +141,11 @@ script:
                       if (!value.empty() && value[0] == '#') {
                         value.erase(0, 1);
                       }
-                      std::transform(value.begin(), value.end(), value.begin(),
-                                     [](unsigned char ch) { return static_cast<char>(std::toupper(ch)); });
+                      for (char &ch : value) {
+                        if (ch >= 'a' && ch <= 'z') {
+                          ch = static_cast<char>(ch - 'a' + 'A');
+                        }
+                      }
                       return value;
                     };
                     const std::string cfs_color_normalized = normalize_color(cfs_color);

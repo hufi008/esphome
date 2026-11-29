@@ -1,0 +1,10 @@
+{
+  "domain": "cfs_rfid",
+  "name": "Creality CFS RFID (Spoolman Scale)",
+  "version": "1.0.0",
+  "documentation": "https://github.com/hufi008/esphome/tree/feature/spoolman-cfs-rfid/spoolman_scale/homeassistant",
+  "requirements": ["asyncssh==2.21.0"],
+  "codeowners": [],
+  "config_flow": true,
+  "iot_class": "local_polling"
+}

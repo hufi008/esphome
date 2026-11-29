@@ -123,7 +123,7 @@ static void log_cfs_field(const char *name, const std::array<uint8_t, 48> &data,
     value[i] = (ch >= 0x20 && ch <= 0x7E) ? static_cast<char>(ch) : '.';
   }
   while (copied > 0 && value[copied - 1] == ' ') {
-    value[--copied] = '\\0';
+    value[--copied] = '\0';
   }
   ESP_LOGI(TAG, "CFS %s: '%s'", name, value);
 }

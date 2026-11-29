@@ -146,6 +146,7 @@ static void log_cfs_sector_1_fields(const std::array<uint8_t, 48> &data) {
 
 std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUid &uid) {
   // HUFI: Never expose metadata from a previously scanned tag after a failed or non-CFS read.
+  this->cfs_vendor_id_.clear();
   this->cfs_material_id_.clear();
   this->cfs_color_.clear();
   this->cfs_material_length_.clear();
@@ -236,6 +237,7 @@ std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUi
     }
     return value;
   };
+  this->cfs_vendor_id_ = read_ascii_field(5, 4);
   this->cfs_material_id_ = read_ascii_field(12, 5);
   this->cfs_color_ = read_ascii_field(18, 6);
   this->cfs_material_length_ = read_ascii_field(24, 4);

@@ -125,10 +125,13 @@ class PN532 : public PollingComponent {
   /// Sends MIFARE READ for `address` and returns the 16 bytes the tag answers with
   bool mifare_read_(uint8_t address, MifareReadData &data);
 
-  std::unique_ptr<nfc::NfcTag> read_mifare_classic_tag_(nfc::NfcTagUid &uid);
+  // HUFI: Virtual hook lets the CFS transport add its read-only tag format while retaining the upstream fallback.
+  virtual std::unique_ptr<nfc::NfcTag> read_mifare_classic_tag_(nfc::NfcTagUid &uid);
   bool read_mifare_classic_block_(uint8_t block_num, MifareReadData &data);
   bool write_mifare_classic_block_(uint8_t block_num, std::span<const uint8_t> data);
-  bool auth_mifare_classic_block_(nfc::NfcTagUid &uid, uint8_t block_num, uint8_t key_num, const uint8_t *key);
+  // HUFI: Optional quiet mode is used for expected failed key probes (CFS encrypted/plaintext detection).
+  bool auth_mifare_classic_block_(nfc::NfcTagUid &uid, uint8_t block_num, uint8_t key_num, const uint8_t *key,
+                                  bool log_failure = true);
   bool format_mifare_classic_mifare_(nfc::NfcTagUid &uid);
   bool format_mifare_classic_ndef_(nfc::NfcTagUid &uid);
   bool write_mifare_classic_tag_(nfc::NfcTagUid &uid, nfc::NdefMessage *message);

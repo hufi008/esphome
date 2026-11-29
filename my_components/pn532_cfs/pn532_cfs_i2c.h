@@ -8,12 +8,13 @@
 
 namespace esphome::pn532_cfs_i2c {
 
+// HUFI: Expose the standalone AES diagnostic to the component config logger.
+void log_aes_test_vector();
+
 // HUFI: Component-specific transport type; protocol implementation remains upstream-based.
 
 class PN532CFSI2C final : public pn532::PN532, public i2c::I2CDevice {
  public:
-  // HUFI: Run a fixed AES test vector before initializing the PN532 hardware.
-  void setup() override;
   void dump_config() override;
 
  protected:

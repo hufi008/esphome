@@ -15,6 +15,9 @@ class PN532CFSI2C final : public pn532::PN532, public i2c::I2CDevice {
   void dump_config() override;
 
  protected:
+  // HUFI: Read CFS sectors first; fall back to the unchanged upstream NDEF reader for other Classic tags.
+  std::unique_ptr<nfc::NfcTag> read_mifare_classic_tag_(nfc::NfcTagUid &uid) override;
+
   bool is_read_ready() override;
   bool write_data(std::span<const uint8_t> data) override;
   bool read_data(pn532::PN532Frame &data, size_t len) override;

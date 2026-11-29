@@ -264,8 +264,11 @@ script:
                 return false;
               }
               const std::string spool_id_text = id(spool_id).state;
-              if (spool_id_text.size() > 6 ||
-                  !std::all_of(spool_id_text.begin(), spool_id_text.end(), [](char ch) { return ch >= '0' && ch <= '9'; })) {
+              bool numeric_id = !spool_id_text.empty() && spool_id_text.size() <= 6;
+              for (char ch : spool_id_text) {
+                if (ch < '0' || ch > '9') numeric_id = false;
+              }
+              if (!numeric_id) {
                 id(status_msg) = "Ungueltige ID!";
                 ESP_LOGE("spoolman", "CFS serial write blocked: Spoolman ID is not a six-digit-compatible number");
                 return false;

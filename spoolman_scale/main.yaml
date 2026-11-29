@@ -152,9 +152,15 @@ display:
                                   (!id(spool_id).state.empty() ? id(spool_name).state : "");
         it.printf(64, 42, id(font_small), TextAlign::CENTER, "%s", line3.c_str());
 
-        // HUFI: Show the Spoolman spool ID; this is also the serial written to the CFS tag.
-        if (!id(spool_id).state.empty()) {
-          it.printf(64, 57, id(font_small), TextAlign::CENTER, "ID: %s", id(spool_id).state.c_str());
+        // HUFI: Show the six-digit serial exactly as it is written to the CFS tag.
+        const std::string spool_id_text = id(spool_id).state;
+        bool valid_spool_id = !spool_id_text.empty() && spool_id_text.size() <= 6;
+        for (char ch : spool_id_text) {
+          if (ch < '0' || ch > '9') valid_spool_id = false;
+        }
+        if (valid_spool_id) {
+          const std::string serial_number = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
+          it.printf(64, 57, id(font_small), TextAlign::CENTER, "SN: %s", serial_number.c_str());
         }
       }
 

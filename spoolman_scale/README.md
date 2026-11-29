@@ -16,6 +16,10 @@
 
 Bei jedem Neustart wird automatisch tariert.
 
+## Home-Assistant-Erweiterung: CFS RFID
+
+Die zugehörige Home-Assistant-Integration liest die vollständigen RFID-Daten aller bis zu vier CFS-Boxen direkt aus `tn_data.json`. Sie stellt 16 Textsensoren bereit und ist unter [`homeassistant/README.md`](homeassistant/README.md) dokumentiert.
+
 ## Hardware
 
 Referenzaufbau auf einem ESP32-DevKit-kompatiblen ESP32-Board:

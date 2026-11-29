@@ -85,6 +85,9 @@ pn532_cfs:
             - script.execute:
                 id: lookup_spool
                 uid: !lambda 'return x;'
+                cfs_material_id: !lambda 'return id(my_pn532).get_cfs_material_id();'
+                cfs_color: !lambda 'return id(my_pn532).get_cfs_color();'
+                cfs_material_length: !lambda 'return id(my_pn532).get_cfs_material_length();'
 
   on_tag_removed:
     then:

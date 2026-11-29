@@ -50,8 +50,7 @@ static bool derive_cfs_key(const nfc::NfcTagUid &uid, std::array<uint8_t, 6> &ke
   }
 
   std::copy_n(encrypted.begin(), key.size(), key.begin());
-  ESP_LOGD(TAG, "Derived sector-1 Key A: %02X:%02X:%02X:%02X:%02X:%02X",
-           key[0], key[1], key[2], key[3], key[4], key[5]);
+  ESP_LOGD(TAG, "Derived sector-1 Key A successfully (6 bytes; key omitted)");
   return true;
 }
 

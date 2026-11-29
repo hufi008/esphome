@@ -161,10 +161,19 @@ script:
                                cfs_color_normalized.c_str(), spoolman_color.c_str());
                     }
 
-                    // HUFI: material_length is a CFS spool-size marker, not a length in metres.
-                    // HUFI: The currently agreed empirical conversion is marker * 3 = grams, tolerance +/- 50 g.
-                    constexpr float CFS_WEIGHT_FACTOR = 3.04f; // HUFI: derived from 0330 PLA=1000 g and 0082 PETG=250 g
-                    constexpr float CFS_WEIGHT_TOLERANCE_G = 50.0f;
+                    // HUFI: material_length is a CFS spool-size marker representing filament length in metres.
+                    // HUFI: Convert to grams using filament diameter 1.75 mm and material-specific density.
+                    // HUFI: PLA density 1.24 g/cm³; PETG density 1.27 g/cm³.
+                    constexpr float CFS_PLA_WEIGHT_FACTOR = 2.983f;  // HUFI: g/m
+                    constexpr float CFS_PETG_WEIGHT_FACTOR = 3.055f; // HUFI: g/m
+                    constexpr float CFS_WEIGHT_TOLERANCE_PERCENT = 5.0f;
+                    float cfs_weight_factor = 0.0f;
+                    if (cfs_material_id == "00001") {
+                      cfs_weight_factor = CFS_PLA_WEIGHT_FACTOR;
+                    } else if (cfs_material_id == "00003") {
+                      cfs_weight_factor = CFS_PETG_WEIGHT_FACTOR;
+                    }
+
                     float cfs_length_marker = 0.0f;
                     bool valid_cfs_weight = !cfs_material_length.empty();
                     for (char ch : cfs_material_length) {
@@ -174,20 +183,24 @@ script:
                       }
                       cfs_length_marker = cfs_length_marker * 10.0f + static_cast<float>(ch - '0');
                     }
-                    const float cfs_weight_g = cfs_length_marker * CFS_WEIGHT_FACTOR;
+                    const float cfs_weight_g = cfs_length_marker * cfs_weight_factor;
                     const JsonVariant initial_weight = spool["initial_weight"];
-                    if (!valid_cfs_weight || (!initial_weight.is<float>() && !initial_weight.is<int>())) {
-                      ESP_LOGI("spoolman", "Gewichtsvergleich übersprungen (CFS material_length '%s', Spoolman initial_weight nicht verfügbar)",
-                               cfs_material_length.c_str());
+                    if (!valid_cfs_weight || cfs_weight_factor == 0.0f ||
+                        (!initial_weight.is<float>() && !initial_weight.is<int>())) {
+                      ESP_LOGI("spoolman", "Gewichtsvergleich übersprungen (CFS material_length '%s', material_id '%s', Spoolman initial_weight nicht verfügbar)",
+                               cfs_material_length.c_str(), cfs_material_id.c_str());
                     } else {
                       const float spoolman_weight_g = initial_weight.as<float>();
                       const float delta_g = cfs_weight_g >= spoolman_weight_g ? cfs_weight_g - spoolman_weight_g : spoolman_weight_g - cfs_weight_g;
-                      if (delta_g <= CFS_WEIGHT_TOLERANCE_G) {
-                        ESP_LOGI("spoolman", "Gewicht OK: CFS material_length %s * 3.04 = %.0f g, Spoolman initial_weight %.0f g (Delta %.0f g, Toleranz +/- 50 g)",
-                                 cfs_material_length.c_str(), cfs_weight_g, spoolman_weight_g, delta_g);
+                      const float tolerance_g = spoolman_weight_g * CFS_WEIGHT_TOLERANCE_PERCENT / 100.0f;
+                      if (delta_g <= tolerance_g) {
+                        ESP_LOGI("spoolman", "Gewicht OK: CFS material_length %s * %.3f = %.0f g, Spoolman initial_weight %.0f g (Delta %.0f g, Toleranz +/- %.1f g / %.0f%%)",
+                                 cfs_material_length.c_str(), cfs_weight_factor, cfs_weight_g, spoolman_weight_g,
+                                 delta_g, tolerance_g, CFS_WEIGHT_TOLERANCE_PERCENT);
                       } else {
-                        ESP_LOGE("spoolman", "Gewichtsabweichung: CFS material_length %s * 3.04 = %.0f g, Spoolman initial_weight %.0f g (Delta %.0f g, Toleranz +/- 50 g)",
-                                 cfs_material_length.c_str(), cfs_weight_g, spoolman_weight_g, delta_g);
+                        ESP_LOGE("spoolman", "Gewichtsabweichung: CFS material_length %s * %.3f = %.0f g, Spoolman initial_weight %.0f g (Delta %.0f g, Toleranz +/- %.1f g / %.0f%%)",
+                                 cfs_material_length.c_str(), cfs_weight_factor, cfs_weight_g, spoolman_weight_g,
+                                 delta_g, tolerance_g, CFS_WEIGHT_TOLERANCE_PERCENT);
                       }
                     }
 

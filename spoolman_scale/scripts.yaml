@@ -109,30 +109,42 @@ script:
                     ESP_LOGI("spoolman", "Vendor-Info: CFS vendor_id '%s', Spoolman-Hersteller '%s' (noch kein Abgleich)",
                              cfs_vendor_id.c_str(), vendor.c_str());
 
-                    // HUFI: CFS material IDs 00001/00003 represent Generic PLA/PETG.
-                    std::string expected_material;
-                    if (cfs_material_id == "00001") {
-                      expected_material = "PLA";
-                    } else if (cfs_material_id == "00003") {
-                      expected_material = "PETG";
+                    // HUFI: Table-based mapping of CFS material IDs to accepted Spoolman material names.
+                    struct MaterialMapping {
+                      const char *cfs_id;
+                      const char *spoolman_material;
+                    };
+                    constexpr MaterialMapping MATERIAL_MAPPINGS[] = {
+                      {"00001", "PLA"},
+                      {"00001", "PLA+"},
+                      {"00003", "PETG"},
+                    };
+                    std::string spoolman_material = material;
+                    for (char &ch : spoolman_material) {
+                      if (ch >= 'a' && ch <= 'z') {
+                        ch = static_cast<char>(ch - 'a' + 'A');
+                      }
                     }
-                    if (expected_material.empty() || material.empty()) {
-                      ESP_LOGI("spoolman", "Materialvergleich übersprungen (CFS-ID '%s', Spoolman '%s')",
-                               cfs_material_id.c_str(), material.c_str());
-                    } else {
-                      std::string spoolman_material = material;
-                      for (char &ch : spoolman_material) {
-                        if (ch >= 'a' && ch <= 'z') {
-                          ch = static_cast<char>(ch - 'a' + 'A');
+                    bool known_cfs_material = false;
+                    bool material_matches = false;
+                    for (const auto &mapping : MATERIAL_MAPPINGS) {
+                      if (cfs_material_id == mapping.cfs_id) {
+                        known_cfs_material = true;
+                        if (spoolman_material == mapping.spoolman_material) {
+                          material_matches = true;
+                          break;
                         }
                       }
-                      if (spoolman_material == expected_material) {
-                        ESP_LOGI("spoolman", "Material OK: CFS %s (%s) = Spoolman %s",
-                                 cfs_material_id.c_str(), expected_material.c_str(), material.c_str());
-                      } else {
-                        ESP_LOGE("spoolman", "Materialabweichung: CFS %s (%s) != Spoolman %s",
-                                 cfs_material_id.c_str(), expected_material.c_str(), material.c_str());
-                      }
+                    }
+                    if (!known_cfs_material || material.empty()) {
+                      ESP_LOGI("spoolman", "Materialvergleich übersprungen (CFS-ID '%s', Spoolman '%s')",
+                               cfs_material_id.c_str(), material.c_str());
+                    } else if (material_matches) {
+                      ESP_LOGI("spoolman", "Material OK: CFS %s = Spoolman %s",
+                               cfs_material_id.c_str(), material.c_str());
+                    } else {
+                      ESP_LOGE("spoolman", "Materialabweichung: CFS %s != Spoolman %s",
+                               cfs_material_id.c_str(), material.c_str());
                     }
 
                     // HUFI: Compare hexadecimal colors case-insensitively and ignore an optional '#'.

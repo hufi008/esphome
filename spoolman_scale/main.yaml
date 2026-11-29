@@ -77,16 +77,15 @@ sensor:
 binary_sensor:
   - id: !extend button1
     # HUFI: Short press keeps the existing weighing action; a >=1 s press writes the CFS serial.
-    on_multi_click:
-      - timing:
-          - ON for at least 1s
+    # ESPHome evaluates multiple on_click entries independently.
+    on_click:
+      - min_length: 1s
         then:
           - logger.log: "button1.long_press"
           - script.execute: sleep_after_idle
           - script.execute: write_spool_serial
-      - timing:
-          - ON for 50ms to 350ms
-          - OFF for at least 50ms
+      - min_length: 50ms
+        max_length: 350ms
         then:
           - logger.log: "button1.short_click"
           - script.execute: sleep_after_idle

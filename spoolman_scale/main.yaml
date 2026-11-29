@@ -11,12 +11,6 @@ esphome:
         - script.execute: boot_sequence
 
 deep_sleep:
-  id: my_deep_sleep
-  wakeup_pin:
-    number: ${pin_button}
-    inverted: true
-    allow_other_uses: true
-  wakeup_pin_mode: KEEP_AWAKE
   on_wake:
     - lambda: 'id(woke_from_sleep) = true;'
 

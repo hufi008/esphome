@@ -45,25 +45,12 @@ sensor:
     gain: 128
     update_interval: 0.5s
     accuracy_decimals: 0
-    filters:
-      - calibrate_linear:
-          - -363675 ->   0.0
-          -   -7975 -> 933.0
-      - offset: !lambda 'return -id(tare_offset).state;'
-      - round_to_multiple_of: 2
-      - clamp:
-          min_value: 0
-      - or:
-          - delta: 2
-          - throttle: 300s
 
   - platform: template
     id: scale_raw
     name: "Gewicht Rohwert"
     entity_category: diagnostic
     accuracy_decimals: 0
-    filters:
-      - delta: 50
 
 text_sensor:
   - platform: template

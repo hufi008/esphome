@@ -165,17 +165,23 @@ script:
                     // HUFI: The currently agreed empirical conversion is marker * 3 = grams, tolerance +/- 50 g.
                     constexpr float CFS_WEIGHT_FACTOR = 3.0f;
                     constexpr float CFS_WEIGHT_TOLERANCE_G = 50.0f;
-                    char *length_end = nullptr;
-                    const float cfs_weight_g = strtof(cfs_material_length.c_str(), &length_end) * CFS_WEIGHT_FACTOR;
-                    const bool valid_cfs_weight = !cfs_material_length.empty() && length_end != cfs_material_length.c_str() &&
-                                                  *length_end == '\\0';
+                    float cfs_length_marker = 0.0f;
+                    bool valid_cfs_weight = !cfs_material_length.empty();
+                    for (char ch : cfs_material_length) {
+                      if (ch < '0' || ch > '9') {
+                        valid_cfs_weight = false;
+                        break;
+                      }
+                      cfs_length_marker = cfs_length_marker * 10.0f + static_cast<float>(ch - '0');
+                    }
+                    const float cfs_weight_g = cfs_length_marker * CFS_WEIGHT_FACTOR;
                     const JsonVariant initial_weight = spool["initial_weight"];
                     if (!valid_cfs_weight || (!initial_weight.is<float>() && !initial_weight.is<int>())) {
                       ESP_LOGI("spoolman", "Gewichtsvergleich übersprungen (CFS material_length '%s', Spoolman initial_weight nicht verfügbar)",
                                cfs_material_length.c_str());
                     } else {
                       const float spoolman_weight_g = initial_weight.as<float>();
-                      const float delta_g = fabsf(cfs_weight_g - spoolman_weight_g);
+                      const float delta_g = cfs_weight_g >= spoolman_weight_g ? cfs_weight_g - spoolman_weight_g : spoolman_weight_g - cfs_weight_g;
                       if (delta_g <= CFS_WEIGHT_TOLERANCE_G) {
                         ESP_LOGI("spoolman", "Gewicht OK: CFS material_length %s * 3 = %.0f g, Spoolman initial_weight %.0f g (Delta %.0f g, Toleranz +/- 50 g)",
                                  cfs_material_length.c_str(), cfs_weight_g, spoolman_weight_g, delta_g);

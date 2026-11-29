@@ -9,6 +9,15 @@ i2c:
     scan: true
     frequency: 400kHz
 
+# HUFI: Wakeup-Pin und -Modus sind hardwareabhängig; on_wake bleibt in main.yaml.
+deep_sleep:
+  id: my_deep_sleep
+  wakeup_pin:
+    number: ${pin_button}
+    inverted: true
+    allow_other_uses: true
+  wakeup_pin_mode: KEEP_AWAKE
+
 # HUFI: PN532 gehört zur Hardware; die Tag-Callbacks liegen in main.yaml.
 pn532_cfs:
   update_interval: 1s

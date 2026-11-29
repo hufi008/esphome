@@ -104,6 +104,22 @@ static bool decrypt_cfs_sector_1(std::array<uint8_t, 48> &data) {
   return true;
 }
 
+
+static bool encrypt_cfs_sector_1(std::array<uint8_t, 48> &data) {
+  mbedtls_aes_context aes;
+  mbedtls_aes_init(&aes);
+  int result = mbedtls_aes_setkey_enc(&aes, CFS_DATA_AES_KEY.data(), 128);
+  for (size_t offset = 0; result == 0 && offset < data.size(); offset += 16) {
+    result = mbedtls_aes_crypt_ecb(&aes, MBEDTLS_AES_ENCRYPT, data.data() + offset, data.data() + offset);
+  }
+  mbedtls_aes_free(&aes);
+  if (result != 0) {
+    ESP_LOGE(TAG, "AES sector-1 encryption failed (%d)", result);
+    return false;
+  }
+  return true;
+}
+
 static void log_block(uint8_t block, const std::array<uint8_t, 16> &data) {
   char hex[16 * 3 + 1]{};
   size_t pos = 0;
@@ -150,6 +166,8 @@ std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUi
   this->cfs_material_id_.clear();
   this->cfs_color_.clear();
   this->cfs_material_length_.clear();
+  this->cfs_uid_.clear();
+  this->cfs_sector_1_encrypted_ = false;
 
   // HUFI: CFS tags use a four-byte UID; leave other Classic tag types on the original NDEF path.
   if (uid.size() != 4) {
@@ -243,6 +261,8 @@ std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUi
     this->cfs_material_id_ = read_ascii_field(12, 5);
     this->cfs_color_ = read_ascii_field(18, 6);
     this->cfs_material_length_ = read_ascii_field(24, 4);
+    this->cfs_uid_ = uid;
+    this->cfs_sector_1_encrypted_ = encrypted;
   } else {
     ESP_LOGW(TAG, "MIFARE Classic payload has no CFS format marker; metadata comparison skipped");
   }
@@ -256,6 +276,99 @@ std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUi
   ESP_LOGI(TAG, "CFS tag read complete (96 payload bytes, %s)", encrypted ? "encrypted sector 1" : "plaintext");
 
   return make_unique<nfc::NfcTag>(uid, nfc::MIFARE_CLASSIC);
+}
+
+
+void PN532CFSI2C::clear_cfs_tag() {
+  this->cfs_vendor_id_.clear();
+  this->cfs_material_id_.clear();
+  this->cfs_color_.clear();
+  this->cfs_material_length_.clear();
+  this->cfs_uid_.clear();
+  this->cfs_sector_1_encrypted_ = false;
+}
+
+// HUFI: Read-modify-write the complete 48-byte sector-1 record, changing only serial [28..33].
+// HUFI: Sector 2 (printer/comment) and both sector trailers are deliberately untouched.
+bool PN532CFSI2C::write_serial_number(const std::string &serial) {
+  if (serial.size() != 6 || !std::all_of(serial.begin(), serial.end(), [](char ch) { return ch >= '0' && ch <= '9'; })) {
+    ESP_LOGE(TAG, "Serial write rejected: expected exactly six decimal digits");
+    return false;
+  }
+  if (this->cfs_uid_.size() != 4) {
+    ESP_LOGE(TAG, "Serial write rejected: no valid CFS tag is currently selected");
+    return false;
+  }
+
+  std::array<uint8_t, 6> derived_key{};
+  const uint8_t *key = nfc::DEFAULT_KEY;
+  if (this->cfs_sector_1_encrypted_) {
+    if (!derive_cfs_key(this->cfs_uid_, derived_key)) {
+      return false;
+    }
+    key = derived_key.data();
+  }
+
+  if (!this->auth_mifare_classic_block_(this->cfs_uid_, 4, nfc::MIFARE_CMD_AUTH_A, key, false)) {
+    ESP_LOGE(TAG, "Serial write failed: sector-1 authentication rejected");
+    return false;
+  }
+
+  std::array<uint8_t, 48> sector_1{};
+  for (uint8_t i = 0; i < 3; i++) {
+    pn532::MifareReadData block{};
+    const uint8_t block_number = static_cast<uint8_t>(4 + i);
+    if (!this->read_mifare_classic_block_(block_number, block)) {
+      ESP_LOGE(TAG, "Serial write aborted: cannot read sector-1 block %u", block_number);
+      return false;
+    }
+    std::copy(block.begin(), block.end(), sector_1.begin() + (i * 16));
+  }
+
+  if (this->cfs_sector_1_encrypted_ && !decrypt_cfs_sector_1(sector_1)) {
+    return false;
+  }
+  if (!std::equal(sector_1.begin(), sector_1.begin() + 5, "AB124")) {
+    ESP_LOGE(TAG, "Serial write aborted: CFS format marker mismatch");
+    return false;
+  }
+
+  // HUFI: Change exactly six bytes; every other byte in the 48-byte record remains untouched.
+  std::copy(serial.begin(), serial.end(), sector_1.begin() + 28);
+  if (this->cfs_sector_1_encrypted_ && !encrypt_cfs_sector_1(sector_1)) {
+    return false;
+  }
+
+  for (uint8_t i = 0; i < 3; i++) {
+    const uint8_t block_number = static_cast<uint8_t>(4 + i);
+    const std::span<const uint8_t> block_data(sector_1.data() + (i * 16), 16);
+    if (!this->write_mifare_classic_block_(block_number, block_data)) {
+      ESP_LOGE(TAG, "Serial write failed at sector-1 block %u", block_number);
+      return false;
+    }
+  }
+
+  // HUFI: Read back all three blocks and verify the serial after decrypting, if required.
+  std::array<uint8_t, 48> verify{};
+  for (uint8_t i = 0; i < 3; i++) {
+    pn532::MifareReadData block{};
+    const uint8_t block_number = static_cast<uint8_t>(4 + i);
+    if (!this->read_mifare_classic_block_(block_number, block)) {
+      ESP_LOGE(TAG, "Serial write verification failed: cannot read block %u", block_number);
+      return false;
+    }
+    std::copy(block.begin(), block.end(), verify.begin() + (i * 16));
+  }
+  if (this->cfs_sector_1_encrypted_ && !decrypt_cfs_sector_1(verify)) {
+    return false;
+  }
+  if (!std::equal(serial.begin(), serial.end(), verify.begin() + 28)) {
+    ESP_LOGE(TAG, "Serial write verification mismatch");
+    return false;
+  }
+
+  ESP_LOGI(TAG, "CFS serial number successfully written: %s", serial.c_str());
+  return true;
 }
 
 }  // namespace esphome::pn532_cfs_i2c

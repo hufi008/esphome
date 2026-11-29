@@ -106,8 +106,8 @@ uint8_t PN532CFSI2C::read_response_length_() {
     return 0;
   }
 
-  bool valid_header = (static_cast<uint8_t>(data[4] + data[5]) == 0 &&
-                       data[6] == 0xD5);
+  bool valid_header = (static_cast<uint8_t>(data[4] + data[5]) == 0 &&  // LCS, len + lcs = 0
+                       data[6] == 0xD5);                                // TFI - frame from PN532 to system controller
 
   if (!valid_header) {
     ESP_LOGV(TAG, "read data invalid header!");

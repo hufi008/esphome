@@ -9,6 +9,7 @@
 namespace esphome::pn532_cfs_i2c {
 
 // HUFI: Component-specific transport type; protocol implementation remains upstream-based.
+
 class PN532CFSI2C final : public pn532::PN532, public i2c::I2CDevice {
  public:
   void dump_config() override;

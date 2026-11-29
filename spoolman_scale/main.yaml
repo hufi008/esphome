@@ -45,16 +45,16 @@ globals:
 
 # HUFI: Funktionale Trigger werden hier per !extend an die Hardware-IDs angefügt.
 sensor:
-  - id: scale
-    on_raw_value: !extend
+  - id: !extend scale
+    on_raw_value:
       then:
         - sensor.template.publish:
             id: scale_raw
             state: !lambda 'return x;'
 
 binary_sensor:
-  - id: button1
-    on_press: !extend
+  - id: !extend button1
+    on_press:
       then:
         - logger.log: "button1.on_click"
         - script.execute: sleep_after_idle

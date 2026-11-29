@@ -17,22 +17,22 @@ variables:
     {{
       {
         'box_1_slot_1': {
-          'rfid': 'sensor.cfs_t1_a_rfid',
+          'rfid': 'sensor.k2plus_cfs_box_1_slot_1_rfid',
           'filament': 'sensor.k2plus_e3ba_cfs_box_1_slot_1_filament',
           'color': 'sensor.k2plus_e3ba_cfs_box_1_slot_1_color'
         },
         'box_1_slot_2': {
-          'rfid': 'sensor.cfs_t1_b_rfid',
+          'rfid': 'sensor.k2plus_cfs_box_1_slot_2_rfid',
           'filament': 'sensor.k2plus_e3ba_cfs_box_1_slot_2_filament',
           'color': 'sensor.k2plus_e3ba_cfs_box_1_slot_2_color'
         },
         'box_1_slot_3': {
-          'rfid': 'sensor.cfs_t1_c_rfid',
+          'rfid': 'sensor.k2plus_cfs_box_1_slot_3_rfid',
           'filament': 'sensor.k2plus_e3ba_cfs_box_1_slot_3_filament',
           'color': 'sensor.k2plus_e3ba_cfs_box_1_slot_3_color'
         },
         'box_1_slot_4': {
-          'rfid': 'sensor.cfs_t1_d_rfid',
+          'rfid': 'sensor.k2plus_cfs_box_1_slot_4_rfid',
           'filament': 'sensor.k2plus_e3ba_cfs_box_1_slot_4_filament',
           'color': 'sensor.k2plus_e3ba_cfs_box_1_slot_4_color'
         }

@@ -113,6 +113,34 @@ static void log_block(uint8_t block, const std::array<uint8_t, 16> &data) {
   ESP_LOGD(TAG, "Block %u: %s", block, hex);
 }
 
+// HUFI: Decode the fixed-width sector-1 fields written by DnG WriteSpoolData().
+// The printer name/comment lives in sector 2 and is deliberately not interpreted.
+static void log_cfs_field(const char *name, const std::array<uint8_t, 48> &data, size_t offset, size_t length) {
+  char value[49]{};
+  size_t copied = std::min(length, sizeof(value) - 1);
+  for (size_t i = 0; i < copied; i++) {
+    const uint8_t ch = data[offset + i];
+    value[i] = (ch >= 0x20 && ch <= 0x7E) ? static_cast<char>(ch) : '.';
+  }
+  while (copied > 0 && value[copied - 1] == ' ') {
+    value[--copied] = '\\0';
+  }
+  ESP_LOGI(TAG, "CFS %s: '%s'", name, value);
+}
+
+// HUFI: Field offsets and widths follow DnG WriteSpoolData(): AB124 + vendor + batch +
+// filament ID + color + length + serial + reserve = 48 ASCII bytes.
+static void log_cfs_sector_1_fields(const std::array<uint8_t, 48> &data) {
+  log_cfs_field("format", data, 0, 5);
+  log_cfs_field("vendor_id", data, 5, 4);
+  log_cfs_field("batch", data, 9, 2);
+  log_cfs_field("filament_id", data, 11, 6);
+  log_cfs_field("color", data, 17, 7);
+  log_cfs_field("material_length", data, 24, 4);
+  log_cfs_field("serial_number", data, 28, 6);
+  log_cfs_field("reserved", data, 34, 14);
+}
+
 std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUid &uid) {
   // HUFI: CFS tags use a four-byte UID; leave other Classic tag types on the original NDEF path.
   if (uid.size() != 4) {
@@ -183,9 +211,12 @@ std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUi
     }
   }
 
-  // HUFI: Print the two 48-byte payload halves as text for protocol bring-up.
-  ESP_LOGD(TAG, "CFS sector 1 %s: %.*s", encrypted ? "plaintext after AES" : "plaintext",
-           static_cast<int>(sector_1.size()), reinterpret_cast<const char *>(sector_1.data()));
+  // HUFI: Decode the 48-byte sector-1 record using the field layout from DnG WriteSpoolData().
+  log_cfs_sector_1_fields(sector_1);
+
+  // HUFI: Keep sector 2 as diagnostic text only; it is an app comment/printer label, not spool metadata.
+  ESP_LOGD(TAG, "CFS sector 2 comment: %.*s",
+           static_cast<int>(sector_2.size()), reinterpret_cast<const char *>(sector_2.data()));
   ESP_LOGD(TAG, "CFS sector 2 plaintext: %.*s",
            static_cast<int>(sector_2.size()), reinterpret_cast<const char *>(sector_2.data()));
   ESP_LOGI(TAG, "CFS tag read complete (96 payload bytes, %s)", encrypted ? "encrypted sector 1" : "plaintext");

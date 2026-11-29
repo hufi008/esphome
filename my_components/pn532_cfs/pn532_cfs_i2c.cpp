@@ -1,4 +1,6 @@
 #include "pn532_cfs_i2c.h"
+
+// HUFI: AES test helper is implemented alongside the CFS protocol logic.
 #include "esphome/core/log.h"
 #include "esphome/core/hal.h"
 
@@ -126,6 +128,8 @@ uint8_t PN532CFSI2C::read_response_length_() {
 }
 
 void PN532CFSI2C::dump_config() {
+  // HUFI: dump_config is confirmed to run; emit the AES vector here for reliable diagnostics.
+  log_aes_test_vector();
   PN532::dump_config();
   LOG_I2C_DEVICE(this);
 }

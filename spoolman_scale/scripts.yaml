@@ -233,6 +233,7 @@ script:
                     const std::string spool_id_text = to_string(found_id);
                     const bool valid_spool_id = found_id >= 0 && found_id <= 999999;
                     id(spool_match_ok) = all_checks_match && valid_spool_id && id(current_tag_uid) == uid;
+                    id(status_msg) = id(spool_match_ok) ? "" : "Abgleich Fehler!";
                     id(set_spool_state)->execute(uid, info, name, spool_id_text);
                   } else {
                     id(spool_match_ok) = false;

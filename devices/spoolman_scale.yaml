@@ -25,6 +25,11 @@ logger:
     hx711: ERROR
     component: ERROR
 
+external_components:
+  - source:
+      type: local
+      path: ../my_components
+
 packages:
   base: !include ../common/base-esp32.yaml
   hardware: !include ../spoolman_scale/hardware.yaml

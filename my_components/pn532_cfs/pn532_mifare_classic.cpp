@@ -81,7 +81,8 @@ bool PN532::read_mifare_classic_block_(uint8_t block_num, MifareReadData &data) 
   return true;
 }
 
-bool PN532::auth_mifare_classic_block_(nfc::NfcTagUid &uid, uint8_t block_num, uint8_t key_num, const uint8_t *key) {
+bool PN532::auth_mifare_classic_block_(nfc::NfcTagUid &uid, uint8_t block_num, uint8_t key_num, const uint8_t *key,
+                                      bool log_failure) {
   // InDataExchange, Tg, key slot, block, key (6), UID (4)
   StaticVector<uint8_t, 14> data = {
       PN532_COMMAND_INDATAEXCHANGE,
@@ -102,7 +103,9 @@ bool PN532::auth_mifare_classic_block_(nfc::NfcTagUid &uid, uint8_t block_num, u
 
   PN532Frame response;
   if (!this->in_data_exchange_(data, response)) {
-    ESP_LOGE(TAG, "Authentication failed - Block 0x%02x", block_num);
+    if (log_failure) {  // HUFI: CFS probes two candidate keys; expected misses are logged by the CFS layer.
+      ESP_LOGE(TAG, "Authentication failed - Block 0x%02x", block_num);
+    }
     return false;
   }
 

@@ -82,7 +82,8 @@ binary_sensor:
           - ON for at least 1s
         then:
           - logger.log: "button1.long_press"
-          - script.execute: sleep_after_idle
+          # HUFI: Prevent the idle timer from entering deep sleep during an RFID write.
+          - script.stop: sleep_after_idle
           - script.execute: write_spool_serial
       - timing:
           - ON for 50ms to 350ms

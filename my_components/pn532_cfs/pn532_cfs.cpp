@@ -305,6 +305,8 @@ bool PN532CFSI2C::write_serial_number(const std::string &serial) {
     return false;
   }
 
+  // HUFI: Keep the original plaintext record for a byte-for-byte preservation check after writing.
+  const std::array<uint8_t, 48> original_sector_1 = sector_1;
   // HUFI: Change exactly six bytes; every other byte in the 48-byte record remains untouched.
   std::copy(serial.begin(), serial.end(), sector_1.begin() + 28);
   if (this->cfs_sector_1_encrypted_ && !encrypt_cfs_sector_1(sector_1)) {
@@ -334,12 +336,21 @@ bool PN532CFSI2C::write_serial_number(const std::string &serial) {
   if (this->cfs_sector_1_encrypted_ && !decrypt_cfs_sector_1(verify)) {
     return false;
   }
+  for (size_t i = 0; i < verify.size(); i++) {
+    if (i >= 28 && i < 34) {
+      continue;
+    }
+    if (verify[i] != original_sector_1[i]) {
+      ESP_LOGE(TAG, "Serial write verification: unrelated byte %u changed", static_cast<unsigned>(i));
+      return false;
+    }
+  }
   if (!std::equal(serial.begin(), serial.end(), verify.begin() + 28)) {
     ESP_LOGE(TAG, "Serial write verification mismatch");
     return false;
   }
 
-  ESP_LOGI(TAG, "CFS serial number successfully written: %s", serial.c_str());
+  ESP_LOGI(TAG, "CFS serial number successfully written: %s (all other sector-1 bytes unchanged)", serial.c_str());
   return true;
 }
 

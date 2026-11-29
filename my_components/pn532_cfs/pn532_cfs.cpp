@@ -237,10 +237,15 @@ std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUi
     }
     return value;
   };
-  this->cfs_vendor_id_ = read_ascii_field(5, 4);
-  this->cfs_material_id_ = read_ascii_field(12, 5);
-  this->cfs_color_ = read_ascii_field(18, 6);
-  this->cfs_material_length_ = read_ascii_field(24, 4);
+  // HUFI: Only expose metadata when the record carries the known CFS format marker.
+  if (read_ascii_field(0, 5) == "AB124") {
+    this->cfs_vendor_id_ = read_ascii_field(5, 4);
+    this->cfs_material_id_ = read_ascii_field(12, 5);
+    this->cfs_color_ = read_ascii_field(18, 6);
+    this->cfs_material_length_ = read_ascii_field(24, 4);
+  } else {
+    ESP_LOGW(TAG, "MIFARE Classic payload has no CFS format marker; metadata comparison skipped");
+  }
 
   // HUFI: DnG WriteSpoolData() appends PrinterType after the 48-byte sector-1 record.
   // HUFI: DnG ReadSpoolData() reads sector-2 bytes 48-95 as printerType and trims whitespace.

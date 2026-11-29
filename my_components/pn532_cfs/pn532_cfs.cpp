@@ -134,8 +134,11 @@ static void log_cfs_sector_1_fields(const std::array<uint8_t, 48> &data) {
   log_cfs_field("format", data, 0, 5);
   log_cfs_field("vendor_id", data, 5, 4);
   log_cfs_field("batch", data, 9, 2);
-  log_cfs_field("filament_id", data, 11, 6);
-  log_cfs_field("color", data, 17, 7);
+  // HUFI: The stored filamentId is "1" + the five-character material ID.
+  log_cfs_field("filament_id_stored", data, 11, 6);
+  log_cfs_field("material_id", data, 12, 5);
+  // HUFI: DnG ReadSpoolData() reads the six hex digits after the leading "0".
+  log_cfs_field("color", data, 18, 6);
   log_cfs_field("material_length", data, 24, 4);
   log_cfs_field("serial_number", data, 28, 6);
   log_cfs_field("reserved", data, 34, 14);
@@ -214,8 +217,9 @@ std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUi
   // HUFI: Decode the 48-byte sector-1 record using the field layout from DnG WriteSpoolData().
   log_cfs_sector_1_fields(sector_1);
 
-  // HUFI: Keep sector 2 as diagnostic text only; it is an app comment/printer label, not spool metadata.
-  ESP_LOGD(TAG, "CFS sector 2 comment: %.*s",
+  // HUFI: DnG WriteSpoolData() appends PrinterType after the 48-byte sector-1 record.
+  // HUFI: DnG ReadSpoolData() reads sector-2 bytes 48-95 as printerType and trims whitespace.
+  ESP_LOGI(TAG, "CFS printer/comment: '%.*s'",
            static_cast<int>(sector_2.size()), reinterpret_cast<const char *>(sector_2.data()));
   ESP_LOGD(TAG, "CFS sector 2 plaintext: %.*s",
            static_cast<int>(sector_2.size()), reinterpret_cast<const char *>(sector_2.data()));

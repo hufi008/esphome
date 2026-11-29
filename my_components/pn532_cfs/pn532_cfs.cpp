@@ -193,18 +193,21 @@ static void log_cfs_field(const char *name, const char *data, size_t length) {
 static void log_cfs_sector_1_fields(const CfsData &data) {
   char filament_id_stored[7] = {data.filament_id_prefix};
   std::copy(data.material_id.begin(), data.material_id.end(), filament_id_stored + 1);
-  char color[7] = {data.color_prefix};
-  std::copy(data.color.begin(), data.color.end(), color + 1);
+  char reserved[14]{};
+  for (size_t i = 0; i < data.reserved.size(); i++) {
+    reserved[i] = static_cast<char>(data.reserved[i]);
+  }
 
   log_cfs_field("format", data.format.data(), data.format.size());
   log_cfs_field("vendor_id", data.vendor_id.data(), data.vendor_id.size());
   log_cfs_field("batch", data.batch.data(), data.batch.size());
   log_cfs_field("filament_id_stored", filament_id_stored, 6);
   log_cfs_field("material_id", data.material_id.data(), data.material_id.size());
-  log_cfs_field("color", color, 7);
+  log_cfs_field("color_prefix", &data.color_prefix, 1);
+  log_cfs_field("color", data.color.data(), data.color.size());
   log_cfs_field("material_length", data.material_length.data(), data.material_length.size());
   log_cfs_field("serial_number", data.serial_number.data(), data.serial_number.size());
-  log_cfs_field("reserved", reinterpret_cast<const char *>(data.reserved.data()), data.reserved.size());
+  log_cfs_field("reserved", reserved, data.reserved.size());
 }
 
 std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUid &uid) {

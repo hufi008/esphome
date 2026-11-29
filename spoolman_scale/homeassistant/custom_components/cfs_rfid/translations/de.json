@@ -1,0 +1,21 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Creality CFS RFID",
+        "description": "IP-Adresse des Creality-Druckers eingeben. Die Integration liest tn_data.json per Root-SSH aus.",
+        "data": {
+          "host": "IP-Adresse des Druckers"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Keines der bekannten Root-Passwörter wurde akzeptiert.",
+      "cannot_connect": "Verbindung fehlgeschlagen oder tn_data.json hat ein unerwartetes Format.",
+      "unknown": "Unbekannter Fehler."
+    },
+    "abort": {
+      "already_configured": "Dieser Drucker ist bereits eingerichtet."
+    }
+  }
+}

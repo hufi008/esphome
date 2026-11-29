@@ -246,12 +246,10 @@ script:
               - logger.log:
                   level: ERROR
                   format: "Verbindung zu Spoolman fehlgeschlagen!"
-              - script.execute:
-                  id: set_spool_state
-                  uid: !lambda 'return uid;'
-                  info: "Verbindungsfehler"
-                  name: ""
-                  smid: ""
+              - lambda: |-
+                  if (id(current_tag_uid) == uid) {
+                    id(set_spool_state)->execute(uid, "Verbindungsfehler", "", "");
+                  }
 
   # HUFI: Write the Spoolman ID to the CFS serial field after a successful material/color/weight comparison.
   - id: write_spool_serial

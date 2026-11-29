@@ -160,9 +160,8 @@ script:
                     }
 
                     // HUFI: material_length is a CFS spool-size marker representing filament length in metres.
-                    // HUFI: Convert to grams using filament diameter 1.75 mm and material-specific density.
-                    // HUFI: PLA density 1.24 g/cm³; PETG density 1.27 g/cm³.
-                    constexpr float CFS_PLA_WEIGHT_FACTOR = 2.983f;  // HUFI: g/m
+                    // HUFI: PLA factor calibrated to CFS marker 0330 = 1000 g; PETG factor uses 1.75 mm diameter and 1.27 g/cm³ density.
+                    constexpr float CFS_PLA_WEIGHT_FACTOR = 1000.0f / 330.0f; // HUFI: g per marker unit
                     constexpr float CFS_PETG_WEIGHT_FACTOR = 3.055f; // HUFI: g/m
                     constexpr float CFS_WEIGHT_TOLERANCE_PERCENT = 5.0f;
                     float cfs_weight_factor = 0.0f;

@@ -185,22 +185,27 @@ script:
                     }
                     const float cfs_weight_g = cfs_length_marker * cfs_weight_factor;
                     const JsonVariant initial_weight = spool["initial_weight"];
+                    const JsonVariant filament_weight = spool["filament"]["weight"];
+                    const bool has_initial_weight = initial_weight.is<float>() || initial_weight.is<int>();
+                    const bool has_filament_weight = filament_weight.is<float>() || filament_weight.is<int>();
                     if (!valid_cfs_weight || cfs_weight_factor == 0.0f ||
-                        (!initial_weight.is<float>() && !initial_weight.is<int>())) {
-                      ESP_LOGI("spoolman", "Gewichtsvergleich übersprungen (CFS material_length '%s', material_id '%s', Spoolman initial_weight nicht verfügbar)",
+                        (!has_initial_weight && !has_filament_weight)) {
+                      ESP_LOGI("spoolman", "Gewichtsvergleich übersprungen (CFS material_length '%s', material_id '%s', weder Spoolen- noch Filamentgewicht verfügbar)",
                                cfs_material_length.c_str(), cfs_material_id.c_str());
                     } else {
-                      const float spoolman_weight_g = initial_weight.as<float>();
+                      // HUFI: Spoolman uses the filament weight when no spool-specific initial_weight is set.
+                      const float spoolman_weight_g = has_initial_weight ? initial_weight.as<float>() : filament_weight.as<float>();
+                      const char *weight_source = has_initial_weight ? "Spule initial_weight" : "Filament weight";
                       const float delta_g = cfs_weight_g >= spoolman_weight_g ? cfs_weight_g - spoolman_weight_g : spoolman_weight_g - cfs_weight_g;
                       const float tolerance_g = spoolman_weight_g * CFS_WEIGHT_TOLERANCE_PERCENT / 100.0f;
                       if (delta_g <= tolerance_g) {
-                        ESP_LOGI("spoolman", "Gewicht OK: CFS material_length %s * %.3f = %.0f g, Spoolman initial_weight %.0f g (Delta %.0f g, Toleranz +/- %.1f g / %.0f%%)",
-                                 cfs_material_length.c_str(), cfs_weight_factor, cfs_weight_g, spoolman_weight_g,
-                                 delta_g, tolerance_g, CFS_WEIGHT_TOLERANCE_PERCENT);
+                        ESP_LOGI("spoolman", "Gewicht OK: CFS material_length %s * %.3f = %.0f g, Spoolman %s %.0f g (Delta %.0f g, Toleranz +/- %.1f g / %.0f%%)",
+                                 cfs_material_length.c_str(), cfs_weight_factor, cfs_weight_g, weight_source,
+                                 spoolman_weight_g, delta_g, tolerance_g, CFS_WEIGHT_TOLERANCE_PERCENT);
                       } else {
-                        ESP_LOGE("spoolman", "Gewichtsabweichung: CFS material_length %s * %.3f = %.0f g, Spoolman initial_weight %.0f g (Delta %.0f g, Toleranz +/- %.1f g / %.0f%%)",
-                                 cfs_material_length.c_str(), cfs_weight_factor, cfs_weight_g, spoolman_weight_g,
-                                 delta_g, tolerance_g, CFS_WEIGHT_TOLERANCE_PERCENT);
+                        ESP_LOGE("spoolman", "Gewichtsabweichung: CFS material_length %s * %.3f = %.0f g, Spoolman %s %.0f g (Delta %.0f g, Toleranz +/- %.1f g / %.0f%%)",
+                                 cfs_material_length.c_str(), cfs_weight_factor, cfs_weight_g, weight_source,
+                                 spoolman_weight_g, delta_g, tolerance_g, CFS_WEIGHT_TOLERANCE_PERCENT);
                       }
                     }
 

@@ -9,6 +9,10 @@ i2c:
     scan: true
     frequency: 400kHz
 
+# HUFI: PN532 gehört zur Hardware; die Tag-Callbacks liegen in main.yaml.
+pn532_cfs:
+  update_interval: 1s
+
 font:
   - file: "gfonts://Roboto"
     id: font_medium
@@ -41,11 +45,6 @@ sensor:
     gain: 128
     update_interval: 0.5s
     accuracy_decimals: 0
-    on_raw_value:
-      then:
-        - sensor.template.publish:
-            id: scale_raw
-            state: !lambda 'return x;'
     filters:
       - calibrate_linear:
           - -363675 ->   0.0
@@ -104,16 +103,12 @@ binary_sensor:
       number: ${pin_button}
       mode: INPUT
       allow_other_uses: true
-    on_press:
-      then:
-        - logger.log: "button1.on_click"
-        - script.execute: sleep_after_idle
-        - script.execute: measure_and_send
 
 button:
   - platform: restart
     name: "Restart"
     icon: mdi:restart
+    # Absichtlich hier: Das ist die Funktion des Restart-Buttons selbst.
     on_press:
       then:
         - safe_mode.mark_successful

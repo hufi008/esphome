@@ -1,4 +1,4 @@
-#include "pn532_i2c.h"
+#include "pn532_cfs_i2c.h"
 #include "esphome/core/log.h"
 #include "esphome/core/hal.h"
 
@@ -9,11 +9,11 @@
 // - https://www.nxp.com/docs/en/nxp/application-notes/AN133910.pdf
 // - https://www.nxp.com/docs/en/nxp/application-notes/153710.pdf
 
-namespace esphome::pn532_i2c {
+namespace esphome::pn532_cfs_i2c {
 
-static const char *const TAG = "pn532_i2c";
+static const char *const TAG = "pn532_cfs_i2c";
 
-bool PN532I2C::is_read_ready() {
+bool PN532CFSI2C::is_read_ready() {
   uint8_t status;
   if (!this->read_bytes_raw(&status, 1)) {
     return false;
@@ -22,11 +22,11 @@ bool PN532I2C::is_read_ready() {
   return status & 0x01;
 }
 
-bool PN532I2C::write_data(const std::span<const uint8_t> data) {
+bool PN532CFSI2C::write_data(const std::span<const uint8_t> data) {
   return this->write(data.data(), data.size()) == i2c::ERROR_OK;
 }
 
-bool PN532I2C::read_data(pn532::PN532Frame &data, size_t len) {
+bool PN532CFSI2C::read_data(pn532::PN532Frame &data, size_t len) {
   if (len + 1 > pn532::PN532_FRAME_MAX_SIZE) {
     return false;
   }
@@ -41,7 +41,7 @@ bool PN532I2C::read_data(pn532::PN532Frame &data, size_t len) {
   return this->read_bytes_raw(data.data(), len + 1);
 }
 
-bool PN532I2C::read_response(uint8_t command, pn532::PN532Frame &data) {
+bool PN532CFSI2C::read_response(uint8_t command, pn532::PN532Frame &data) {
   ESP_LOGV(TAG, "Reading response");
   uint8_t len = this->read_response_length_();
   if (len == 0) {
@@ -94,7 +94,7 @@ bool PN532I2C::read_response(uint8_t command, pn532::PN532Frame &data) {
   return true;
 }
 
-uint8_t PN532I2C::read_response_length_() {
+uint8_t PN532CFSI2C::read_response_length_() {
   pn532::PN532Frame data;
   if (!this->read_data(data, 6)) {
     return 0;
@@ -106,8 +106,8 @@ uint8_t PN532I2C::read_response_length_() {
     return 0;
   }
 
-  bool valid_header = (static_cast<uint8_t>(data[4] + data[5]) == 0 &&  // LCS, len + lcs = 0
-                       data[6] == 0xD5);                                // TFI - frame from PN532 to system controller
+  bool valid_header = (static_cast<uint8_t>(data[4] + data[5]) == 0 &&
+                       data[6] == 0xD5);
 
   if (!valid_header) {
     ESP_LOGV(TAG, "read data invalid header!");
@@ -125,9 +125,9 @@ uint8_t PN532I2C::read_response_length_() {
   return len;
 }
 
-void PN532I2C::dump_config() {
+void PN532CFSI2C::dump_config() {
   PN532::dump_config();
   LOG_I2C_DEVICE(this);
 }
 
-}  // namespace esphome::pn532_i2c
+}  // namespace esphome::pn532_cfs_i2c

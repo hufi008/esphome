@@ -43,8 +43,26 @@ globals:
     restore_value: no
     initial_value: '0.0'
 
-pn532_i2c:
-  update_interval: 1s
+# HUFI: Funktionale Trigger werden hier per !extend an die Hardware-IDs angefügt.
+sensor:
+  - id: scale
+    on_raw_value: !extend
+      then:
+        - sensor.template.publish:
+            id: scale_raw
+            state: !lambda 'return x;'
+
+binary_sensor:
+  - id: button1
+    on_press: !extend
+      then:
+        - logger.log: "button1.on_click"
+        - script.execute: sleep_after_idle
+        - script.execute: measure_and_send
+
+# HUFI: pn532_cfs wird in hardware.yaml instanziiert; die Callback-Konfiguration
+# wird hier über die normale Mapping-Zusammenführung der Packages ergänzt.
+pn532_cfs:
   on_tag:
     then:
       - if:

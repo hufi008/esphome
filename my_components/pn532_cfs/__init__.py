@@ -23,8 +23,9 @@ CONF_PN532_ID = "pn532_id"
 pn532_ns = cg.esphome_ns.namespace("pn532")
 PN532 = pn532_ns.class_("PN532", cg.PollingComponent)
 
-pn532_i2c_ns = cg.esphome_ns.namespace("pn532_i2c")
-PN532I2C = pn532_i2c_ns.class_("PN532I2C", PN532, i2c.I2CDevice)
+# HUFI: Give the bundled I2C transport its own component-specific namespace and type.
+pn532_cfs_i2c_ns = cg.esphome_ns.namespace("pn532_cfs_i2c")
+PN532CFSI2C = pn532_cfs_i2c_ns.class_("PN532CFSI2C", PN532, i2c.I2CDevice)
 
 PN532_SCHEMA = cv.Schema(
     {
@@ -43,11 +44,11 @@ PN532_SCHEMA = cv.Schema(
     }
 ).extend(cv.polling_component_schema("1s"))
 
-# HUFI: The configured ID uses the I2C-derived implementation class.
+# HUFI: The configured ID uses the component-specific I2C implementation class.
 CONFIG_SCHEMA = cv.All(
     PN532_SCHEMA.extend(
         {
-            cv.GenerateID(): cv.declare_id(PN532I2C),
+            cv.GenerateID(): cv.declare_id(PN532CFSI2C),
         }
     ).extend(i2c.i2c_device_schema(0x24))
 )
@@ -95,6 +96,6 @@ async def to_code(config: ConfigType) -> None:
 
 automation.register_apply_condition(
     "pn532_cfs.is_writing",
-    cv.Schema({cv.GenerateID(): cv.use_id(PN532I2C)}),
+    cv.Schema({cv.GenerateID(): cv.use_id(PN532CFSI2C)}),
     "is_writing()",
 )

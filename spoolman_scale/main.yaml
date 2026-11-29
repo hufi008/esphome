@@ -10,20 +10,12 @@ esphome:
       then:
         - script.execute: boot_sequence
 
-deep_sleep:
-  on_wake:
-    - lambda: 'id(woke_from_sleep) = true;'
-
 http_request:
   useragent: esphome/spoolman-scale
   timeout: 5s
   verify_ssl: false
 
 globals:
-  - id: woke_from_sleep
-    type: bool
-    restore_value: no
-    initial_value: 'false'
   - id: boot_finished
     type: bool
     restore_value: no
@@ -82,15 +74,15 @@ binary_sensor:
           - ON for at least 1s
         then:
           - logger.log: "button1.long_press"
-          # HUFI: Prevent the idle timer from entering deep sleep during an RFID write.
-          - script.stop: sleep_after_idle
+          - lambda: 'id(my_display).turn_on();'
           - script.execute: write_spool_serial
       - timing:
           - ON for 50ms to 350ms
           - OFF for at least 50ms
         then:
           - logger.log: "button1.short_click"
-          - script.execute: sleep_after_idle
+          - lambda: 'id(my_display).turn_on();'
+          - script.execute: display_off_after_idle
           - script.execute: measure_and_send
 
 # HUFI: pn532_cfs wird in hardware.yaml instanziiert; die Callback-Konfiguration
@@ -98,6 +90,8 @@ binary_sensor:
 pn532_cfs:
   on_tag:
     then:
+      - lambda: 'id(my_display).turn_on();'
+      - script.execute: display_off_after_idle
       - lambda: |-
           if (id(current_tag_uid) != x) {
             id(current_tag_uid) = x;
@@ -118,6 +112,9 @@ pn532_cfs:
 
   on_tag_removed:
     then:
+      - logger.log: "RFID-Tag entfernt."
+      - lambda: 'id(my_display).turn_on();'
+      - script.execute: display_off_after_idle
       - lambda: |-
           id(current_tag_uid).clear();
           id(spool_match_ok) = false;
@@ -139,24 +136,26 @@ display:
     update_interval: 250ms
     lambda: |-
       if (!id(boot_finished)) {
-        // Bootscreen: die gelben ersten 8 Pixelzeilen bleiben frei.
-        it.printf(64, 22, id(font_small), TextAlign::CENTER, "SPOOLMAN WAAGE");
-        it.printf(64, 42, id(font_small), TextAlign::CENTER, "Starte...");
+        // HUFI: Device name in the yellow display area, project version in the blue area.
+        it.printf(64, 7, id(font_small), TextAlign::CENTER, "SPOOLMAN WAAGE");
+        it.printf(64, 42, id(font_small), TextAlign::CENTER, "Version 1.0.0");
       } else {
         it.printf(64, 7, id(font_medium), TextAlign::CENTER, "%.0f gr", id(scale).state);
 
         if (!id(spool_id).state.empty()) {
-          // Erkannte Spule: Vendor + Material in Zeile 2, Spulenname unten.
-          it.printf(64, 30, id(font_small), TextAlign::CENTER, "%s", id(spool_info).state.c_str());
+          it.printf(64, 27, id(font_small), TextAlign::CENTER, "%s", id(spool_info).state.c_str());
         } else {
-          // Nicht erkannte Spule: UID anzeigen.
-          it.printf(64, 30, id(font_small), TextAlign::CENTER, "%s", id(spool_uid).state.c_str());
+          it.printf(64, 27, id(font_small), TextAlign::CENTER, "%s", id(spool_uid).state.c_str());
         }
 
-        // Statusmeldungen haben Vorrang vor dem Spulennamen.
         const std::string line3 = !id(status_msg).empty() ? id(status_msg) :
-                                  (!id(spool_id).state.empty() ? id(spool_name).state : id(spool_info).state);
-        it.printf(64, 48, id(font_small), TextAlign::CENTER, "%s", line3.c_str());
+                                  (!id(spool_id).state.empty() ? id(spool_name).state : "");
+        it.printf(64, 42, id(font_small), TextAlign::CENTER, "%s", line3.c_str());
+
+        // HUFI: Show the Spoolman spool ID; this is also the serial written to the CFS tag.
+        if (!id(spool_id).state.empty()) {
+          it.printf(64, 57, id(font_small), TextAlign::CENTER, "ID: %s", id(spool_id).state.c_str());
+        }
       }
 
 packages:

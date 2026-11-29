@@ -179,35 +179,32 @@ static void log_block(uint8_t block, const std::array<uint8_t, 16> &data) {
   ESP_LOGD(TAG, "Block %u: %s", block, hex);
 }
 
-// HUFI: Decode the fixed-width sector-1 fields written by DnG WriteSpoolData().
-// The printer name/comment lives in sector 2 and is deliberately not interpreted.
-static void log_cfs_field(const char *name, const std::array<uint8_t, 48> &data, size_t offset, size_t length) {
+// HUFI: Log decoded fields; byte offsets are defined only by decode_cfs_data()/encode_cfs_data().
+static void log_cfs_field(const char *name, const char *data, size_t length) {
   char value[49]{};
-  size_t copied = std::min(length, sizeof(value) - 1);
+  const size_t copied = std::min(length, sizeof(value) - 1);
   for (size_t i = 0; i < copied; i++) {
-    const uint8_t ch = data[offset + i];
+    const uint8_t ch = static_cast<uint8_t>(data[i]);
     value[i] = (ch >= 0x20 && ch <= 0x7E) ? static_cast<char>(ch) : '.';
-  }
-  while (copied > 0 && value[copied - 1] == ' ') {
-    value[--copied] = '\0';
   }
   ESP_LOGI(TAG, "CFS %s: '%s'", name, value);
 }
 
-// HUFI: Field offsets and widths follow DnG WriteSpoolData(): AB124 + vendor + batch +
-// filament ID + color + length + serial + reserve = 48 ASCII bytes.
-static void log_cfs_sector_1_fields(const std::array<uint8_t, 48> &data) {
-  log_cfs_field("format", data, 0, 5);
-  log_cfs_field("vendor_id", data, 5, 4);
-  log_cfs_field("batch", data, 9, 2);
-  // HUFI: The stored filamentId is "1" + the five-character material ID.
-  log_cfs_field("filament_id_stored", data, 11, 6);
-  log_cfs_field("material_id", data, 12, 5);
-  // HUFI: DnG ReadSpoolData() reads the six hex digits after the leading "0".
-  log_cfs_field("color", data, 18, 6);
-  log_cfs_field("material_length", data, 24, 4);
-  log_cfs_field("serial_number", data, 28, 6);
-  log_cfs_field("reserved", data, 34, 14);
+static void log_cfs_sector_1_fields(const CfsData &data) {
+  char filament_id_stored[7] = {data.filament_id_prefix};
+  std::copy(data.material_id.begin(), data.material_id.end(), filament_id_stored + 1);
+  char color[7] = {data.color_prefix};
+  std::copy(data.color.begin(), data.color.end(), color + 1);
+
+  log_cfs_field("format", data.format.data(), data.format.size());
+  log_cfs_field("vendor_id", data.vendor_id.data(), data.vendor_id.size());
+  log_cfs_field("batch", data.batch.data(), data.batch.size());
+  log_cfs_field("filament_id_stored", filament_id_stored, 6);
+  log_cfs_field("material_id", data.material_id.data(), data.material_id.size());
+  log_cfs_field("color", color, 7);
+  log_cfs_field("material_length", data.material_length.data(), data.material_length.size());
+  log_cfs_field("serial_number", data.serial_number.data(), data.serial_number.size());
+  log_cfs_field("reserved", reinterpret_cast<const char *>(data.reserved.data()), data.reserved.size());
 }
 
 std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUid &uid) {
@@ -267,7 +264,7 @@ std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUi
 
   // HUFI: Decode once; all consumers use the same complete field representation.
   const CfsData cfs_data = decode_cfs_data(sector_1);
-  log_cfs_sector_1_fields(sector_1);
+  log_cfs_sector_1_fields(cfs_data);
 
   auto field_to_string = [](const char *begin, size_t length) -> std::string {
     for (size_t i = 0; i < length; i++) {

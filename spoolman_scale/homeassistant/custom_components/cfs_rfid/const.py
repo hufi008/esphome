@@ -10,6 +10,6 @@ CONF_HOST = "host"
 UPDATE_INTERVAL = timedelta(seconds=5)
 TN_DATA_PATH = "/mnt/UDISK/creality/userdata/box/tn_data.json"
 
-# HUFI: Reuse the firmware default password candidates already used by CFSync.
-# They are tried at runtime and are deliberately not stored in the config entry.
-SSH_PASSWORDS = ("creality_2023", "creality_2024", "creality")
+# HUFI: The printer reports this firmware root password to the user.
+# Keep it out of the config entry; do not try obsolete CFSync fallback passwords.
+SSH_PASSWORDS = ("creality_2024",)

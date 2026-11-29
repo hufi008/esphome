@@ -14,7 +14,7 @@
 - Automatisches Ausschalten des Displays nach fünf Minuten Inaktivität.
 - Das Display bleibt eingeschaltet, solange mehr als 50 g auf der Waage liegen.
 
-Beim jedem Neustart wird automatisch tariert. Ein Deep-Sleep-Betrieb ist nicht aktiviert.
+Bei jedem Neustart wird automatisch tariert.
 
 ## Hardware
 
@@ -53,13 +53,13 @@ Ein erkannter oder entfernter RFID-Tag sowie eine Tastenbetätigung schalten das
 
 Die HX711-Messwerte werden in `spoolman_scale/hardware.yaml` über eine lineare Kalibrierung in Gramm umgerechnet. Die dort hinterlegten Kalibrierpunkte gehören zum aktuellen Aufbau und müssen bei einer anderen Wägezelle, Mechanik oder Montage überprüft und gegebenenfalls angepasst werden.
 
-Der Tara-Offset wird als ESPHome-Number-Entität gespeichert. Beim Kaltstart wird automatisch tariert; nach einem Deep-Sleep-Wakeup wird der vorhandene Offset beibehalten.
+Der Tara-Offset wird als ESPHome-Number-Entität gespeichert. Beim Neustart wird automatisch tariert.
 
 ## Projektstruktur
 
 - `hardware.yaml` – I²C, HX711, Sensoren, Text-/Number-Entitäten, Touch-Eingang und Restart-/Reset-Bedienelemente.
 - `main.yaml` – Projektmetadaten, PN532-/Display-Konfiguration, Bootlogik und Display-Abschaltung.
-- `scripts.yaml` – Spoolman-Abfragen, Statusverwaltung, Messablauf und Sleep-Steuerung.
+- `scripts.yaml` – Spoolman-Abfragen, Statusverwaltung, Messablauf und Display-Abschaltung.
 
 Die Gerätekonfiguration liegt unter `devices/spoolman_scale.yaml`. Sie definiert Board, Pins und die eingebundenen Packages.
 

@@ -127,6 +127,11 @@ std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUi
     return pn532::PN532::read_mifare_classic_tag_(uid);
   }
 
+  // HUFI: DnG ReadTag() expects sector 2 (block 8) to use the factory default Key A.
+  // This independent probe checks the card/UID/authentication path without relying on AES key derivation.
+  const bool sector_2_default_key = this->auth_mifare_classic_block_(uid, 8, nfc::MIFARE_CMD_AUTH_A, nfc::DEFAULT_KEY, false);
+  ESP_LOGI(TAG, "Sector-2 default Key A probe (block 8): %s", sector_2_default_key ? "accepted" : "rejected");
+
   // HUFI: DnG CheckTag() first tries the UID-derived key to detect an encrypted CFS tag.
   bool encrypted = this->auth_mifare_classic_block_(uid, 4, nfc::MIFARE_CMD_AUTH_A, derived_key.data(), false);
   if (encrypted) {

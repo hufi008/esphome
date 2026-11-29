@@ -1,4 +1,4 @@
-// HUFI: Read-only Creality CFS MIFARE Classic support.
+// HUFI: Creality CFS MIFARE Classic read support and serial-number write.
 // Based on DnG-Crafts/K2-RFID Utils.createKey(), Utils.cipherData() and MainActivity.ReadTag().
 
 #include "pn532_cfs_i2c.h"
@@ -182,11 +182,6 @@ std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUi
     return pn532::PN532::read_mifare_classic_tag_(uid);
   }
 
-  // HUFI: DnG ReadTag() expects sector 2 (block 8) to use the factory default Key A.
-  // This independent probe checks the card/UID/authentication path without relying on AES key derivation.
-  const bool sector_2_default_key = this->auth_mifare_classic_block_(uid, 8, nfc::MIFARE_CMD_AUTH_A, nfc::DEFAULT_KEY, false);
-  ESP_LOGI(TAG, "Sector-2 default Key A probe (block 8): %s", sector_2_default_key ? "accepted" : "rejected");
-
   // HUFI: DnG CheckTag() first tries the UID-derived key to detect an encrypted CFS tag.
   bool encrypted = this->auth_mifare_classic_block_(uid, 4, nfc::MIFARE_CMD_AUTH_A, derived_key.data(), false);
   if (encrypted) {
@@ -210,24 +205,6 @@ std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUi
       return make_unique<nfc::NfcTag>(uid, nfc::MIFARE_CLASSIC);
     }
     std::copy(block.begin(), block.end(), sector_1.begin() + (i * 16));
-    log_block(block_number, block);
-  }
-
-  // HUFI: DnG ReadTag() authenticates sector 2 with the MIFARE default key and reads blocks 8-10.
-  std::array<uint8_t, 48> sector_2{};
-  if (!this->auth_mifare_classic_block_(uid, 8, nfc::MIFARE_CMD_AUTH_A, nfc::DEFAULT_KEY, false)) {
-    ESP_LOGW(TAG, "CFS sector 2 authentication with default Key A failed");
-    return make_unique<nfc::NfcTag>(uid, nfc::MIFARE_CLASSIC);
-  }
-
-  for (uint8_t i = 0; i < 3; i++) {
-    pn532::MifareReadData block{};
-    const uint8_t block_number = static_cast<uint8_t>(8 + i);
-    if (!this->read_mifare_classic_block_(block_number, block)) {
-      ESP_LOGE(TAG, "CFS read failed at sector-2 block %u", block_number);
-      return make_unique<nfc::NfcTag>(uid, nfc::MIFARE_CLASSIC);
-    }
-    std::copy(block.begin(), block.end(), sector_2.begin() + (i * 16));
     log_block(block_number, block);
   }
 
@@ -267,13 +244,8 @@ std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUi
     ESP_LOGW(TAG, "MIFARE Classic payload has no CFS format marker; metadata comparison skipped");
   }
 
-  // HUFI: DnG WriteSpoolData() appends PrinterType after the 48-byte sector-1 record.
-  // HUFI: DnG ReadSpoolData() reads sector-2 bytes 48-95 as printerType and trims whitespace.
-  ESP_LOGI(TAG, "CFS printer/comment: '%.*s'",
-           static_cast<int>(sector_2.size()), reinterpret_cast<const char *>(sector_2.data()));
-  ESP_LOGD(TAG, "CFS sector 2 plaintext: %.*s",
-           static_cast<int>(sector_2.size()), reinterpret_cast<const char *>(sector_2.data()));
-  ESP_LOGI(TAG, "CFS tag read complete (96 payload bytes, %s)", encrypted ? "encrypted sector 1" : "plaintext");
+  // HUFI: Sector 2 (printer/comment) is intentionally not accessed; it is informational and uses separate access data.
+  ESP_LOGI(TAG, "CFS sector-1 read complete (48 bytes, %s)", encrypted ? "encrypted" : "plaintext");
 
   return make_unique<nfc::NfcTag>(uid, nfc::MIFARE_CLASSIC);
 }

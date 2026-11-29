@@ -11,10 +11,10 @@
 - Konfigurierbare Spoolman-URL.
 - Einstellbarer und gespeicherter Tara-Offset.
 - Automatische Tara beim Kaltstart.
-- Deep Sleep zur Reduzierung des Stromverbrauchs.
-- Aufschieben des Deep Sleep, solange noch mehr als 50 g auf der Waage liegen.
+- Automatisches Ausschalten des Displays nach fünf Minuten Inaktivität.
+- Das Display bleibt eingeschaltet, solange mehr als 50 g auf der Waage liegen.
 
-Beim Aufwachen aus dem Deep Sleep bleibt der gespeicherte Tara-Offset erhalten. So wird eine aufliegende Spule nicht bei jedem Aufwachen versehentlich weggenullt.
+Beim jedem Neustart wird automatisch tariert. Ein Deep-Sleep-Betrieb ist nicht aktiviert.
 
 ## Hardware
 
@@ -43,11 +43,11 @@ Diesen Wert nach der Installation an die eigene Umgebung anpassen. Das Gerät ve
 
 Beim erfolgreichen Erkennen werden Spuleninformationen auf dem Display angezeigt. Eine nicht zugeordnete UID wird ebenfalls angezeigt, sodass sie anschließend in Spoolman zugewiesen werden kann.
 
-## Bedienung und Energiesparen
+## Bedienung und Display-Abschaltung
 
-Die Touch-Taste startet die Messung und setzt den fünfminütigen Inaktivitätszeitraum zurück. Nach Ablauf dieses Zeitraums prüft das Gerät, ob die Waage entlastet ist. Solange mehr als 50 g gemessen werden, bleibt es wach und prüft nach jeweils zehn Sekunden erneut. Ist die Waage entlastet, wird das Display ausgeschaltet und der ESP32 wechselt in Deep Sleep.
+Die Touch-Taste startet die Messung und setzt den fünfminütigen Inaktivitätszeitraum zurück. Nach Ablauf dieses Zeitraums prüft das Gerät, ob die Waage entlastet ist. Solange mehr als 50 g gemessen werden, bleibt das Display eingeschaltet und die Prüfung wird alle zehn Sekunden wiederholt. Ist die Waage entlastet, wird nur das Display ausgeschaltet; der ESP32 und die angeschlossenen Komponenten bleiben in Betrieb.
 
-Ein Neustart und ein Factory Reset sind als ESPHome-Bedienelemente vorhanden.
+Ein erkannter oder entfernter RFID-Tag sowie eine Tastenbetätigung schalten das Display wieder ein. Ein Neustart und ein Factory Reset sind als ESPHome-Bedienelemente vorhanden.
 
 ## Kalibrierung
 
@@ -58,7 +58,7 @@ Der Tara-Offset wird als ESPHome-Number-Entität gespeichert. Beim Kaltstart wir
 ## Projektstruktur
 
 - `hardware.yaml` – I²C, HX711, Sensoren, Text-/Number-Entitäten, Touch-Eingang und Restart-/Reset-Bedienelemente.
-- `main.yaml` – Projektmetadaten, PN532-/Display-Konfiguration, Deep-Sleep- und Bootlogik.
+- `main.yaml` – Projektmetadaten, PN532-/Display-Konfiguration, Bootlogik und Display-Abschaltung.
 - `scripts.yaml` – Spoolman-Abfragen, Statusverwaltung, Messablauf und Sleep-Steuerung.
 
 Die Gerätekonfiguration liegt unter `devices/spoolman_scale.yaml`. Sie definiert Board, Pins und die eingebundenen Packages.

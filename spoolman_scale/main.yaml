@@ -85,7 +85,7 @@ binary_sensor:
           - script.execute: sleep_after_idle
           - script.execute: write_spool_serial
       - timing:
-          - ON for at most 350ms
+          - ON for 50ms to 350ms
           - OFF for at least 50ms
         then:
           - logger.log: "button1.short_click"

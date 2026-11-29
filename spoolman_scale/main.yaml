@@ -20,6 +20,15 @@ globals:
     type: bool
     restore_value: no
     initial_value: 'false'
+  # HUFI: Central display idle countdown; the interval is the only place that switches it off.
+  - id: idle_timer
+    type: int
+    restore_value: no
+    initial_value: '300'
+  - id: tag_present
+    type: bool
+    restore_value: no
+    initial_value: 'false'
   - id: status_msg
     type: std::string
     restore_value: no
@@ -37,6 +46,18 @@ globals:
     type: bool
     restore_value: no
     initial_value: 'false'
+
+# HUFI: One central watcher counts down only while neither weight nor an RFID tag is present.
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (!id(boot_finished) || id(weight_present).state || id(tag_present) || id(idle_timer) <= 0) return;
+          id(idle_timer)--;
+          if (id(idle_timer) == 0) {
+            ESP_LOGI("idle", "Fünf Minuten Inaktivität: Display wird ausgeschaltet.");
+            id(my_display).turn_off();
+          }
 
 # HUFI: Funktionale Trigger werden hier per !extend an die Hardware-IDs angefügt.
 sensor:
@@ -67,6 +88,19 @@ sensor:
             state: !lambda 'return x;'
 
 binary_sensor:
+  # HUFI: Weight presence is the single threshold state used by the idle watcher.
+  - platform: template
+    id: weight_present
+    lambda: |-
+      return !std::isnan(id(scale).state) && id(scale).state > 50.0f;
+    update_interval: 250ms
+    on_press:
+      then:
+        - script.execute: reset_idle_timer
+    on_release:
+      then:
+        - script.execute: reset_idle_timer
+
   - id: !extend button1
     # HUFI: Short press keeps the weighing action; a >=1 s press writes the CFS serial.
     on_multi_click:
@@ -74,15 +108,14 @@ binary_sensor:
           - ON for at least 1s
         then:
           - logger.log: "button1.long_press"
-          - lambda: 'id(my_display).turn_on();'
+          - script.execute: reset_idle_timer
           - script.execute: write_spool_serial
       - timing:
           - ON for 50ms to 350ms
           - OFF for at least 50ms
         then:
           - logger.log: "button1.short_click"
-          - lambda: 'id(my_display).turn_on();'
-          - script.execute: display_off_after_idle
+          - script.execute: reset_idle_timer
           - script.execute: measure_and_send
 
 # HUFI: pn532_cfs wird in hardware.yaml instanziiert; die Callback-Konfiguration
@@ -90,8 +123,10 @@ binary_sensor:
 pn532_cfs:
   on_tag:
     then:
-      - lambda: 'id(my_display).turn_on();'
-      - script.execute: display_off_after_idle
+      - globals.set:
+          id: tag_present
+          value: 'true'
+      - script.execute: reset_idle_timer
       - lambda: |-
           if (id(current_tag_uid) != x) {
             id(current_tag_uid) = x;
@@ -113,8 +148,10 @@ pn532_cfs:
   on_tag_removed:
     then:
       - logger.log: "RFID-Tag entfernt."
-      - lambda: 'id(my_display).turn_on();'
-      - script.execute: display_off_after_idle
+      - globals.set:
+          id: tag_present
+          value: 'false'
+      - script.execute: reset_idle_timer
       - lambda: |-
           id(current_tag_uid).clear();
           id(spool_match_ok) = false;

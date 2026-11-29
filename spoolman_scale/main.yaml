@@ -45,6 +45,25 @@ globals:
 
 # HUFI: Funktionale Trigger werden hier per !extend an die Hardware-IDs angefügt.
 sensor:
+  # HUFI: Messwertverarbeitung gehört zur Waagenfunktion, nicht zur HX711-Hardware.
+  - id: !extend scale
+    filters:
+      - calibrate_linear:
+          - -363675 ->   0.0
+          -   -7975 -> 933.0
+      - offset: !lambda 'return -id(tare_offset).state;'
+      - round_to_multiple_of: 2
+      - clamp:
+          min_value: 0
+      - or:
+          - delta: 2
+          - throttle: 300s
+
+  # HUFI: Rohwert-Diagnosefilter ebenfalls zentral in der Funktionslogik.
+  - id: !extend scale_raw
+    filters:
+      - delta: 50
+
   - id: !extend scale
     on_raw_value:
       then:

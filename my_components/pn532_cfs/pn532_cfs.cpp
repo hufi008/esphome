@@ -145,6 +145,11 @@ static void log_cfs_sector_1_fields(const std::array<uint8_t, 48> &data) {
 }
 
 std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUid &uid) {
+  // HUFI: Never expose metadata from a previously scanned tag after a failed or non-CFS read.
+  this->cfs_material_id_.clear();
+  this->cfs_color_.clear();
+  this->cfs_material_length_.clear();
+
   // HUFI: CFS tags use a four-byte UID; leave other Classic tag types on the original NDEF path.
   if (uid.size() != 4) {
     return pn532::PN532::read_mifare_classic_tag_(uid);
@@ -216,6 +221,24 @@ std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUi
 
   // HUFI: Decode the 48-byte sector-1 record using the field layout from DnG WriteSpoolData().
   log_cfs_sector_1_fields(sector_1);
+
+  // HUFI: Keep only the three fields needed by the Spoolman-side consistency checks.
+  // HUFI: Offsets/widths match the reference reader: material ID [12..16], color [18..23], length [24..27].
+  auto read_ascii_field = [&sector_1](size_t offset, size_t length) -> std::string {
+    std::string value;
+    value.reserve(length);
+    for (size_t i = 0; i < length; i++) {
+      const uint8_t ch = sector_1[offset + i];
+      if (ch < 0x20 || ch > 0x7E) {
+        return "";
+      }
+      value.push_back(static_cast<char>(ch));
+    }
+    return value;
+  };
+  this->cfs_material_id_ = read_ascii_field(12, 5);
+  this->cfs_color_ = read_ascii_field(18, 6);
+  this->cfs_material_length_ = read_ascii_field(24, 4);
 
   // HUFI: DnG WriteSpoolData() appends PrinterType after the 48-byte sector-1 record.
   // HUFI: DnG ReadSpoolData() reads sector-2 bytes 48-95 as printerType and trims whitespace.

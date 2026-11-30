@@ -1,4 +1,3 @@
-id: hufi_creality_spoolman_usage
 alias: "Creality - Filamentverbrauch an Spoolman melden"
 description: >-
   Meldet den Verbrauch nach Druckende nur dann, wenn Spool-ID,
@@ -10,7 +9,6 @@ triggers:
     entity_id: sensor.k2plus_e3ba_print_status
     from: "printing"
     to: "completed"
-
 variables:
   active_slot: "{{ states('sensor.k2plus_e3ba_active_filament_slot') }}"
   print_id: "{{ as_timestamp(trigger.to_state.last_changed) | string }}"
@@ -46,7 +44,6 @@ variables:
   # The Creality sensor reports centimeters; Spoolman expects millimeters.
   used_length_mm: >-
     {{ states('sensor.k2plus_e3ba_used_material_length') | float(0) * 10 }}
-
 actions:
   - choose:
       - conditions:

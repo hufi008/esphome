@@ -91,7 +91,6 @@ binary_sensor:
     pin:
       number: ${pin_button}
       mode: INPUT
-      allow_other_uses: true
 
 button:
   - platform: restart

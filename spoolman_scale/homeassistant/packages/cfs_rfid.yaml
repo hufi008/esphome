@@ -5,11 +5,11 @@
 # Packages must be enabled in configuration.yaml.
 
 rest_command:
-  hufi_spoolman_get_spool:
+  cfs_rfid_spoolman_get_spool:
     url: "http://jarvis:8000/api/v1/spool/{{ spool_id }}"
     method: GET
 
-  hufi_spoolman_use_length:
+  cfs_rfid_spoolman_use_length:
     url: "http://jarvis:8000/api/v1/spool/{{ spool_id }}/use"
     method: PUT
     content_type: "application/json"

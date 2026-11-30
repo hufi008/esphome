@@ -1,18 +1,8 @@
 # Installation: Creality → Spoolman
 
-## Automation direkt in Home Assistant anlegen
-
-1. **Einstellungen → Automationen & Szenen** öffnen.
-2. **Automation erstellen → Neue Automation erstellen** wählen.
-3. Im Drei-Punkte-Menü **In YAML bearbeiten** auswählen.
-4. Den vollständigen Inhalt von [automation/creality_spoolman_usage.yaml](automation/creality_spoolman_usage.yaml) kopieren und einfügen.
-5. Speichern.
-
-Die YAML-Datei enthält genau eine Automation und kann direkt im Automation-Editor verwendet werden.
-
 ## CFS-RFID-Package einrichten
 
-Die Automation benötigt zwei REST-Befehle. Diese liegen zusammen im Package
+Die Automationen verwenden REST-Befehle aus dem Package
 [packages/cfs_rfid.yaml](packages/cfs_rfid.yaml).
 
 1. Die Datei nach `<HA config>/packages/cfs_rfid.yaml` kopieren.
@@ -31,21 +21,49 @@ Die Automation benötigt zwei REST-Befehle. Diese liegen zusammen im Package
    dieselben REST-Befehle nicht doppelt definiert sind.
 4. Home Assistant neu starten.
 
-Die REST-Befehle heißen nun `cfs_rfid_spoolman_get_spool` und
-`cfs_rfid_spoolman_use_length`. Sie werden damit im eigenen CFS-RFID-Package
-geladen. Die Automation bleibt separat und kann weiterhin über die
-Home-Assistant-Oberfläche bearbeitet werden. Das automatisch erzeugte
+Die REST-Befehle heißen `cfs_rfid_spoolman_get_spool` und
+`cfs_rfid_spoolman_use_length`. Das automatisch erzeugte
 SpoolmanSync-Package bleibt unverändert.
 
-Die aktuell eingetragene Spoolman-Adresse lautet `http://jarvis:8000`.
-Falls das nicht die von Home Assistant erreichbare Adresse ist, muss die URL in
-beiden REST-Befehlen in `cfs_rfid.yaml` angepasst werden.
+## Read-only-Test bei Filamentwechsel
 
-## Wichtige Hinweise
+Die Automation
+[automation/creality_spoolman_tray_check.yaml](automation/creality_spoolman_tray_check.yaml)
+prüft nach einem CFS-Filamentwechsel, ob Spool-ID, Filamentname und Farbe mit
+dem Spoolman-Datensatz übereinstimmen.
 
-- Die Entity-IDs in der Automation müssen exakt zu deiner Installation passen.
-- Die Automation bucht nur, wenn Filamentname und Farbe mit Spoolman übereinstimmen.
-- Die Länge kommt aus `used_material_mm` und wird in Millimetern gebucht.
-- Aktionen und Fehler erscheinen im Systemprotokoll unter Logger
-  `creality.spoolman`; Details stehen in den Automations-Traces.
-- Vor dem produktiven Einsatz einen kontrollierten Test durchführen.
+1. In Home Assistant **Einstellungen → Automationen & Szenen** öffnen.
+2. **Automation erstellen → Neue Automation erstellen** wählen.
+3. Im Drei-Punkte-Menü **In YAML bearbeiten** auswählen.
+4. Den vollständigen Inhalt von
+   [automation/creality_spoolman_tray_check.yaml](automation/creality_spoolman_tray_check.yaml)
+   kopieren und einfügen.
+5. Speichern und aktivieren.
+
+Der Test ignoriert `Unbekannt` und `Nicht Verfügbar`, wartet nach dem
+Filamentwechsel kurz auf die RFID-Daten und fragt anschließend den Spool-Datensatz
+in Spoolman ab. Er vergleicht Filamentname und Farbe. Er verändert keinerlei
+Daten in Spoolman. Ergebnisse und Fehler erscheinen im Systemprotokoll unter
+Logger `creality.spoolman`; Details stehen in den Automations-Traces.
+
+## Verbrauch nach Druckende
+
+Die Automation
+[automation/creality_spoolman_usage.yaml](automation/creality_spoolman_usage.yaml)
+meldet den Verbrauch nach Druckende nur, wenn Spool-ID, Filamentname und Farbe
+mit Spoolman übereinstimmen.
+
+Sie wird ebenfalls separat über **Einstellungen → Automationen & Szenen** angelegt:
+Neue Automation erstellen, im Drei-Punkte-Menü **In YAML bearbeiten** wählen,
+den vollständigen Dateiinhalt einfügen und speichern.
+
+Die Länge kommt aus `used_material_mm` und wird in Millimetern gebucht.
+
+## Spoolman-Verbindung und Protokoll
+
+Die REST-Befehle verwenden derzeit die Basisadresse `http://jarvis:8000`.
+Falls Home Assistant Spoolman unter einer anderen Adresse erreicht, muss die
+URL in beiden REST-Befehlen in `cfs_rfid.yaml` angepasst werden.
+
+Aktionen und Fehler erscheinen im Systemprotokoll unter Logger
+`creality.spoolman`; Details stehen in den Automations-Traces.

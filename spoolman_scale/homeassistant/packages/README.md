@@ -2,8 +2,7 @@
 
 ## Package
 
-[`cfs_rfid.yaml`](cfs_rfid.yaml) enthält die beiden REST-Befehle, welche die
-Creality→Spoolman-Automation benötigt:
+[`cfs_rfid.yaml`](cfs_rfid.yaml) enthält die beiden REST-Befehle:
 
 - `cfs_rfid_spoolman_get_spool`: Spool-Datensatz aus Spoolman lesen.
 - `cfs_rfid_spoolman_use_length`: Filamentverbrauch in Millimetern buchen.
@@ -20,11 +19,22 @@ Wenn das vorhandene SpoolmanSync-Package bereits unter `packages/` geladen wird,
 ist diese Einbindung normalerweise schon vorhanden. Die automatisch erzeugte
 Datei `spoolmansync.yaml` bleibt unverändert.
 
-## Automation
+## Read-only-Test bei Filamentwechsel
 
-Die Automation [`automation/creality_spoolman_usage.yaml`](../automation/creality_spoolman_usage.yaml)
+Die Automation
+[`creality_spoolman_tray_check.yaml`](../automation/creality_spoolman_tray_check.yaml)
 wird separat über **Einstellungen → Automationen & Szenen** angelegt und bleibt
-dort bearbeitbar. Sie verwendet die REST-Befehle aus `cfs_rfid.yaml`.
+dort bearbeitbar. Sie fragt nach einem Filamentwechsel den zugehörigen Spoolman-
+Datensatz ab und vergleicht Spool-ID, Filamentname und Farbe. Sie verändert
+nichts in Spoolman.
+
+## Verbrauch nach Druckende
+
+Die Automation
+[`creality_spoolman_usage.yaml`](../automation/creality_spoolman_usage.yaml)
+wird ebenfalls separat über **Einstellungen → Automationen & Szenen** angelegt
+und bleibt dort bearbeitbar. Sie verwendet die REST-Befehle aus `cfs_rfid.yaml`
+und meldet den Verbrauch nach Druckende nur bei erfolgreichem Abgleich.
 
 ## Spoolman-Verbindung
 

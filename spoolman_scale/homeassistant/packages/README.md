@@ -1,38 +1,36 @@
-# Home Assistant: Creality → Spoolman
+# Home Assistant: Creality CFS RFID → Spoolman
 
-## Empfohlene Installation
+## Package
 
-Die REST-Befehle liegen im eigenen Package
-[`creality_spoolman_rest.yaml`](creality_spoolman_rest.yaml).
+[`cfs_rfid.yaml`](cfs_rfid.yaml) enthält die beiden REST-Befehle, welche die
+Creality→Spoolman-Automation benötigt:
 
-1. Die Datei nach `<HA config>/packages/creality_spoolman_rest.yaml` kopieren.
-2. Packages müssen in der `configuration.yaml` eingebunden sein:
+- `hufi_spoolman_get_spool`: Spool-Datensatz aus Spoolman lesen.
+- `hufi_spoolman_use_length`: Filamentverbrauch in Millimetern buchen.
 
-   ```yaml
-   homeassistant:
-     packages: !include_dir_named packages
-   ```
+Die Datei nach `<HA config>/packages/cfs_rfid.yaml` kopieren. Packages müssen
+in `configuration.yaml` eingebunden sein:
 
-3. Home Assistant neu starten.
+```yaml
+homeassistant:
+  packages: !include_dir_named packages
+```
 
 Wenn das vorhandene SpoolmanSync-Package bereits unter `packages/` geladen wird,
 ist diese Einbindung normalerweise schon vorhanden. Die automatisch erzeugte
 Datei `spoolmansync.yaml` bleibt unverändert.
 
-Die Automation `automation/creality_spoolman_usage.yaml` wird separat über
-**Einstellungen → Automationen & Szenen** angelegt und bleibt dort bearbeitbar.
-Die Installationsschritte stehen in [INSTALLATION.md](../INSTALLATION.md).
+## Automation
 
-## Alternative: vollständiges Package
+Die Automation [`automation/creality_spoolman_usage.yaml`](../automation/creality_spoolman_usage.yaml)
+wird separat über **Einstellungen → Automationen & Szenen** angelegt und bleibt
+dort bearbeitbar. Sie verwendet die REST-Befehle aus `cfs_rfid.yaml`.
 
-[`creality_spoolman_usage.yaml`](creality_spoolman_usage.yaml) ist eine ältere,
-vollständige Package-Variante, die zusätzlich die Automation enthält. Sie ist
-eine Alternative zur UI-verwalteten Automation und sollte nicht gleichzeitig
-mit dieser verwendet werden, da sie dieselben REST-Befehle definiert und die
-Automation doppelt anlegen würde.
+Die vollständigen Installationsschritte stehen in
+[`INSTALLATION.md`](../INSTALLATION.md).
 
 ## Spoolman-Verbindung
 
 Die REST-Befehle verwenden derzeit die Basisadresse `http://jarvis:8000`.
 Falls Home Assistant Spoolman unter einer anderen Adresse erreicht, muss die
-URL in `creality_spoolman_rest.yaml` angepasst werden.
+URL in `cfs_rfid.yaml` angepasst werden.

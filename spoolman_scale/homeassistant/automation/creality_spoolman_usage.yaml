@@ -133,22 +133,20 @@ actions:
             {{ spool_response.content.filament.vendor.name | default('Generic', true) }}
           spoolman_material_raw: >-
             {{ spool_response.content.filament.material | default('', true) }}
-          spoolman_profile_raw: >-
-            {{ (spoolman_vendor_raw | string | trim) ~ ' ' ~ (spoolman_material_raw | string | trim) }}
           spoolman_color: >-
             {{ spool_response.content.filament.color_hex | default('', true) }}
+      - variables:
+          spoolman_profile_raw: >-
+            {{ (spoolman_vendor_raw | string | trim) ~ ' ' ~ (spoolman_material_raw | string | trim) }}
           spoolman_color_normalized: >-
             {{ spoolman_color | string | trim | replace('#', '') | lower }}
           ha_color_normalized: >-
             {{ filament_color | string | trim | replace('#', '') | lower }}
-          profile_mapping:
-            "sunlu pla+": "generic pla"
-            "creality hyper pla": "generic pla"
           cfs_profile_raw: "{{ filament_name | string | trim }}"
           cfs_profile: >-
-            {{ profile_mapping.get(cfs_profile_raw | lower, cfs_profile_raw | lower) }}
+            {{ {'sunlu pla+': 'generic pla', 'creality hyper pla': 'generic pla'}.get(cfs_profile_raw | lower, cfs_profile_raw | lower) }}
           spoolman_profile: >-
-            {{ profile_mapping.get(spoolman_profile_raw | lower | trim, spoolman_profile_raw | lower | trim) }}
+            {{ {'sunlu pla+': 'generic pla', 'creality hyper pla': 'generic pla'}.get(spoolman_profile_raw | lower | trim, spoolman_profile_raw | lower | trim) }}
       - choose:
           - conditions:
               - condition: template

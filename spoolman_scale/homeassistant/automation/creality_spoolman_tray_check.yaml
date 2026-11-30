@@ -1,7 +1,7 @@
 alias: "Creality - CFS Filamentwechsel mit Spoolman abgleichen"
 description: >-
-  Prüft nach einem CFS-Filamentwechsel, ob Spool-ID, normalisierter Hersteller,
-  normalisiertes Material und Farbe mit Spoolman übereinstimmen. Ändert nichts in Spoolman.
+  Prüft nach einem CFS-Filamentwechsel, ob Spool-ID, normalisiertes Filamentprofil
+  und Farbe mit Spoolman übereinstimmen. Ändert nichts in Spoolman.
 triggers:
   - trigger: state
     entity_id:
@@ -62,19 +62,16 @@ actions:
       filament_color: >-
         {{ states(slot_entities.get('color', '')) if slot_entities else '' }}
       spool_id: "{{ rfid_data[28:34] if rfid_data | length == 40 else '' }}"
-  # HUFI: Central mapping tables for CFS profile names; extend these when adding custom profiles.
+  # HUFI: Map only complete profile names that differ between CFS and Spoolman.
+  # Add further exceptions here; all other profile names pass through unchanged.
   - variables:
-      cfs_vendor_mapping:
-        Creality: Creality
-      cfs_material_mapping:
-        PLA: PLA
-        PLA+: PLA
-        PETG: PETG
+      profile_mapping:
+        "generic pla+": "generic pla"
+        "creality pla+": "creality pla"
   - variables:
-      cfs_vendor_raw: "{{ filament_name.split(' ', 1)[0] if ' ' in filament_name else '' }}"
-      cfs_material_raw: "{{ filament_name.split(' ', 1)[1] if ' ' in filament_name else '' }}"
-      cfs_vendor: "{{ cfs_vendor_mapping.get(cfs_vendor_raw, 'Generic') }}"
-      cfs_material: "{{ cfs_material_mapping.get(cfs_material_raw | upper, cfs_material_raw | upper) }}"
+      cfs_profile_raw: "{{ filament_name | string | trim }}"
+      cfs_profile: >-
+        {{ profile_mapping.get(cfs_profile_raw | lower, cfs_profile_raw | lower) }}
   - choose:
       - conditions:
           - condition: template
@@ -139,13 +136,13 @@ actions:
           spoolman_name: >-
             {{ spool_response.content.filament.name | default('', true) }}
           spoolman_vendor_raw: >-
-            {{ spool_response.content.filament.vendor.name | default('', true) }}
+            {{ spool_response.content.filament.vendor.name | default('Generic', true) }}
           spoolman_material_raw: >-
             {{ spool_response.content.filament.material | default('', true) }}
-          spoolman_vendor: >-
-            {{ cfs_vendor_mapping.get(spoolman_vendor_raw | trim, 'Generic') }}
-          spoolman_material: >-
-            {{ cfs_material_mapping.get(spoolman_material_raw | trim | upper, spoolman_material_raw | trim | upper) }}
+          spoolman_profile_raw: >-
+            {{ (spoolman_vendor_raw | string | trim) ~ ' ' ~ (spoolman_material_raw | string | trim) }}
+          spoolman_profile: >-
+            {{ profile_mapping.get(spoolman_profile_raw | lower | trim, spoolman_profile_raw | lower | trim) }}
           spoolman_color: >-
             {{ spool_response.content.filament.color_hex | default('', true) }}
           spoolman_color_normalized: >-
@@ -167,8 +164,7 @@ actions:
           - conditions:
               - condition: template
                 value_template: >-
-                  {{ cfs_vendor | trim | lower != spoolman_vendor | trim | lower
-                     or cfs_material | trim | lower != spoolman_material | trim | lower
+                  {{ cfs_profile != spoolman_profile
                      or spoolman_color_normalized != ha_color_normalized }}
             sequence:
               - action: system_log.write
@@ -178,8 +174,8 @@ actions:
                   message: >-
                     CFS-/Spoolman-Abgleich fehlgeschlagen für Spool #{{ spool_id }}
                     auf {{ slot_name }}.
-                    CFS-Profil: "{{ filament_name }}" -> {{ cfs_vendor }} / {{ cfs_material }};
-                    Spoolman: {{ spoolman_vendor }} / {{ spoolman_material }}
+                    CFS-Profil: "{{ cfs_profile_raw }}" -> "{{ cfs_profile }}";
+                    Spoolman-Profil: "{{ spoolman_profile_raw }}" -> "{{ spoolman_profile }}"
                     (Filament: "{{ spoolman_name }}").
                     Farbe HA: "{{ filament_color }}";
                     Spoolman: "{{ spoolman_color }}".
@@ -191,6 +187,6 @@ actions:
               logger: creality.spoolman
               message: >-
                 CFS-/Spoolman-Abgleich erfolgreich für Spool #{{ spool_id }}
-                auf {{ slot_name }}. Hersteller, Material und Farbe stimmen überein.
+                auf {{ slot_name }}. Filamentprofil und Farbe stimmen überein.
                 Es wurden keine Daten in Spoolman geändert.
 mode: restart

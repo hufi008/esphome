@@ -56,7 +56,7 @@ actions:
         {{ states(slot_entities.get('filament', '')) if slot_entities else '' }}
       filament_color: >-
         {{ states(slot_entities.get('color', '')) if slot_entities else '' }}
-      spool_id: "{{ rfid_data[29:35] if rfid_data | length == 40 else '' }}"
+      spool_id: "{{ rfid_data[28:34] if rfid_data | length == 40 else '' }}"
   - choose:
       - conditions:
           - condition: template

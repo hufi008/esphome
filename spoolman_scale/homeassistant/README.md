@@ -6,10 +6,12 @@ Diese Integration gehört zum Projekt **Spoolman-Waage**. Sie liest die vollstä
 
 Es werden 16 Textsensoren angelegt:
 
-- `sensor.k2plus_cfs_box_1_slot_1_rfid` bis `sensor.k2plus_cfs_box_1_slot_4_rfid`
-- `sensor.k2plus_cfs_box_2_slot_1_rfid` bis `sensor.k2plus_cfs_box_2_slot_4_rfid`
-- `sensor.k2plus_cfs_box_3_slot_1_rfid` bis `sensor.k2plus_cfs_box_3_slot_4_rfid`
-- `sensor.k2plus_cfs_box_4_slot_1_rfid` bis `sensor.k2plus_cfs_box_4_slot_4_rfid`
+- `sensor.k2plus_e3ba_cfs_box_1_slot_1_rfid` bis `sensor.k2plus_e3ba_cfs_box_1_slot_4_rfid`
+- `sensor.k2plus_e3ba_cfs_box_2_slot_1_rfid` bis `sensor.k2plus_e3ba_cfs_box_2_slot_4_rfid`
+- `sensor.k2plus_e3ba_cfs_box_3_slot_1_rfid` bis `sensor.k2plus_e3ba_cfs_box_3_slot_4_rfid`
+- `sensor.k2plus_e3ba_cfs_box_4_slot_1_rfid` bis `sensor.k2plus_e3ba_cfs_box_4_slot_4_rfid`
+
+Die Entity-IDs folgen demselben Home-Assistant-Schema wie die CFS-Sensoren von `ha_creality_ws`: Gerätename `k2plus_e3ba` plus Entitätsname `CFS Box N Slot N RFID`.
 
 Jeder Sensor enthält den vollständigen, unveränderten String aus `base_data.Tn.vender[index]`. Der Wert `-1` wird ebenfalls unverändert ausgegeben. Die Felder werden nicht dekodiert oder umgeschrieben.
 
@@ -26,7 +28,7 @@ Die Integration liest ausschließlich:
 /mnt/UDISK/creality/userdata/box/tn_data.json
 ```
 
-Der Zugriff erfolgt als Benutzer `root`. Die Integration probiert dieselben drei Firmware-Passwortvarianten wie CFSync. Das verwendete Passwort wird nicht in der Konfiguration gespeichert.
+Der Zugriff erfolgt als Benutzer `root`. Das verwendete Firmware-Passwort wird nicht in der Konfiguration gespeichert.
 
 ## Aktualisierung und Fehlerverhalten
 

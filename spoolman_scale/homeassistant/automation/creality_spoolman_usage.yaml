@@ -2,34 +2,37 @@ id: hufi_creality_spoolman_usage
 alias: "Creality - Filamentverbrauch an Spoolman melden"
 description: >-
   Meldet den Verbrauch nach Druckende nur dann, wenn Spool-ID,
-  Filamentname und Farbe mit dem Spoolman-Datensatz übereinstimmen.
+  normalisiertes Filamentprofil und Farbe mit dem Spoolman-Datensatz
+  übereinstimmen. Eine Drucksession wird höchstens einmal verarbeitet.
 mode: single
 triggers:
   - trigger: state
     entity_id: sensor.k2plus_e3ba_print_status
     from: "printing"
     to: "completed"
+
 variables:
   active_slot: "{{ states('sensor.k2plus_e3ba_active_filament_slot') }}"
+  print_id: "{{ as_timestamp(trigger.to_state.last_changed) | string }}"
   slot_entities: >-
     {{
       {
-        'box_1_slot_1': {
+        'Box 1 Slot 1': {
           'rfid': 'sensor.k2plus_e3ba_cfs_box_1_slot_1_rfid',
           'filament': 'sensor.k2plus_e3ba_cfs_box_1_slot_1_filament',
           'color': 'sensor.k2plus_e3ba_cfs_box_1_slot_1_color'
         },
-        'box_1_slot_2': {
+        'Box 1 Slot 2': {
           'rfid': 'sensor.k2plus_e3ba_cfs_box_1_slot_2_rfid',
           'filament': 'sensor.k2plus_e3ba_cfs_box_1_slot_2_filament',
           'color': 'sensor.k2plus_e3ba_cfs_box_1_slot_2_color'
         },
-        'box_1_slot_3': {
+        'Box 1 Slot 3': {
           'rfid': 'sensor.k2plus_e3ba_cfs_box_1_slot_3_rfid',
           'filament': 'sensor.k2plus_e3ba_cfs_box_1_slot_3_filament',
           'color': 'sensor.k2plus_e3ba_cfs_box_1_slot_3_color'
         },
-        'box_1_slot_4': {
+        'Box 1 Slot 4': {
           'rfid': 'sensor.k2plus_e3ba_cfs_box_1_slot_4_rfid',
           'filament': 'sensor.k2plus_e3ba_cfs_box_1_slot_4_filament',
           'color': 'sensor.k2plus_e3ba_cfs_box_1_slot_4_color'
@@ -40,11 +43,24 @@ variables:
   filament_name: "{{ states(slot_entities['filament']) if slot_entities else '' }}"
   filament_color: "{{ states(slot_entities['color']) if slot_entities else '' }}"
   spool_id: "{{ rfid_data[28:34] if rfid_data | length == 40 else '' }}"
+  # The Creality sensor reports centimeters; Spoolman expects millimeters.
   used_length_mm: >-
-    {{ trigger.to_state.attributes.get('used_material_mm', 0) | float(0) }}
+    {{ states('sensor.k2plus_e3ba_used_material_length') | float(0) * 10 }}
+
 actions:
-  # HUFI: Validate the printer slot and local CFS/RFID data before calling Spoolman.
   - choose:
+      - conditions:
+          - condition: template
+            value_template: >-
+              {{ states('input_text.creality_spoolman_last_print_id') == print_id }}
+        sequence:
+          - action: system_log.write
+            data:
+              level: warning
+              logger: creality.spoolman
+              message: >-
+                Drucksession {{ print_id }} wurde bereits verarbeitet.
+                Keine erneute Verbrauchsmeldung gesendet.
       - conditions:
           - condition: template
             value_template: "{{ slot_entities | length == 0 }}"
@@ -73,7 +89,7 @@ actions:
       - conditions:
           - condition: template
             value_template: >-
-              {{ filament_name in ['', 'unknown', 'unavailable'] 
+              {{ filament_name | lower in ['', 'unknown', 'unavailable', 'none']
                  or not (filament_color is match('^#[0-9a-fA-F]{6}$')) }}
         sequence:
           - action: system_log.write
@@ -96,7 +112,7 @@ actions:
               message: >-
                 Kein positiver Verbrauchswert am Druckende.
                 Slot: {{ active_slot }}; Spool: #{{ spool_id }};
-                used_material_mm: {{ used_length_mm }}.
+                Verbrauch: {{ used_length_mm }} mm.
                 Keine Verbrauchsmeldung gesendet.
     default:
       - action: system_log.write
@@ -113,14 +129,26 @@ actions:
           spool_id: "{{ spool_id | int }}"
         response_variable: spool_response
       - variables:
-          spoolman_name: >-
-            {{ spool_response.content.filament.name | default('', true) }}
+          spoolman_vendor_raw: >-
+            {{ spool_response.content.filament.vendor.name | default('Generic', true) }}
+          spoolman_material_raw: >-
+            {{ spool_response.content.filament.material | default('', true) }}
+          spoolman_profile_raw: >-
+            {{ (spoolman_vendor_raw | string | trim) ~ ' ' ~ (spoolman_material_raw | string | trim) }}
           spoolman_color: >-
             {{ spool_response.content.filament.color_hex | default('', true) }}
           spoolman_color_normalized: >-
-            {{ (spoolman_color | string | replace('#', '') | lower) }}
+            {{ spoolman_color | string | trim | replace('#', '') | lower }}
           ha_color_normalized: >-
-            {{ (filament_color | string | replace('#', '') | lower) }}
+            {{ filament_color | string | trim | replace('#', '') | lower }}
+          profile_mapping:
+            "sunlu pla+": "generic pla"
+            "creality hyper pla": "generic pla"
+          cfs_profile_raw: "{{ filament_name | string | trim }}"
+          cfs_profile: >-
+            {{ profile_mapping.get(cfs_profile_raw | lower, cfs_profile_raw | lower) }}
+          spoolman_profile: >-
+            {{ profile_mapping.get(spoolman_profile_raw | lower | trim, spoolman_profile_raw | lower | trim) }}
       - choose:
           - conditions:
               - condition: template
@@ -137,7 +165,7 @@ actions:
           - conditions:
               - condition: template
                 value_template: >-
-                  {{ spoolman_name | trim | lower != filament_name | trim | lower
+                  {{ cfs_profile != spoolman_profile
                      or spoolman_color_normalized != ha_color_normalized }}
             sequence:
               - action: system_log.write
@@ -146,8 +174,8 @@ actions:
                   logger: creality.spoolman
                   message: >-
                     Spoolman-Abgleich fehlgeschlagen für Spool #{{ spool_id }}.
-                    Filament HA: "{{ filament_name }}";
-                    Spoolman: "{{ spoolman_name }}".
+                    CFS-Profil: "{{ cfs_profile_raw }}" -> "{{ cfs_profile }}";
+                    Spoolman-Profil: "{{ spoolman_profile_raw }}" -> "{{ spoolman_profile }}".
                     Farbe HA: "{{ filament_color }}";
                     Spoolman: "{{ spoolman_color }}".
                     Verbrauch wurde NICHT gebucht.
@@ -158,8 +186,14 @@ actions:
               logger: creality.spoolman
               message: >-
                 Spoolman-Abgleich erfolgreich für Spool #{{ spool_id }}.
-                Filament und Farbe stimmen überein.
-          # HUFI: Send the printer's raw usedMaterialLength in mm.
+                Filamentprofil und Farbe stimmen überein.
+          # Persist the session marker before the PUT request to prevent a
+          # duplicate deduction if Home Assistant restarts during processing.
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.creality_spoolman_last_print_id
+            data:
+              value: "{{ print_id }}"
           - action: rest_command.cfs_rfid_spoolman_use_length
             data:
               spool_id: "{{ spool_id | int }}"

@@ -1,0 +1,182 @@
+id: hufi_creality_spoolman_tray_check
+alias: "Creality - CFS Filamentwechsel mit Spoolman abgleichen"
+description: >-
+  Prüft nach einem CFS-Filamentwechsel, ob Spool-ID, Filamentname und Farbe
+  mit dem Spoolman-Datensatz übereinstimmen. Ändert nichts in Spoolman.
+mode: restart
+
+triggers:
+  - trigger: state
+    entity_id:
+      - sensor.k2plus_e3ba_cfs_box_1_slot_1_filament
+      - sensor.k2plus_e3ba_cfs_box_1_slot_2_filament
+      - sensor.k2plus_e3ba_cfs_box_1_slot_3_filament
+      - sensor.k2plus_e3ba_cfs_box_1_slot_4_filament
+
+conditions:
+  # Ignore the temporary states during removal and printer startup.
+  - condition: template
+    value_template: >-
+      {{ trigger.to_state is not none
+         and trigger.to_state.state | lower not in
+         ['', 'unknown', 'unavailable', 'none'] }}
+
+actions:
+  # Give the RFID sensor a moment to receive the tag data for the new spool.
+  - delay: "00:00:02"
+
+  - variables:
+      slot_entities: >-
+        {{
+          {
+            'sensor.k2plus_e3ba_cfs_box_1_slot_1_filament': {
+              'slot': 'Box 1 / Slot 1',
+              'rfid': 'sensor.k2plus_e3ba_cfs_box_1_slot_1_rfid',
+              'filament': 'sensor.k2plus_e3ba_cfs_box_1_slot_1_filament',
+              'color': 'sensor.k2plus_e3ba_cfs_box_1_slot_1_color'
+            },
+            'sensor.k2plus_e3ba_cfs_box_1_slot_2_filament': {
+              'slot': 'Box 1 / Slot 2',
+              'rfid': 'sensor.k2plus_e3ba_cfs_box_1_slot_2_rfid',
+              'filament': 'sensor.k2plus_e3ba_cfs_box_1_slot_2_filament',
+              'color': 'sensor.k2plus_e3ba_cfs_box_1_slot_2_color'
+            },
+            'sensor.k2plus_e3ba_cfs_box_1_slot_3_filament': {
+              'slot': 'Box 1 / Slot 3',
+              'rfid': 'sensor.k2plus_e3ba_cfs_box_1_slot_3_rfid',
+              'filament': 'sensor.k2plus_e3ba_cfs_box_1_slot_3_filament',
+              'color': 'sensor.k2plus_e3ba_cfs_box_1_slot_3_color'
+            },
+            'sensor.k2plus_e3ba_cfs_box_1_slot_4_filament': {
+              'slot': 'Box 1 / Slot 4',
+              'rfid': 'sensor.k2plus_e3ba_cfs_box_1_slot_4_rfid',
+              'filament': 'sensor.k2plus_e3ba_cfs_box_1_slot_4_filament',
+              'color': 'sensor.k2plus_e3ba_cfs_box_1_slot_4_color'
+            }
+          }.get(trigger.entity_id, {})
+        }}
+      slot_name: "{{ slot_entities.get('slot', 'unbekannt') }}"
+      rfid_data: >-
+        {{ states(slot_entities.get('rfid', '')) if slot_entities else '' }}
+      filament_name: >-
+        {{ states(slot_entities.get('filament', '')) if slot_entities else '' }}
+      filament_color: >-
+        {{ states(slot_entities.get('color', '')) if slot_entities else '' }}
+      spool_id: "{{ rfid_data[29:35] if rfid_data | length == 40 else '' }}"
+
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: >-
+              {{ not slot_entities
+                 or filament_name | lower in
+                 ['', 'unknown', 'unavailable', 'none']
+                 or filament_name != trigger.to_state.state }}
+        sequence:
+          - action: system_log.write
+            data:
+              level: warning
+              logger: creality.spoolman
+              message: >-
+                CFS-Abgleich abgebrochen: Filamentdaten auf {{ slot_name }}
+                sind nach der Wartezeit nicht mehr konsistent.
+                Auslöser: {{ trigger.to_state.state }};
+                aktueller Wert: {{ filament_name }}.
+
+      - conditions:
+          - condition: template
+            value_template: >-
+              {{ rfid_data | length != 40 or spool_id | length != 6
+                 or spool_id | int(0) <= 0 }}
+        sequence:
+          - action: system_log.write
+            data:
+              level: warning
+              logger: creality.spoolman
+              message: >-
+                CFS-Abgleich: RFID-Daten oder Spoolman-ID ungültig auf
+                {{ slot_name }}. RFID: {{ rfid_data }};
+                extrahierte ID: {{ spool_id }}. Keine Spoolman-Abfrage möglich.
+
+      - conditions:
+          - condition: template
+            value_template: >-
+              {{ not (filament_color is match('^#[0-9a-fA-F]{6}$')) }}
+        sequence:
+          - action: system_log.write
+            data:
+              level: warning
+              logger: creality.spoolman
+              message: >-
+                CFS-Abgleich: Filamentfarbe auf {{ slot_name }} fehlt oder
+                ist ungültig: {{ filament_color }}. Spool #{{ spool_id }}
+                wird nicht abgeglichen.
+
+    default:
+      - action: system_log.write
+        data:
+          level: info
+          logger: creality.spoolman
+          message: >-
+            CFS-Filamentwechsel erkannt: {{ slot_name }};
+            Spool #{{ spool_id }};
+            HA-Filament: "{{ filament_name }}";
+            HA-Farbe: {{ filament_color }}.
+            Frage Spoolman-Datensatz ab.
+
+      - action: rest_command.cfs_rfid_spoolman_get_spool
+        data:
+          spool_id: "{{ spool_id | int }}"
+        response_variable: spool_response
+
+      - variables:
+          spoolman_name: >-
+            {{ spool_response.content.filament.name | default('', true) }}
+          spoolman_color: >-
+            {{ spool_response.content.filament.color_hex | default('', true) }}
+          spoolman_color_normalized: >-
+            {{ spoolman_color | string | replace('#', '') | lower }}
+          ha_color_normalized: >-
+            {{ filament_color | string | replace('#', '') | lower }}
+
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ spool_response.status | int != 200 }}"
+            sequence:
+              - action: system_log.write
+                data:
+                  level: error
+                  logger: creality.spoolman
+                  message: >-
+                    CFS-Abgleich: Spoolman-Abfrage für Spool #{{ spool_id }}
+                    fehlgeschlagen. HTTP-Status: {{ spool_response.status }}.
+
+          - conditions:
+              - condition: template
+                value_template: >-
+                  {{ spoolman_name | trim | lower != filament_name | trim | lower
+                     or spoolman_color_normalized != ha_color_normalized }}
+            sequence:
+              - action: system_log.write
+                data:
+                  level: warning
+                  logger: creality.spoolman
+                  message: >-
+                    CFS-/Spoolman-Abgleich fehlgeschlagen für Spool #{{ spool_id }}
+                    auf {{ slot_name }}.
+                    Filament HA: "{{ filament_name }}";
+                    Spoolman: "{{ spoolman_name }}".
+                    Farbe HA: "{{ filament_color }}";
+                    Spoolman: "{{ spoolman_color }}".
+                    Es wurden keine Daten in Spoolman geändert.
+
+        default:
+          - action: system_log.write
+            data:
+              level: info
+              logger: creality.spoolman
+              message: >-
+                CFS-/Spoolman-Abgleich erfolgreich für Spool #{{ spool_id }}
+                auf {{ slot_name }}. Filamentname und Farbe stimmen überein.
+                Es wurden keine Daten in Spoolman geändert.

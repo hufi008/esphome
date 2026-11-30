@@ -17,8 +17,6 @@ conditions:
          and trigger.to_state.state | lower not in
          ['', 'unknown', 'unavailable', 'none'] }}
 actions:
-  # Give the RFID sensor a moment to receive the tag data for the new spool.
-  - delay: "00:00:02"
   - variables:
       slot_entities: >-
         {{
@@ -50,6 +48,13 @@ actions:
           }.get(trigger.entity_id, {})
         }}
       slot_name: "{{ slot_entities.get('slot', 'unbekannt') }}"
+  # Wait for the matching RFID sensor to publish its 40-character tag data.
+  - wait_template: >-
+      {{ slot_entities
+         and states(slot_entities.get('rfid', '')) | length == 40 }}
+    timeout: "00:00:10"
+    continue_on_timeout: true
+  - variables:
       rfid_data: >-
         {{ states(slot_entities.get('rfid', '')) if slot_entities else '' }}
       filament_name: >-

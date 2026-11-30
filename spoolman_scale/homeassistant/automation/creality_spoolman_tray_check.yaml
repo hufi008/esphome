@@ -1,10 +1,7 @@
-id: hufi_creality_spoolman_tray_check
 alias: "Creality - CFS Filamentwechsel mit Spoolman abgleichen"
 description: >-
   Prüft nach einem CFS-Filamentwechsel, ob Spool-ID, Filamentname und Farbe
   mit dem Spoolman-Datensatz übereinstimmen. Ändert nichts in Spoolman.
-mode: restart
-
 triggers:
   - trigger: state
     entity_id:
@@ -12,7 +9,6 @@ triggers:
       - sensor.k2plus_e3ba_cfs_box_1_slot_2_filament
       - sensor.k2plus_e3ba_cfs_box_1_slot_3_filament
       - sensor.k2plus_e3ba_cfs_box_1_slot_4_filament
-
 conditions:
   # Ignore the temporary states during removal and printer startup.
   - condition: template
@@ -20,11 +16,9 @@ conditions:
       {{ trigger.to_state is not none
          and trigger.to_state.state | lower not in
          ['', 'unknown', 'unavailable', 'none'] }}
-
 actions:
   # Give the RFID sensor a moment to receive the tag data for the new spool.
   - delay: "00:00:02"
-
   - variables:
       slot_entities: >-
         {{
@@ -63,7 +57,6 @@ actions:
       filament_color: >-
         {{ states(slot_entities.get('color', '')) if slot_entities else '' }}
       spool_id: "{{ rfid_data[29:35] if rfid_data | length == 40 else '' }}"
-
   - choose:
       - conditions:
           - condition: template
@@ -82,7 +75,6 @@ actions:
                 sind nach der Wartezeit nicht mehr konsistent.
                 Auslöser: {{ trigger.to_state.state }};
                 aktueller Wert: {{ filament_name }}.
-
       - conditions:
           - condition: template
             value_template: >-
@@ -97,7 +89,6 @@ actions:
                 CFS-Abgleich: RFID-Daten oder Spoolman-ID ungültig auf
                 {{ slot_name }}. RFID: {{ rfid_data }};
                 extrahierte ID: {{ spool_id }}. Keine Spoolman-Abfrage möglich.
-
       - conditions:
           - condition: template
             value_template: >-
@@ -111,7 +102,6 @@ actions:
                 CFS-Abgleich: Filamentfarbe auf {{ slot_name }} fehlt oder
                 ist ungültig: {{ filament_color }}. Spool #{{ spool_id }}
                 wird nicht abgeglichen.
-
     default:
       - action: system_log.write
         data:
@@ -123,12 +113,10 @@ actions:
             HA-Filament: "{{ filament_name }}";
             HA-Farbe: {{ filament_color }}.
             Frage Spoolman-Datensatz ab.
-
       - action: rest_command.cfs_rfid_spoolman_get_spool
         data:
           spool_id: "{{ spool_id | int }}"
         response_variable: spool_response
-
       - variables:
           spoolman_name: >-
             {{ spool_response.content.filament.name | default('', true) }}
@@ -138,7 +126,6 @@ actions:
             {{ spoolman_color | string | replace('#', '') | lower }}
           ha_color_normalized: >-
             {{ filament_color | string | replace('#', '') | lower }}
-
       - choose:
           - conditions:
               - condition: template
@@ -151,7 +138,6 @@ actions:
                   message: >-
                     CFS-Abgleich: Spoolman-Abfrage für Spool #{{ spool_id }}
                     fehlgeschlagen. HTTP-Status: {{ spool_response.status }}.
-
           - conditions:
               - condition: template
                 value_template: >-
@@ -170,7 +156,6 @@ actions:
                     Farbe HA: "{{ filament_color }}";
                     Spoolman: "{{ spoolman_color }}".
                     Es wurden keine Daten in Spoolman geändert.
-
         default:
           - action: system_log.write
             data:
@@ -180,3 +165,4 @@ actions:
                 CFS-/Spoolman-Abgleich erfolgreich für Spool #{{ spool_id }}
                 auf {{ slot_name }}. Filamentname und Farbe stimmen überein.
                 Es wurden keine Daten in Spoolman geändert.
+mode: restart

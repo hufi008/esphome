@@ -66,8 +66,8 @@ actions:
   # Add further exceptions here; all other profile names pass through unchanged.
   - variables:
       profile_mapping:
-        "generic pla+": "generic pla"
-        "creality pla+": "creality pla"
+        "sunlu pla+": "generic pla"
+        "creality hyper pla": "generic pla"
   - variables:
       cfs_profile_raw: "{{ filament_name | string | trim }}"
       cfs_profile: >-

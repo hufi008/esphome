@@ -10,22 +10,31 @@
 
 Die YAML-Datei enthält genau eine Automation und kann direkt im Automation-Editor verwendet werden.
 
-## REST-Befehle separat einrichten
+## REST-Befehle als eigenes Package einrichten
 
-Die Automation benötigt zwei REST-Befehle. Ihre Definitionen stehen in
-[rest_command.yaml](rest_command.yaml).
+Die Automation benötigt zwei REST-Befehle. Ihre Definitionen liegen im Package
+[packages/creality_spoolman_rest.yaml](packages/creality_spoolman_rest.yaml).
 
-Diese Definitionen gehören unter den Schlüssel `rest_command:` in die
-Home-Assistant-Konfiguration. Falls dort bereits ein `rest_command:`-Abschnitt
-existiert, nur die beiden Befehle darunter ergänzen und keinen zweiten
-`rest_command:`-Schlüssel anlegen.
+1. Die Datei nach `<HA config>/packages/creality_spoolman_rest.yaml` kopieren.
+2. Sicherstellen, dass Packages in der `configuration.yaml` aktiviert sind:
+
+   ```yaml
+   homeassistant:
+     packages: !include_dir_named packages
+   ```
+
+   Wenn das vorhandene SpoolmanSync-Package bereits unter `packages/` geladen wird,
+   ist diese Einbindung normalerweise schon vorhanden. Dann ist an der
+   `configuration.yaml` nichts zu ändern.
+3. Home Assistant neu starten.
+
+Die REST-Befehle werden damit zusammenhängend in einem eigenen Package geladen.
+Die Automation bleibt separat und kann weiterhin über die Home-Assistant-Oberfläche
+bearbeitet werden. Das automatisch erzeugte SpoolmanSync-Package wird nicht geändert.
 
 Die aktuell eingetragene Spoolman-Adresse lautet `http://jarvis:8000`.
-Falls das nicht die von Home Assistant erreichbare Adresse ist, muss sie in
-beiden REST-Befehlen angepasst werden.
-
-Nach Änderung der REST-Konfiguration Home Assistant neu starten bzw. die
-Konfiguration neu laden, sofern die verwendete HA-Version das anbietet.
+Falls das nicht die von Home Assistant erreichbare Adresse ist, muss sie in beiden
+REST-Befehlen im Package angepasst werden.
 
 ## Wichtige Hinweise
 

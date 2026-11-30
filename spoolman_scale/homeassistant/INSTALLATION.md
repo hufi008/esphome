@@ -31,9 +31,11 @@ Die Automation benötigt zwei REST-Befehle. Diese liegen zusammen im Package
    dieselben REST-Befehle nicht doppelt definiert sind.
 4. Home Assistant neu starten.
 
-Die REST-Befehle werden damit im eigenen CFS-RFID-Package geladen. Die Automation
-bleibt separat und kann weiterhin über die Home-Assistant-Oberfläche bearbeitet
-werden. Das automatisch erzeugte SpoolmanSync-Package bleibt unverändert.
+Die REST-Befehle heißen nun `cfs_rfid_spoolman_get_spool` und
+`cfs_rfid_spoolman_use_length`. Sie werden damit im eigenen CFS-RFID-Package
+geladen. Die Automation bleibt separat und kann weiterhin über die
+Home-Assistant-Oberfläche bearbeitet werden. Das automatisch erzeugte
+SpoolmanSync-Package bleibt unverändert.
 
 Die aktuell eingetragene Spoolman-Adresse lautet `http://jarvis:8000`.
 Falls das nicht die von Home Assistant erreichbare Adresse ist, muss die URL in

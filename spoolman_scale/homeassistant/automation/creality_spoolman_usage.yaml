@@ -4,13 +4,11 @@ description: >-
   Meldet den Verbrauch nach Druckende nur dann, wenn Spool-ID,
   Filamentname und Farbe mit dem Spoolman-Datensatz übereinstimmen.
 mode: single
-
 triggers:
   - trigger: state
     entity_id: sensor.k2plus_e3ba_print_status
     from: "printing"
     to: "completed"
-
 variables:
   active_slot: "{{ states('sensor.k2plus_e3ba_active_filament_slot') }}"
   slot_entities: >-
@@ -41,10 +39,9 @@ variables:
   rfid_data: "{{ states(slot_entities['rfid']) if slot_entities else '' }}"
   filament_name: "{{ states(slot_entities['filament']) if slot_entities else '' }}"
   filament_color: "{{ states(slot_entities['color']) if slot_entities else '' }}"
-  spool_id: "{{ rfid_data[29:35] if rfid_data | length == 40 else '' }}"
+  spool_id: "{{ rfid_data[28:34] if rfid_data | length == 40 else '' }}"
   used_length_mm: >-
     {{ trigger.to_state.attributes.get('used_material_mm', 0) | float(0) }}
-
 actions:
   # HUFI: Validate the printer slot and local CFS/RFID data before calling Spoolman.
   - choose:
@@ -59,7 +56,6 @@ actions:
               message: >-
                 Druck beendet, aber unbekannter aktiver Filament-Slot:
                 {{ active_slot }}. Keine Verbrauchsmeldung gesendet.
-
       - conditions:
           - condition: template
             value_template: >-
@@ -74,11 +70,10 @@ actions:
                 RFID-Daten oder Spoolman-ID ungültig auf {{ active_slot }}.
                 RFID: {{ rfid_data }}; extrahierte ID: {{ spool_id }}.
                 Keine Verbrauchsmeldung gesendet.
-
       - conditions:
           - condition: template
             value_template: >-
-              {{ filament_name in ['', 'unknown', 'unavailable']
+              {{ filament_name in ['', 'unknown', 'unavailable'] 
                  or not (filament_color is match('^#[0-9a-fA-F]{6}$')) }}
         sequence:
           - action: system_log.write
@@ -90,7 +85,6 @@ actions:
                 HA-Filament: {{ filament_name }};
                 HA-Farbe: {{ filament_color }}.
                 Keine Verbrauchsmeldung gesendet.
-
       - conditions:
           - condition: template
             value_template: "{{ used_length_mm <= 0 }}"
@@ -104,7 +98,6 @@ actions:
                 Slot: {{ active_slot }}; Spool: #{{ spool_id }};
                 used_material_mm: {{ used_length_mm }}.
                 Keine Verbrauchsmeldung gesendet.
-
     default:
       - action: system_log.write
         data:
@@ -115,13 +108,10 @@ actions:
             HA-Filament: {{ filament_name }};
             HA-Farbe: {{ filament_color }};
             Verbrauch: {{ used_length_mm }} mm.
-
-      # HUFI: Fetch the actual spool record to compare its filament name and color.
       - action: rest_command.cfs_rfid_spoolman_get_spool
         data:
           spool_id: "{{ spool_id | int }}"
         response_variable: spool_response
-
       - variables:
           spoolman_name: >-
             {{ spool_response.content.filament.name | default('', true) }}
@@ -131,7 +121,6 @@ actions:
             {{ (spoolman_color | string | replace('#', '') | lower) }}
           ha_color_normalized: >-
             {{ (filament_color | string | replace('#', '') | lower) }}
-
       - choose:
           - conditions:
               - condition: template
@@ -145,7 +134,6 @@ actions:
                     Spoolman-Abfrage fehlgeschlagen für Spool #{{ spool_id }}.
                     HTTP-Status: {{ spool_response.status }}.
                     Keine Verbrauchsmeldung gesendet.
-
           - conditions:
               - condition: template
                 value_template: >-
@@ -163,7 +151,6 @@ actions:
                     Farbe HA: "{{ filament_color }}";
                     Spoolman: "{{ spoolman_color }}".
                     Verbrauch wurde NICHT gebucht.
-
         default:
           - action: system_log.write
             data:
@@ -172,14 +159,12 @@ actions:
               message: >-
                 Spoolman-Abgleich erfolgreich für Spool #{{ spool_id }}.
                 Filament und Farbe stimmen überein.
-
           # HUFI: Send the printer's raw usedMaterialLength in mm.
           - action: rest_command.cfs_rfid_spoolman_use_length
             data:
               spool_id: "{{ spool_id | int }}"
               length_mm: "{{ used_length_mm }}"
             response_variable: use_response
-
           - choose:
               - conditions:
                   - condition: template

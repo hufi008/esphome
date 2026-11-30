@@ -117,7 +117,7 @@ actions:
             Verbrauch: {{ used_length_mm }} mm.
 
       # HUFI: Fetch the actual spool record to compare its filament name and color.
-      - action: rest_command.hufi_spoolman_get_spool
+      - action: rest_command.cfs_rfid_spoolman_get_spool
         data:
           spool_id: "{{ spool_id | int }}"
         response_variable: spool_response
@@ -174,7 +174,7 @@ actions:
                 Filament und Farbe stimmen überein.
 
           # HUFI: Send the printer's raw usedMaterialLength in mm.
-          - action: rest_command.hufi_spoolman_use_length
+          - action: rest_command.cfs_rfid_spoolman_use_length
             data:
               spool_id: "{{ spool_id | int }}"
               length_mm: "{{ used_length_mm }}"

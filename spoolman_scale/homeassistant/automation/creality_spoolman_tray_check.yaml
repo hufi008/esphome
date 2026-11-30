@@ -149,9 +149,9 @@ actions:
           spoolman_color: >-
             {{ spool_response.content.filament.color_hex | default('', true) }}
           spoolman_color_normalized: >-
-            {{ spoolman_color | string | replace('#', '') | lower }}
+            {{ spoolman_color | string | trim | replace('#', '') | lower }}
           ha_color_normalized: >-
-            {{ filament_color | string | replace('#', '') | lower }}
+            {{ filament_color | string | trim | replace('#', '') | lower }}
       - choose:
           - conditions:
               - condition: template

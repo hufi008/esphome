@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Creality CFS RFID",
-        "description": "IP-Adresse des Creality-Druckers eingeben. Die Integration liest tn_data.json per Root-SSH aus.",
+        "title": "Creality CFS",
+        "description": "IP-Adresse des Creality-Druckers eingeben. RFID-Daten aus tn_data.json werden nur bei Aufruf des Aktualisierungsdienstes per Root-SSH gelesen.",
         "data": {
           "host": "IP-Adresse des Druckers"
         }

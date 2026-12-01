@@ -12,10 +12,13 @@ triggers:
       - sensor.k2plus_e3ba_cfs_box_1_slot_3_filament
       - sensor.k2plus_e3ba_cfs_box_1_slot_4_filament
 conditions:
-  # Ignore the temporary states during removal and printer startup.
+  # Only reconcile a real filament name appearing after the temporary unknown state.
+  # This ignores printer startup (unavailable -> filament name) and attribute-only changes.
   - condition: template
     value_template: >-
-      {{ trigger.to_state is not none
+      {{ trigger.from_state is not none
+         and trigger.from_state.state == 'unknown'
+         and trigger.to_state is not none
          and trigger.to_state.state | lower not in
          ['', 'unknown', 'unavailable', 'none'] }}
 actions:

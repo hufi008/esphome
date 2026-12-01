@@ -22,7 +22,7 @@ class InvalidDataError(Exception):
 
 
 def parse_tn_data(raw: str) -> dict[str, str]:
-    """Return all 16 RFID strings, keyed by T1_A through T4_D."""
+    """Return the four RFID strings for CFS Box 1 (T1, slots A-D)."""
     try:
         payload = json.loads(raw)
     except json.JSONDecodeError as err:
@@ -32,23 +32,22 @@ def parse_tn_data(raw: str) -> dict[str, str]:
     if not isinstance(base_data, dict):
         raise InvalidDataError("tn_data.json has no base_data object")
 
+    # T1 represents CFS Box 1. Other boxes (T2-T4) are intentionally ignored.
+    box_data = base_data.get("T1")
+    if not isinstance(box_data, dict):
+        raise InvalidDataError("Missing T1 data")
+
+    # HUFI: The firmware field is spelled 'vender'; keep the complete value.
+    values = box_data.get("vender")
+    if not isinstance(values, list) or len(values) < 4:
+        raise InvalidDataError("T1.vender must contain four slots")
+
     result: dict[str, str] = {}
-    for box_number in range(1, 5):
-        box_name = f"T{box_number}"
-        box_data = base_data.get(box_name)
-        if not isinstance(box_data, dict):
-            raise InvalidDataError(f"Missing {box_name} data")
-
-        # HUFI: The firmware field is spelled 'vender'; keep the complete value.
-        values = box_data.get("vender")
-        if not isinstance(values, list) or len(values) < 4:
-            raise InvalidDataError(f"{box_name}.vender must contain four slots")
-
-        for slot_index, slot_name in enumerate(("A", "B", "C", "D")):
-            value = values[slot_index]
-            if not isinstance(value, str) or not value:
-                raise InvalidDataError(f"{box_name} slot {slot_name} has an invalid RFID value")
-            result[f"{box_name}_{slot_name}"] = value
+    for slot_index, slot_name in enumerate(("A", "B", "C", "D")):
+        value = values[slot_index]
+        if not isinstance(value, str) or not value:
+            raise InvalidDataError(f"T1 slot {slot_name} has an invalid RFID value")
+        result[f"T1_{slot_name}"] = value
 
     return result
 

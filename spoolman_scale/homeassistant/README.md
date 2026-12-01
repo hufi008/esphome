@@ -22,6 +22,8 @@ Jeder Sensor enthält den vollständigen, unveränderten RFID-String aus `base_d
 3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach **Creality CFS** suchen.
 4. Die IP-Adresse des Druckers eingeben.
 
+Beim Einrichten wird nur die IP-Adresse gespeichert. Es wird dabei noch keine SSH-Verbindung zum Drucker aufgebaut und die Erreichbarkeit nicht getestet. Der erste SSH-Zugriff erfolgt erst beim ersten Aufruf des Aktualisierungsdienstes.
+
 Die Integration liest ausschließlich:
 
 ```text
@@ -30,7 +32,7 @@ Die Integration liest ausschließlich:
 
 Der Zugriff erfolgt als Benutzer `root`. Das verwendete Firmware-Passwort wird nicht in der Konfiguration gespeichert.
 
-## Aktualisierung ohne Polling
+## Aktualisierung ohne regelmäßiges Polling
 
 Beim Laden der Integration und im normalen Betrieb wird keine SSH-Abfrage ausgeführt. Es gibt kein Aktualisierungsintervall.
 
@@ -43,7 +45,7 @@ actions:
   - action: creality_cfs.refresh_rfid
 ```
 
-Der Dienst aktualisiert alle vier RFID-Sensoren von Box 1. Ein Aufruf ist beispielsweise vor dem Spoolman-Abgleich sinnvoll. Die Automation kann direkt mit der nächsten Aktion fortfahren, sobald die Aktualisierung abgeschlossen ist.
+Der Dienst aktualisiert alle vier RFID-Sensoren von Box 1. Die Automation kann direkt mit der nächsten Aktion fortfahren, sobald die Aktualisierung abgeschlossen ist.
 
 ## Technische Hinweise
 

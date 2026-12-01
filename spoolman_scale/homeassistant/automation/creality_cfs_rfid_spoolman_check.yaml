@@ -7,6 +7,7 @@ description: >-
 triggers:
   # Only actual state changes; attribute-only updates are ignored here.
   - trigger: state
+    id: filament_state
     entity_id:
       - sensor.k2plus_e3ba_cfs_box_1_slot_1_filament
       - sensor.k2plus_e3ba_cfs_box_1_slot_2_filament
@@ -17,6 +18,7 @@ triggers:
   # The derived key changes when the CFS material or colour changes.
   # It is not a unique spool/tag serial number.
   - trigger: state
+    id: spool_key
     entity_id:
       - sensor.k2plus_e3ba_cfs_box_1_slot_1_filament
       - sensor.k2plus_e3ba_cfs_box_1_slot_2_filament
@@ -30,6 +32,14 @@ conditions:
       {{ trigger.to_state is not none
          and trigger.to_state.state | lower not in
          ['', 'unknown', 'unavailable', 'none'] }}
+  # If state and spool_key change in the same update, the state trigger
+  # handles it; skip the duplicate attribute-triggered run.
+  - condition: template
+    value_template: >-
+      {{ trigger.id != 'spool_key'
+         or (trigger.from_state is not none
+             and trigger.to_state is not none
+             and trigger.from_state.state == trigger.to_state.state) }}
 actions:
   - variables:
       slot_entities: >-

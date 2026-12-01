@@ -142,6 +142,10 @@ actions:
             {{ spool_response.content.filament.vendor.name | default('Generic', true) }}
           spoolman_material_raw: >-
             {{ spool_response.content.filament.material | default('', true) }}
+          spoolman_external_id: >-
+            {{ spool_response.content.filament.external_id | default('', true) }}
+          spoolman_filament_id: >-
+            {{ spool_response.content.filament.id | default('', true) }}
           spoolman_profile_raw: >-
             {{ (spoolman_vendor_raw | string | trim) ~ ' ' ~ (spoolman_material_raw | string | trim) }}
           spoolman_profile: >-
@@ -178,10 +182,13 @@ actions:
                     CFS-/Spoolman-Abgleich fehlgeschlagen für Spool #{{ spool_id }}
                     auf {{ slot_name }}.
                     CFS-Profil: "{{ cfs_profile_raw }}" -> "{{ cfs_profile }}";
-                    Spoolman-Profil: "{{ spoolman_profile_raw }}" -> "{{ spoolman_profile }}"
-                    (Filament: "{{ spoolman_name }}").
-                    Farbe HA: "{{ filament_color }}";
-                    Spoolman: "{{ spoolman_color }}".
+                    Spoolman-Filament: "{{ spoolman_name }}"
+                    (Filament-ID: {{ spoolman_filament_id }},
+                    external_id: "{{ spoolman_external_id }}").
+                    Spoolman-Profil: "{{ spoolman_profile_raw }}" -> "{{ spoolman_profile }}".
+                    CFS-Profil: "{{ cfs_profile_raw }}" -> "{{ cfs_profile }}".
+                    Farbe HA: "{{ filament_color }}" -> "{{ ha_color_normalized }}";
+                    Spoolman: "{{ spoolman_color }}" -> "{{ spoolman_color_normalized }}".
                     Es wurden keine Daten in Spoolman geändert.
         default:
           - action: system_log.write
@@ -190,6 +197,13 @@ actions:
               logger: creality.spoolman
               message: >-
                 CFS-/Spoolman-Abgleich erfolgreich für Spool #{{ spool_id }}
-                auf {{ slot_name }}. Filamentprofil und Farbe stimmen überein.
+                auf {{ slot_name }}.
+                Spoolman-Filament: "{{ spoolman_name }}"
+                (Filament-ID: {{ spoolman_filament_id }},
+                external_id: "{{ spoolman_external_id }}").
+                Profil CFS: "{{ cfs_profile_raw }}" -> "{{ cfs_profile }}";
+                Spoolman: "{{ spoolman_profile_raw }}" -> "{{ spoolman_profile }}".
+                Farbe HA: "{{ filament_color }}" -> "{{ ha_color_normalized }}";
+                Spoolman: "{{ spoolman_color }}" -> "{{ spoolman_color_normalized }}".
                 Es wurden keine Daten in Spoolman geändert.
 mode: restart

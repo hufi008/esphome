@@ -1,43 +1,33 @@
-# Home Assistant: Creality CFS RFID → Spoolman
+# Home Assistant: Spoolman-Package
 
-## Package
+Die Datei [`cfs_rfid.yaml`](cfs_rfid.yaml) stellt die Spoolman-REST-Befehle und den Helfer bereit, die von den beiden CFS-/Spoolman-Automationen verwendet werden.
 
-[`cfs_rfid.yaml`](cfs_rfid.yaml) enthält die beiden REST-Befehle:
+## Inhalt
 
-- `cfs_rfid_spoolman_get_spool`: Spool-Datensatz aus Spoolman lesen.
-- `cfs_rfid_spoolman_use_length`: Filamentverbrauch in Millimetern buchen.
+- `rest_command.cfs_rfid_spoolman_get_spool`: Spool-Datensatz anhand der Spool-ID aus Spoolman lesen.
+- `rest_command.cfs_rfid_spoolman_use_length`: Filamentverbrauch in Millimetern über die Spoolman-API buchen.
+- `input_text.creality_spoolman_last_print_id`: zuletzt verarbeitete Drucksession speichern.
 
-Die Datei nach `<HA config>/packages/cfs_rfid.yaml` kopieren. Packages müssen
-in `configuration.yaml` eingebunden sein:
+## Installation
 
-```yaml
-homeassistant:
-  packages: !include_dir_named packages
-```
+1. `cfs_rfid.yaml` nach `<HA-Konfiguration>/packages/cfs_rfid.yaml` kopieren.
+2. Sicherstellen, dass Packages in der `configuration.yaml` eingebunden sind:
 
-Wenn das vorhandene SpoolmanSync-Package bereits unter `packages/` geladen wird,
-ist diese Einbindung normalerweise schon vorhanden. Die automatisch erzeugte
-Datei `spoolmansync.yaml` bleibt unverändert.
+   ```yaml
+   homeassistant:
+     packages: !include_dir_named packages
+   ```
 
-## Read-only-Test bei Filamentwechsel
+   Ist bereits ein `homeassistant:`-Abschnitt vorhanden, den Eintrag dort ergänzen und keinen zweiten Abschnitt anlegen. Bestehende Package-Einbindungen nicht überschreiben.
 
-Die Automation
-[`creality_spoolman_tray_check.yaml`](../automation/creality_spoolman_tray_check.yaml)
-wird separat über **Einstellungen → Automationen & Szenen** angelegt und bleibt
-dort bearbeitbar. Sie fragt nach einem Filamentwechsel den zugehörigen Spoolman-
-Datensatz ab und vergleicht Spool-ID, Filamentname und Farbe. Sie verändert
-nichts in Spoolman.
+3. Die Spoolman-Basisadresse in beiden REST-Befehlen anpassen. Standardmäßig wird `http://jarvis:8000` verwendet.
+4. Home Assistant Konfiguration prüfen und neu starten.
 
-## Verbrauch nach Druckende
+Der Session-Helfer wird durch das Package erzeugt. Er muss nicht separat in der UI angelegt werden.
 
-Die Automation
-[`creality_spoolman_usage.yaml`](../automation/creality_spoolman_usage.yaml)
-wird ebenfalls separat über **Einstellungen → Automationen & Szenen** angelegt
-und bleibt dort bearbeitbar. Sie verwendet die REST-Befehle aus `cfs_rfid.yaml`
-und meldet den Verbrauch nach Druckende nur bei erfolgreichem Abgleich.
+## Verwendende Automationen
 
-## Spoolman-Verbindung
+- [CFS-/Spoolman-Abgleich](../automation/creality_cfs_rfid_spoolman_check.yaml): prüft nach einem erkannten Filamentwechsel Spool-ID, Filamentprofil und Farbe. Die Automation ändert keine Spoolman-Daten.
+- [Verbrauchsbuchung](../automation/creality_cfs_rfid_spoolman_usage.yaml): meldet nach Druckende die verbrauchte Länge, sofern RFID, Spoolman-Datensatz, Filamentprofil und Farbe übereinstimmen.
 
-Die REST-Befehle verwenden derzeit die Basisadresse `http://jarvis:8000`.
-Falls Home Assistant Spoolman unter einer anderen Adresse erreicht, muss die
-URL in `cfs_rfid.yaml` angepasst werden.
+Die Automationen werden separat über **Einstellungen → Automationen & Szenen** als einzelne YAML-Automationen angelegt. Details stehen in der [Home-Assistant-Installationsanleitung](../README.md).

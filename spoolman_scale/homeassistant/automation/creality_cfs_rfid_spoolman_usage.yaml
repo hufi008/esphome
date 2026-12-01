@@ -22,9 +22,8 @@ variables:
     {{ as_timestamp(now()) -
        as_timestamp(states('input_datetime.cfs_rfid_last_usage_time'), 0) }}
   duplicate_booking: >-
-    {{ current_filename != ''
-       and current_filename == last_filename
-       and seconds_since_last_booking < 180 }}
+    {{ current_filename == last_filename
+       and seconds_since_last_booking <= 180 }}
   active_slot: "{{ states('sensor.k2plus_e3ba_active_filament_slot') }}"
   slot_entities: >-
     {{

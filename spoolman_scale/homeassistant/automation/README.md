@@ -18,9 +18,10 @@ Die Automationen benötigen:
 - die vier Filament- und vier Farb-Sensoren von CFS Box 1 aus der vorhandenen Druckerintegration,
 - `sensor.k2plus_e3ba_active_filament_slot`,
 - `sensor.k2plus_e3ba_print_status`,
+- `sensor.k2plus_e3ba_current_object` (Dateiname des aktuellen Druckobjekts),
 - `sensor.k2plus_e3ba_used_material_length`,
 - die Custom Component mit dem Dienst `creality_cfs.refresh_rfid`,
-- das Package mit den Spoolman-REST-Befehlen.
+- das Package mit den Spoolman-REST-Befehlen und den beiden Helfern für die Verbuchungssperre.
 
 ## CFS-/Spoolman-Abgleich
 
@@ -34,9 +35,11 @@ Sie liest anschließend die RFID-Daten frisch vom CFS und vergleicht die Spool-I
 
 [`creality_cfs_rfid_spoolman_usage.yaml`](creality_cfs_rfid_spoolman_usage.yaml)
 
-Die Automation reagiert auf `printing` → `completed`, liest den aktiven Slot und ruft dessen RFID-Daten direkt vom CFS ab. Bei gültiger RFID-ID und positivem Verbrauch wird die Länge an die zugehörige Spoolman-Spule gemeldet. Die Creality-Länge in Zentimetern wird vor dem API-Aufruf in Millimeter umgerechnet.
+Die Automation setzt die Verbuchungsmerker bei einem neuen Druckstart (`processing`) zurück. Bei `printing` → `completed` liest sie den aktiven Slot und ruft dessen RFID-Daten direkt vom CFS ab. Bei gültiger RFID-ID und positivem Verbrauch wird die Länge an die zugehörige Spoolman-Spule gemeldet. Die Creality-Länge in Zentimetern wird vor dem API-Aufruf in Millimeter umgerechnet.
 
-Der Filamentprofil- und Farbvergleich wird hier bewusst nicht wiederholt: Er findet bereits beim erkannten Filamentwechsel in der separaten Abgleich-Automation statt. Die Verbrauchsautomation prüft am Druckende weiterhin die RFID-Daten und den Verbrauchswert. Ein Session-Helfer ist nicht mehr erforderlich.
+Zum Schutz vor doppelten Abschlussmeldungen wird eine erneute Buchung unterdrückt, wenn **Dateiname und Zeitpunkt** mit der letzten erfolgreichen Buchung übereinstimmen und weniger als 180 Sekunden vergangen sind. Ist der Dateiname anders oder sind mindestens 180 Sekunden vergangen, wird die Buchung zugelassen. Die Merker werden erst nach einer erfolgreichen Spoolman-Antwort aktualisiert.
+
+Der Filamentprofil- und Farbvergleich wird hier bewusst nicht wiederholt: Er findet bereits beim erkannten Filamentwechsel in der separaten Abgleich-Automation statt.
 
 Die Erfolgsprotokollierung ist auf eine kurze Zeile reduziert. Der gemeldete Wert ist die verbrauchte Länge in Millimetern; eine Gramm-Angabe wird derzeit nicht ausgegeben, da diese Automation keinen bestätigten Gramm-Messwert verwendet.
 

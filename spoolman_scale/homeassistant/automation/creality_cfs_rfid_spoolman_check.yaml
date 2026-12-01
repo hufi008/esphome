@@ -165,7 +165,7 @@ actions:
                     Profil CFS "{{ cfs_profile_raw }}" != Spoolman "{{ spoolman_profile_raw }}".
                     {% endif %}
                     {% if spoolman_color_normalized != ha_color_normalized %}
-                    RFID "{{ ha_color_normalized }}" != Spoolman "{{ spoolman_color_normalized }}".
+                    RFID "{{ filament_color }}" != Spoolman "{{ spoolman_color }}".
                     {% endif %}
         default:
           - action: system_log.write

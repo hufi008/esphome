@@ -2,8 +2,15 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, HomeAssistantError, ServiceCall
+from homeassistant.core import (
+    HomeAssistant,
+    HomeAssistantError,
+    ServiceCall,
+    SupportsResponse,
+)
 
 from .const import (
     CONF_HOST,
@@ -25,12 +32,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: CFSRFIDConfigEntry) -> b
 
     if not hass.services.has_service(SERVICE_DOMAIN, SERVICE_REFRESH_RFID):
 
-        async def async_refresh_rfid(_: ServiceCall) -> None:
-            """Refresh RFID data for every configured CFS integration."""
+        async def async_refresh_rfid(_: ServiceCall) -> dict[str, object]:
+            """Refresh Box 1 RFID data and return the freshly read values."""
             coordinators = hass.data.get(DOMAIN, {})
             if not coordinators:
                 raise HomeAssistantError("No Creality CFS printer is configured")
 
+            boxes: dict[str, dict[str, str]] = {}
             for current_coordinator in coordinators.values():
                 await current_coordinator.async_refresh()
                 if not current_coordinator.last_update_success:
@@ -38,10 +46,26 @@ async def async_setup_entry(hass: HomeAssistant, entry: CFSRFIDConfigEntry) -> b
                         f"Could not refresh CFS RFID data from {current_coordinator.host}"
                     )
 
+                if current_coordinator.data is None:
+                    raise HomeAssistantError(
+                        f"No RFID data received from {current_coordinator.host}"
+                    )
+
+                boxes["box_1"] = {
+                    f"slot_{slot}": current_coordinator.data[f"T1_{letter}"]
+                    for slot, letter in enumerate(("A", "B", "C", "D"), start=1)
+                }
+
+            return {
+                "updated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+                "boxes": boxes,
+            }
+
         hass.services.async_register(
             SERVICE_DOMAIN,
             SERVICE_REFRESH_RFID,
             async_refresh_rfid,
+            supports_response=SupportsResponse.ONLY,
         )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

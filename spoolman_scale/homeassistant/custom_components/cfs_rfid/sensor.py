@@ -1,4 +1,4 @@
-"""Text sensors exposing the raw Creality CFS RFID strings."""
+"""Text sensors exposing the raw RFID strings for Creality CFS Box 1."""
 
 from __future__ import annotations
 
@@ -20,11 +20,10 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Create one text sensor for each of the 16 CFS slots."""
+    """Create one text sensor for each of the four slots in CFS Box 1."""
     coordinator: CFSRFIDCoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
-        CFSRFIDSensor(coordinator, entry, box_number, slot)
-        for box_number in range(1, 5)
+        CFSRFIDSensor(coordinator, entry, slot)
         for slot in SLOTS
     )
 
@@ -39,15 +38,12 @@ class CFSRFIDSensor(CoordinatorEntity[CFSRFIDCoordinator], SensorEntity):
         self,
         coordinator: CFSRFIDCoordinator,
         entry: ConfigEntry,
-        box_number: int,
         slot: str,
     ) -> None:
         super().__init__(coordinator)
-        self._key = f"T{box_number}_{slot}"
+        self._key = f"T1_{slot}"
         self._attr_unique_id = f"{entry.entry_id}_{self._key.lower()}_rfid"
-        self._attr_name = (
-            f"CFS Box {box_number} Slot {SLOTS.index(slot) + 1} RFID"
-        )
+        self._attr_name = f"CFS Box 1 Slot {SLOTS.index(slot) + 1} RFID"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name="k2plus_e3ba",
@@ -56,6 +52,8 @@ class CFSRFIDSensor(CoordinatorEntity[CFSRFIDCoordinator], SensorEntity):
         )
 
     @property
-    def native_value(self) -> str:
-        """Return the raw firmware string without decoding or modifying it."""
+    def native_value(self) -> str | None:
+        """Return the raw firmware string, or None until the first manual refresh."""
+        if self.coordinator.data is None:
+            return None
         return self.coordinator.data[self._key]

@@ -1,4 +1,4 @@
-"""Coordinator for Creality CFS RFID data."""
+"""Coordinator for on-demand Creality CFS RFID data."""
 
 from __future__ import annotations
 
@@ -11,13 +11,13 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 from .api import InvalidAuthError, InvalidDataError, async_read_tn_data
-from .const import DOMAIN, UPDATE_INTERVAL
+from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
 
 class CFSRFIDCoordinator(DataUpdateCoordinator[dict[str, str]]):
-    """Fetch the complete RFID string for every CFS slot."""
+    """Fetch the four RFID strings for CFS Box 1 only when requested."""
 
     def __init__(self, hass: HomeAssistant, host: str) -> None:
         self.host = host
@@ -25,7 +25,7 @@ class CFSRFIDCoordinator(DataUpdateCoordinator[dict[str, str]]):
             hass,
             _LOGGER,
             name=f"{DOMAIN}_{host}",
-            update_interval=UPDATE_INTERVAL,
+            update_interval=None,
         )
 
     async def _async_update_data(self) -> dict[str, str]:

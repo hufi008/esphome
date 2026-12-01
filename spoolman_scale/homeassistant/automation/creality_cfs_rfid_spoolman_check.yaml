@@ -1,30 +1,16 @@
 alias: "Creality - CFS-RFID mit Spoolman abgleichen"
 description: >-
-  Liest bei einer Änderung des Filamentzustands oder des CFS-Materialschlüssels
-  die RFID-Daten on demand aus und prüft, ob Spool-ID, normalisiertes
-  Filamentprofil und Farbe mit Spoolman übereinstimmen. Änderungen am Attribut
-  selected lösen keinen Abgleich aus. Ändert nichts in Spoolman.
+  Liest nach einer Änderung des Filamentzustands die RFID-Daten on demand aus
+  und prüft, ob Spool-ID, normalisiertes Filamentprofil und Farbe mit Spoolman
+  übereinstimmen. Reine Attributänderungen lösen keinen Abgleich aus.
+  Ändert nichts in Spoolman.
 triggers:
-  # Only actual state changes; attribute-only updates are ignored here.
   - trigger: state
-    id: filament_state
     entity_id:
       - sensor.k2plus_e3ba_cfs_box_1_slot_1_filament
       - sensor.k2plus_e3ba_cfs_box_1_slot_2_filament
       - sensor.k2plus_e3ba_cfs_box_1_slot_3_filament
       - sensor.k2plus_e3ba_cfs_box_1_slot_4_filament
-    from: null
-    to: null
-  # The derived key changes when the CFS material or colour changes.
-  # It is not a unique spool/tag serial number.
-  - trigger: state
-    id: spool_key
-    entity_id:
-      - sensor.k2plus_e3ba_cfs_box_1_slot_1_filament
-      - sensor.k2plus_e3ba_cfs_box_1_slot_2_filament
-      - sensor.k2plus_e3ba_cfs_box_1_slot_3_filament
-      - sensor.k2plus_e3ba_cfs_box_1_slot_4_filament
-    attribute: spool_key
 conditions:
   # Ignore the temporary states during removal and printer startup.
   - condition: template

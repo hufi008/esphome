@@ -175,5 +175,5 @@ actions:
               message: >-
                 Filamentwechsel erkannt: {{ slot_name }}:
                 ID #{{ spool_id | int }} "{{ filament_name }}"
-                {{ ha_color_normalized }}.
+                #{{ ha_color_normalized }}.
 mode: restart

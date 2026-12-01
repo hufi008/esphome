@@ -90,7 +90,7 @@ actions:
               logger: creality.spoolman
               message: >-
                 CFS-Abgleich abgebrochen: Filamentdaten auf {{ slot_name }}
-                sind nach der Wartezeit nicht mehr konsistent.
+                sind nach dem Filamentwechsel nicht mehr konsistent.
                 Auslöser: {{ trigger.to_state.state }};
                 aktueller Wert: {{ filament_name }}.
       - conditions:

@@ -1,15 +1,28 @@
 alias: "Creality - CFS-RFID mit Spoolman abgleichen"
 description: >-
-  Liest nach einem CFS-Filamentwechsel die RFID-Daten on demand aus und prüft,
-  ob Spool-ID, normalisiertes Filamentprofil und Farbe mit Spoolman übereinstimmen.
-  Ändert nichts in Spoolman.
+  Liest bei einer Änderung des Filamentzustands oder des CFS-Materialschlüssels
+  die RFID-Daten on demand aus und prüft, ob Spool-ID, normalisiertes
+  Filamentprofil und Farbe mit Spoolman übereinstimmen. Änderungen am Attribut
+  selected lösen keinen Abgleich aus. Ändert nichts in Spoolman.
 triggers:
+  # Only actual state changes; attribute-only updates are ignored here.
   - trigger: state
     entity_id:
       - sensor.k2plus_e3ba_cfs_box_1_slot_1_filament
       - sensor.k2plus_e3ba_cfs_box_1_slot_2_filament
       - sensor.k2plus_e3ba_cfs_box_1_slot_3_filament
       - sensor.k2plus_e3ba_cfs_box_1_slot_4_filament
+    from: null
+    to: null
+  # The derived key changes when the CFS material or colour changes.
+  # It is not a unique spool/tag serial number.
+  - trigger: state
+    entity_id:
+      - sensor.k2plus_e3ba_cfs_box_1_slot_1_filament
+      - sensor.k2plus_e3ba_cfs_box_1_slot_2_filament
+      - sensor.k2plus_e3ba_cfs_box_1_slot_3_filament
+      - sensor.k2plus_e3ba_cfs_box_1_slot_4_filament
+    attribute: spool_key
 conditions:
   # Ignore the temporary states during removal and printer startup.
   - condition: template
@@ -126,7 +139,7 @@ actions:
           level: info
           logger: creality.spoolman
           message: >-
-            CFS-Filamentwechsel erkannt: {{ slot_name }};
+            CFS-Änderung erkannt: {{ slot_name }};
             Spool #{{ spool_id }};
             HA-Filament: "{{ filament_name }}";
             HA-Farbe: {{ filament_color }}.

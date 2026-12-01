@@ -4,11 +4,6 @@
 # Copy this file to <HA config>/packages/cfs_rfid.yaml.
 # Packages must be enabled in configuration.yaml.
 
-input_text:
-  creality_spoolman_last_print_id:
-    name: Creality Spoolman - letzte Drucksession
-    max: 32
-
 rest_command:
   cfs_rfid_spoolman_get_spool:
     url: "http://jarvis:8000/api/v1/spool/{{ spool_id }}"

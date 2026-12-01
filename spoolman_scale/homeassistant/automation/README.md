@@ -26,17 +26,19 @@ Die Automationen benötigen:
 
 [`creality_cfs_rfid_spoolman_check.yaml`](creality_cfs_rfid_spoolman_check.yaml)
 
-Die Automation reagiert auf Zustandsänderungen der vier Filament-Sensoren. Sie führt den Abgleich nur aus, wenn der vorherige Zustand `unknown` und der neue Zustand ein Filamentname ist. Damit werden Attributänderungen und der normale Druckerstart (`unavailable` → Filamentname) nicht als Filamentwechsel behandelt.
+Die Automation reagiert nur auf einen echten Filamentwechsel: Der Zustand muss von `unknown` auf einen Filamentnamen wechseln. Damit werden Attributänderungen und der normale Druckerstart (`unavailable` → Filamentname) ignoriert.
 
-Sie liest anschließend die RFID-Daten frisch vom CFS und vergleicht die Spool-ID, das normalisierte Filamentprofil und die Farbe mit dem Spoolman-Datensatz. Es werden keine Daten in Spoolman geändert.
+Sie liest anschließend die RFID-Daten frisch vom CFS und vergleicht die Spool-ID, das normalisierte Filamentprofil und die Farbe mit dem Spoolman-Datensatz. Bei Erfolg erscheint eine kurze Logzeile. Fehler enthalten weiterhin die abweichenden Werte. Es werden keine Daten in Spoolman geändert.
 
 ## Verbrauchsbuchung nach Druckende
 
 [`creality_cfs_rfid_spoolman_usage.yaml`](creality_cfs_rfid_spoolman_usage.yaml)
 
-Die Automation reagiert auf `printing` → `completed`, liest den aktiven Slot und ruft die RFID-Daten direkt vom CFS ab. Nur bei gültiger RFID, erfolgreichem Spoolman-Abgleich von Filamentprofil und Farbe sowie positivem Verbrauch wird die Länge gebucht. Die Creality-Länge in Zentimetern wird vor dem API-Aufruf in Millimeter umgerechnet.
+Die Automation reagiert auf `printing` → `completed`, liest den aktiven Slot und ruft dessen RFID-Daten direkt vom CFS ab. Bei gültiger RFID-ID und positivem Verbrauch wird die Länge an die zugehörige Spoolman-Spule gemeldet. Die Creality-Länge in Zentimetern wird vor dem API-Aufruf in Millimeter umgerechnet.
 
-Die Drucksession wird im Package-Helfer `input_text.creality_spoolman_last_print_id` markiert, damit dieselbe Session nicht erneut verarbeitet wird.
+Der Filamentprofil- und Farbvergleich wird hier bewusst nicht wiederholt: Er findet bereits beim erkannten Filamentwechsel in der separaten Abgleich-Automation statt. Die Verbrauchsautomation prüft am Druckende weiterhin die RFID-Daten und den Verbrauchswert. Ein Session-Helfer ist nicht mehr erforderlich.
+
+Die Erfolgsprotokollierung ist auf eine kurze Zeile reduziert. Der gemeldete Wert ist die verbrauchte Länge in Millimetern; eine Gramm-Angabe wird derzeit nicht ausgegeben, da diese Automation keinen bestätigten Gramm-Messwert verwendet.
 
 ## Protokollierung und Fehlersuche
 

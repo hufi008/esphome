@@ -16,9 +16,17 @@
 
 Bei jedem Neustart wird automatisch tariert.
 
-## Home-Assistant-Erweiterung: CFS RFID
+## Home Assistant: Creality CFS RFID und Spoolman
 
-Die zugehörige Home-Assistant-Integration liest die vollständigen RFID-Daten aller bis zu vier CFS-Boxen direkt aus `tn_data.json`. Sie stellt 16 Textsensoren bereit und ist unter [`homeassistant/README.md`](homeassistant/README.md) dokumentiert.
+Zum Projekt gehört eine Home-Assistant-Erweiterung für den Creality K2 Plus mit CFS. Sie besteht aus drei getrennt installierbaren Teilen:
+
+1. **Custom Component `cfs_rfid`:** Liest die vollständigen RFID-Daten von CFS Box 1 bei Bedarf direkt aus `tn_data.json` im Drucker. Sie stellt vier RFID-Textsensoren und den Dienst `creality_cfs.refresh_rfid` bereit.
+2. **Package `cfs_rfid.yaml`:** Definiert die REST-Befehle für Spoolman und den Helfer zur Erkennung bereits verarbeiteter Drucksessions.
+3. **Automationen:** Prüfen nach einem tatsächlichen Filamentwechsel die Zuordnung zwischen CFS und Spoolman und melden nach Druckende den Filamentverbrauch an Spoolman.
+
+Die Erweiterung verwendet die vorhandenen Filament-, Farb-, Active-Slot- und Druckstatus-Entitäten des Druckers. Die CFS-RFID-Integration ist eigenständig und verändert `ha_creality_ws` nicht.
+
+Die vollständige Installationsanleitung steht in [Home Assistant: CFS RFID und Spoolman](homeassistant/README.md).
 
 ## Hardware
 
@@ -64,6 +72,7 @@ Der Tara-Offset wird als ESPHome-Number-Entität gespeichert. Beim Neustart wird
 - `hardware.yaml` – I²C, HX711, Sensoren, Text-/Number-Entitäten, Touch-Eingang und Restart-/Reset-Bedienelemente.
 - `main.yaml` – Projektmetadaten, PN532-/Display-Konfiguration, Bootlogik und Display-Abschaltung.
 - `scripts.yaml` – Spoolman-Abfragen, Statusverwaltung, Messablauf und Display-Abschaltung.
+- `homeassistant/` – Custom Component, Package, Automationen und deren Installationsdokumentation.
 
 Die Gerätekonfiguration liegt unter `devices/spoolman_scale.yaml`. Sie definiert Board, Pins und die eingebundenen Packages.
 
@@ -78,4 +87,4 @@ esphome compile devices/spoolman_scale.yaml
 
 Zum Flashen und Starten kann statt `compile` der Befehl `run` verwendet werden.
 
-Die lokale `secrets.yaml` muss die WLAN- und API-Zugangsdaten enthalten. Zugangsdaten nicht in die versionierten Dateien eintragen.
+Die lokale `devices/secrets.yaml` muss die WLAN- und API-Zugangsdaten enthalten. Zugangsdaten nicht in die versionierten Dateien eintragen.

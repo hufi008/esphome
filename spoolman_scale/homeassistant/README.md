@@ -38,14 +38,29 @@ Beim Laden der Integration und im normalen Betrieb wird keine SSH-Abfrage ausgef
 
 Die vier Sensoren werden ausschließlich durch den Home-Assistant-Dienst `creality_cfs.refresh_rfid` aktualisiert. Der Dienst kehrt erst zurück, wenn der SSH-Abruf und die Aktualisierung abgeschlossen sind. Bei einem SSH-, Authentifizierungs- oder JSON-Fehler schlägt der Dienst fehl; die zuletzt erfolgreich gelesenen Sensorwerte bleiben erhalten.
 
+Der Dienst unterstützt eine Antwort. Beim manuellen Aufruf unter **Entwicklerwerkzeuge → Aktionen** werden die frisch gelesenen RFID-Werte sowie der Aktualisierungszeitpunkt als Antwort angezeigt.
+
 Beispiel für den Aufruf in einer Automation:
 
 ```yaml
 actions:
   - action: creality_cfs.refresh_rfid
+    response_variable: cfs_rfid_result
 ```
 
-Der Dienst aktualisiert alle vier RFID-Sensoren von Box 1. Die Automation kann direkt mit der nächsten Aktion fortfahren, sobald die Aktualisierung abgeschlossen ist.
+Die Antwort hat folgende Struktur:
+
+```yaml
+updated_at: "2026-12-01T17:00:00+01:00"
+boxes:
+  box_1:
+    slot_1: "vollständiger RFID-String"
+    slot_2: "vollständiger RFID-String"
+    slot_3: "vollständiger RFID-String"
+    slot_4: "vollständiger RFID-String"
+```
+
+Die Werte können in den folgenden Aktionen über `cfs_rfid_result.boxes.box_1.slot_1` usw. verwendet werden. Die Automation kann direkt nach dem Dienstaufruf fortfahren; eine zusätzliche Wartezeit ist nicht erforderlich.
 
 ## Technische Hinweise
 

@@ -69,6 +69,7 @@ actions:
         {{ states(slot_entities.get('color', '')) if slot_entities else '' }}
       spool_id: "{{ rfid_data[28:34] if rfid_data | length == 40 else '' }}"
       tray_unique_id: "{{ slot_entities.get('tray_unique_id', '') }}"
+      tray_entity_id: "{{ trigger.entity_id }}"
   - choose:
       - conditions:
           - condition: template
@@ -159,11 +160,19 @@ actions:
               - variables:
                   target_active_tray: "{{ tray_unique_id | to_json }}"
                   assigned_spools: >-
-                    {{ all_spools_response.content
-                       | selectattr('extra', 'defined')
-                       | selectattr('extra.active_tray', 'defined')
-                       | selectattr('extra.active_tray', 'equalto', target_active_tray)
-                       | list }}
+                    {{ (
+                         all_spools_response.content
+                         | selectattr('extra', 'defined')
+                         | selectattr('extra.active_tray', 'defined')
+                         | selectattr('extra.active_tray', 'equalto', target_active_tray)
+                         | list
+                       ) + (
+                         all_spools_response.content
+                         | selectattr('extra', 'defined')
+                         | selectattr('extra.active_tray', 'defined')
+                         | selectattr('extra.active_tray', 'equalto', tray_entity_id | to_json)
+                         | list
+                       ) | unique(attribute='id') | list }}
               # Free this CFS slot first, just as SpoolmanSync does in its UI.
               # Keep every other extra field intact.
               - repeat:

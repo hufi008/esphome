@@ -181,11 +181,31 @@ actions:
                        | rejectattr('id', 'equalto', spool_id | int)
                        | list }}
                   sequence:
+                    - action: rest_command.cfs_rfid_spoolman_get_spool
+                      data:
+                        spool_id: "{{ repeat.item.id }}"
+                      response_variable: previous_spool_response
+                    - choose:
+                        - conditions:
+                            - condition: template
+                              value_template: "{{ previous_spool_response.status | int != 200 }}"
+                          sequence:
+                            - action: system_log.write
+                              data:
+                                level: error
+                                logger: creality.spoolman
+                                message: >-
+                                  AutoSelect abgebrochen: bisherige Spule
+                                  #{{ repeat.item.id }} konnte vor dem Lösen
+                                  nicht erneut aus Spoolman gelesen werden
+                                  (HTTP {{ previous_spool_response.status }}).
+                            - stop: "Bisherige SpoolmanSync-Zuordnung konnte nicht gelesen werden."
+                              error: true
                     - action: rest_command.cfs_rfid_spoolman_update_extra
                       data:
                         spool_id: "{{ repeat.item.id }}"
                         extra_json: >-
-                          {{ (repeat.item.extra | default({}))
+                          {{ (previous_spool_response.content.extra | default({}))
                              | combine({'active_tray': '""'})
                              | to_json }}
                       response_variable: unassign_response
@@ -204,13 +224,34 @@ actions:
                                   konnte nicht gelöst werden (HTTP {{ unassign_response.status }}).
                             - stop: "Alte SpoolmanSync-Slot-Zuordnung konnte nicht gelöst werden."
                               error: true
+              # Re-read the target spool immediately before writing, so other extra fields
+              # changed since the initial ID lookup are not overwritten.
+              - action: rest_command.cfs_rfid_spoolman_get_spool
+                data:
+                  spool_id: "{{ spool_id | int }}"
+                response_variable: target_spool_response
+              - choose:
+                  - conditions:
+                      - condition: template
+                        value_template: "{{ target_spool_response.status | int != 200 }}"
+                    sequence:
+                      - action: system_log.write
+                        data:
+                          level: error
+                          logger: creality.spoolman
+                          message: >-
+                            AutoSelect abgebrochen: Zielspule #{{ spool_id }}
+                            konnte vor der Zuordnung nicht erneut gelesen werden
+                            (HTTP {{ target_spool_response.status }}).
+                      - stop: "Zielspule konnte vor der Zuordnung nicht gelesen werden."
+                        error: true
               # active_tray is a JSON-encoded stable HA unique_id, exactly as SpoolmanSync stores it.
               # Existing extra fields on the spool are retained.
               - action: rest_command.cfs_rfid_spoolman_update_extra
                 data:
                   spool_id: "{{ spool_id | int }}"
                   extra_json: >-
-                    {{ (spool_response.content.extra | default({}))
+                    {{ (target_spool_response.content.extra | default({}))
                        | combine({'active_tray': (tray_unique_id | to_json)})
                        | to_json }}
                 response_variable: assign_response

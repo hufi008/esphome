@@ -67,6 +67,7 @@ actions:
   - variables:
       profile_mapping:
         "sunlu pla+": "generic pla"
+        "sunlu petg": "generic petg"
         "creality hyper pla": "generic pla"
   - variables:
       cfs_profile_raw: "{{ filament_name | string | trim }}"

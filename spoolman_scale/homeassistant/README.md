@@ -1,6 +1,6 @@
 # Home Assistant: Creality CFS RFID und Spoolman
 
-Die Home-Assistant-Erweiterung verbindet die RFID-Daten von CFS Box 1 mit Spoolman. Sie besteht aus einer Custom Component, einem Package und zwei Automationen. Die Teile werden getrennt installiert und können unabhängig aktualisiert werden.
+Die Home-Assistant-Erweiterung verbindet die RFID-Daten von CFS Box 1 mit Spoolman und SpoolmanSync. Sie besteht aus einer Custom Component, einem Package und zwei Automationen. Die Teile werden getrennt installiert und können unabhängig aktualisiert werden.
 
 ## Voraussetzungen
 
@@ -76,9 +76,11 @@ Die Python-Abhängigkeit `asyncssh==2.21.0` wird von Home Assistant anhand der M
 
 Das Package [`packages/cfs_rfid.yaml`](packages/cfs_rfid.yaml) stellt bereit:
 
-- `rest_command.cfs_rfid_spoolman_get_spool` – liest einen Spool-Datensatz aus Spoolman.
+- `rest_command.cfs_rfid_spoolman_get_spool` – liest eine Spule anhand ihrer ID aus Spoolman.
+- `rest_command.cfs_rfid_spoolman_get_spools` – liest die vorhandenen Spulen, um eine bisherige Slot-Zuordnung zu finden.
+- `rest_command.cfs_rfid_spoolman_update_extra` – aktualisiert Spoolman-Zusatzfelder und erhält dabei alle übrigen Extra-Felder.
 - `rest_command.cfs_rfid_spoolman_use_length` – bucht eine Filamentlänge in Millimetern als Verbrauch.
-- `input_text.creality_spoolman_last_print_id` – merkt sich die zuletzt verarbeitete Drucksession, damit dieselbe Session nicht doppelt gebucht wird.
+- `input_text.cfs_rfid_last_usage_filename` und `input_datetime.cfs_rfid_last_usage_time` – schützen vor doppelten Verbrauchsbuchungen derselben Druckdatei innerhalb von 180 Sekunden.
 
 Installation:
 
@@ -95,7 +97,7 @@ Installation:
 
    Gibt es bereits einen `homeassistant:`-Abschnitt oder eine Package-Einbindung, keinen zweiten Abschnitt anlegen. Die vorhandene Konfiguration entsprechend ergänzen und bestehende Packages beibehalten.
 
-4. In `cfs_rfid.yaml` die beiden Spoolman-URLs anpassen, falls Spoolman nicht unter `http://jarvis:8000` erreichbar ist.
+4. In `cfs_rfid.yaml` die Spoolman-URL in allen REST-Befehlen anpassen, falls Spoolman nicht unter `http://jarvis:8000` erreichbar ist.
 5. Die Home-Assistant-Konfiguration prüfen und Home Assistant neu starten.
 
 Das Package legt den Helfer für die Drucksession selbst an. Ein zusätzlicher `input_text`-Helfer in der UI ist nicht erforderlich.
@@ -114,37 +116,38 @@ Für jede Automation:
 
 Die Dateien enthalten jeweils eine einzelne Automation als YAML-Mapping. Beim Einfügen in den YAML-Editor der einzelnen Automation keinen zusätzlichen Listenstrich (`-`) vor `alias:` setzen.
 
-### CFS-/Spoolman-Abgleich nach Filamentwechsel
+### CFS-/Spoolman-Abgleich und AutoSelect nach Filamentwechsel
 
 Datei: [`automation/creality_cfs_rfid_spoolman_check.yaml`](automation/creality_cfs_rfid_spoolman_check.yaml)
 
-Die Automation reagiert auf Zustandsänderungen der vier Filament-Sensoren von CFS Box 1. Sie startet den Abgleich nur bei einem Übergang von `unknown` zu einem gültigen Filamentnamen. Dadurch werden reine Attributänderungen und der normale Start des Druckers (`unavailable` → Filamentname) ignoriert.
+Die Automation reagiert auf Zustandsänderungen der vier Filament-Sensoren von CFS Box 1. Sie startet nur bei einem echten Übergang von `unknown` zu einem gültigen Filamentnamen. Reine Attributänderungen und der normale Druckerstart (`unavailable` → Filamentname) werden ignoriert.
 
-Anschließend liest sie die aktuellen RFID-Daten über `creality_cfs.refresh_rfid`, extrahiert die sechsstellige Spoolman-ID und vergleicht:
+Anschließend liest sie die vollständigen RFID-Daten frisch über `creality_cfs.refresh_rfid` und extrahiert die sechsstellige Spoolman-ID aus den Zeichen 29–34 (`rfid_data[28:34]`). Es wird ausschließlich diese ID geprüft; ein Profil- oder Farb-Mapping findet weiterhin nicht statt.
 
-- Spool-ID aus dem RFID-Datensatz,
-- Filamentprofil nach den definierten Profil-Ausnahmen,
-- Filamentfarbe.
+Wird die Spule in Spoolman gefunden und ist sie nicht archiviert, ordnet die Automation sie automatisch dem betreffenden CFS-Slot in SpoolmanSync zu. Dafür wird SpoolmanSyncs `extra.active_tray` verwendet: Der Wert ist ein JSON-kodierter, stabiler Home-Assistant-`unique_id`-Schlüssel. Für den K2 Plus mit Host `192.168.178.79` sind die Slot-Schlüssel nullbasiert (`slot_0` = physischer Slot 1 bis `slot_3` = physischer Slot 4).
 
-Die Automation ist read-only: Sie ändert keine Daten in Spoolman. Abweichungen und erfolgreiche Prüfungen werden im Systemprotokoll unter dem Logger `creality.spoolman` protokolliert.
+Vor der neuen Zuordnung werden vorhandene Zuordnungen dieses Slots gelöst. Dabei bleiben alle anderen Spoolman-Extra-Felder erhalten. Eine bereits anderweitig zugeordnete Zielspule wird – wie bei einer manuellen Zuordnung in SpoolmanSync – dem neuen Slot zugeordnet. Unbekannte oder ungültige IDs sowie archivierte Spulen werden nicht zugeordnet.
+
+Die Automation ändert ausschließlich `extra.active_tray`; das native Spoolman-Feld `location` bleibt unverändert. Spulen ohne RFID werden weiterhin manuell über die SpoolmanSync-Oberfläche zugeordnet. Die automatische Bambu-Lab-Zuordnung durch SpoolmanSync bleibt unberührt.
 
 ### Verbrauch nach Druckende an Spoolman melden
 
 Datei: [`automation/creality_cfs_rfid_spoolman_usage.yaml`](automation/creality_cfs_rfid_spoolman_usage.yaml)
 
-Die Automation reagiert auf den Wechsel von `printing` zu `completed`. Sie ermittelt den aktiven CFS-Slot, liest die aktuellen RFID-Daten direkt vom Drucker und prüft Spool-ID, Filamentprofil und Farbe gegen Spoolman.
+Die Automation reagiert auf den Wechsel von `printing` zu `completed`. Sie ermittelt den aktiven CFS-Slot, liest dessen RFID-Daten frisch vom Drucker und extrahiert die Spoolman-ID. Vor der Buchung wird geprüft, ob diese Spule in Spoolman existiert.
 
-Nur wenn alle Prüfungen erfolgreich sind und ein positiver Verbrauchswert vorliegt, wird der Verbrauch gebucht. Der Creality-Sensor liefert die verbrauchte Länge in Zentimetern; die Automation rechnet für die Spoolman-API in Millimeter um.
+Nur bei gültiger Spoolman-ID und positivem Verbrauchswert wird die verbrauchte Länge gebucht. Der Creality-Sensor liefert Zentimeter; für die Spoolman-API wird in Millimeter umgerechnet. Die Automation verwendet dieselbe RFID-SerialNumber wie der AutoSelect.
 
-Die zuletzt verarbeitete Drucksession wird im Package-Helfer gespeichert, um eine doppelte Verarbeitung derselben Session zu verhindern. Fehler und erfolgreiche Buchungen werden im Systemprotokoll unter `creality.spoolman` protokolliert.
+Doppelte Abschlussmeldungen derselben Druckdatei innerhalb von 180 Sekunden werden unterdrückt. Die Sperrmarker werden bei `processing` zurückgesetzt. Fehler und erfolgreiche Buchungen werden im Systemprotokoll unter `creality.spoolman` protokolliert.
 
 ## 4. Funktion prüfen
 
 1. In **Entwicklerwerkzeuge → Aktionen** den Dienst `creality_cfs.refresh_rfid` manuell ausführen. Die Antwort muss die vier RFID-Werte aus Box 1 enthalten.
 2. Prüfen, ob die vier RFID-Textsensoren nach dem Dienstaufruf aktualisiert sind.
 3. Die Spoolman-REST-Befehle durch einen Test der Automationen bzw. über die Automations-Traces prüfen.
-4. Einen tatsächlichen Filamentwechsel durchführen und den Trace der Abgleich-Automation kontrollieren.
-5. Nach einem abgeschlossenen Druck den Trace der Verbrauchsautomation sowie den Spoolman-Verbrauch prüfen.
+4. Einen tatsächlichen Filamentwechsel durchführen und den Trace der Abgleich-/AutoSelect-Automation kontrollieren. In Spoolman muss `extra.active_tray` der gefundenen Spule auf den Slot-Schlüssel zeigen; die SpoolmanSync-Oberfläche sollte die Zuordnung anzeigen.
+5. Eine Spule ohne RFID weiterhin manuell in SpoolmanSync zuordnen und prüfen, dass diese Zuordnung bestehen bleibt.
+6. Nach einem abgeschlossenen Druck den Trace der Verbrauchsautomation sowie den Spoolman-Verbrauch prüfen.
 
 Die Automationen schreiben ihre Meldungen mit dem Logger `creality.spoolman` ins Home-Assistant-Systemprotokoll.
 
@@ -152,5 +155,5 @@ Die Automationen schreiben ihre Meldungen mit dem Logger `creality.spoolman` ins
 
 - `custom_components/cfs_rfid/` – Home-Assistant-Integration für den direkten RFID-Abruf.
 - `packages/cfs_rfid.yaml` – Spoolman-REST-Befehle und Session-Helfer.
-- `automation/creality_cfs_rfid_spoolman_check.yaml` – read-only Abgleich nach Filamentwechsel.
+- `automation/creality_cfs_rfid_spoolman_check.yaml` – RFID-Prüfung und automatische SpoolmanSync-Slot-Zuordnung nach Filamentwechsel.
 - `automation/creality_cfs_rfid_spoolman_usage.yaml` – Verbrauchsbuchung nach Druckende.

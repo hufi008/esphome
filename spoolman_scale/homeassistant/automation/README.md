@@ -31,6 +31,8 @@ Die Automation reagiert nur auf einen echten Filamentwechsel: Der Zustand muss v
 
 Sie liest anschließend die RFID-Daten frisch vom CFS und vergleicht die Spool-ID, das normalisierte Filamentprofil und die Farbe mit dem Spoolman-Datensatz. Bei Erfolg erscheint eine kurze Logzeile. Fehler enthalten weiterhin die abweichenden Werte. Es werden keine Daten in Spoolman geändert.
 
+Für den Profilvergleich werden konkrete Creality-Print-Profilnamen auf Hersteller und Materialgruppe normalisiert. Die drei zusätzlich angelegten Profile `SUNLU PLA+`, `SUNLU PETG` und `ELEGOO PLA Wood` werden als `Generic PLA` bzw. `Generic PETG` behandelt. Creality-Standardprofile wie `Hyper PLA`, `Hyper Stardust` oder `CR-PLA` werden der Gruppe `Creality PLA` zugeordnet; entsprechende PETG-Profile der Gruppe `Creality PETG`. Weitere gelistete eSUN- und Polymaker-PLA/PETG-Profile werden für den Vergleich auf die Generic-Materialgruppe abgebildet.
+
 ## Verbrauchsbuchung nach Druckende
 
 [`creality_cfs_rfid_spoolman_usage.yaml`](creality_cfs_rfid_spoolman_usage.yaml)

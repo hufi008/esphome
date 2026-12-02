@@ -64,50 +64,6 @@ actions:
       filament_color: >-
         {{ states(slot_entities.get('color', '')) if slot_entities else '' }}
       spool_id: "{{ rfid_data[28:34] if rfid_data | length == 40 else '' }}"
-  - variables:
-      profile_mapping:
-        # Eigene Generic-Profile
-        "sunlu pla+": "generic pla"
-        "sunlu petg": "generic petg"
-        "elegoo pla wood": "generic pla"
-        # Creality-Standardprofile: auf Hersteller + Materialgruppe normalisieren
-        "hyper pla": "creality pla"
-        "ender fast pla": "creality pla"
-        "cr-pla": "creality pla"
-        "cr-silk": "creality pla"
-        "ender-pla": "creality pla"
-        "en-pla+": "creality pla"
-        "cr-pla matte": "creality pla"
-        "cr-pla fluo": "creality pla"
-        "cr-wood": "creality pla"
-        "hp ultra pla": "creality pla"
-        "soleyin ultra pla": "creality pla"
-        "hyper stardust": "creality pla"
-        "hyper l-w pla": "creality pla"
-        "hyper marble": "creality pla"
-        "hyper luminous": "creality pla"
-        "hyper petg": "creality petg"
-        "cr-petg": "creality petg"
-        "soleyin basic petg": "creality petg"
-        # Weitere Creality-Print-Profile derselben Materialgruppen
-        "esun pla+": "generic pla"
-        "esun pla-silk": "generic pla"
-        "esun pla-matte": "generic pla"
-        "esun pla-lite": "generic pla"
-        "esun pla-hs": "generic pla"
-        "esun pla-lw": "generic pla"
-        "esun pla-basic": "generic pla"
-        "esun petg": "generic petg"
-        "esun petg+hs": "generic petg"
-        "esun petg-basic": "generic petg"
-        "panchroma pla satin": "generic pla"
-        "polysonic pla pro": "generic pla"
-        "panchroma pla matte": "generic pla"
-        "polysonic pla": "generic pla"
-  - variables:
-      cfs_profile_raw: "{{ filament_name | string | trim }}"
-      cfs_profile: >-
-        {{ profile_mapping.get(cfs_profile_raw | lower, cfs_profile_raw | lower) }}
   - choose:
       - conditions:
           - condition: template
@@ -133,46 +89,32 @@ actions:
         sequence:
           - action: system_log.write
             data:
-              level: warning
+              level: error
               logger: creality.spoolman
               message: >-
-                CFS-Abgleich fehlgeschlagen: ungültige RFID/Spool-ID auf
-                {{ slot_name }}. RFID "{{ rfid_data }}"; ID "{{ spool_id }}".
-      - conditions:
-          - condition: template
-            value_template: >-
-              {{ not (filament_color is match('^#[0-9a-fA-F]{6}$')) }}
-        sequence:
-          - action: system_log.write
-            data:
-              level: warning
-              logger: creality.spoolman
-              message: >-
-                CFS-Abgleich fehlgeschlagen: ungültige Filamentfarbe auf
-                {{ slot_name }}: "{{ filament_color }}".
+                RFID-Prüfung fehlgeschlagen: ungültige RFID/SerialNumber auf
+                {{ slot_name }}. RFID "{{ rfid_data }}"; extrahierte SerialNumber "{{ spool_id }}".
     default:
       - action: rest_command.cfs_rfid_spoolman_get_spool
         data:
           spool_id: "{{ spool_id | int }}"
         response_variable: spool_response
-      - variables:
-          spoolman_name: >-
-            {{ spool_response.content.filament.name | default('', true) }}
-          spoolman_vendor_raw: >-
-            {{ spool_response.content.filament.vendor.name | default('Generic', true) }}
-          spoolman_material_raw: >-
-            {{ spool_response.content.filament.material | default('', true) }}
-          spoolman_color: >-
-            {{ spool_response.content.filament.color_hex | default('', true) }}
-          spoolman_profile_raw: >-
-            {{ (spoolman_vendor_raw | string | trim) ~ ' ' ~ (spoolman_material_raw | string | trim) }}
-          spoolman_profile: >-
-            {{ profile_mapping.get(spoolman_profile_raw | lower | trim, spoolman_profile_raw | lower | trim) }}
-          spoolman_color_normalized: >-
-            {{ spoolman_color | string | trim | replace('#', '') | lower }}
-          ha_color_normalized: >-
-            {{ filament_color | string | trim | replace('#', '') | lower }}
       - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ spool_response.status | int == 200 }}"
+            sequence:
+              - action: system_log.write
+                data:
+                  level: info
+                  logger: creality.spoolman
+                  message: >-
+                    RFID-/Spoolman-Parameter auf {{ slot_name }} (SerialNumber #{{ spool_id }}):
+                    RFID: Profil="{{ filament_name }}", Farbe="{{ filament_color }}".
+                    Spoolman: Spule="{{ spool_response.content.filament.name | default('', true) }}",
+                    Hersteller="{{ spool_response.content.filament.vendor.name | default('', true) }}",
+                    Material="{{ spool_response.content.filament.material | default('', true) }}",
+                    Farbe="{{ spool_response.content.filament.color_hex | default('', true) }}".
           - conditions:
               - condition: template
                 value_template: "{{ spool_response.status | int != 200 }}"
@@ -182,34 +124,7 @@ actions:
                   level: error
                   logger: creality.spoolman
                   message: >-
-                    CFS-Abgleich fehlgeschlagen: Spoolman-Abfrage für
-                    Spule #{{ spool_id }} (HTTP {{ spool_response.status }}).
-          - conditions:
-              - condition: template
-                value_template: >-
-                  {{ cfs_profile != spoolman_profile
-                     or spoolman_color_normalized != ha_color_normalized }}
-            sequence:
-              - action: system_log.write
-                data:
-                  level: warning
-                  logger: creality.spoolman
-                  message: >-
-                    CFS-/Spoolman-Abgleich fehlgeschlagen: Spule #{{ spool_id }}
-                    auf {{ slot_name }}.
-                    {% if cfs_profile != spoolman_profile %}
-                    Profil CFS "{{ cfs_profile_raw }}" != Spoolman "{{ spoolman_profile_raw }}".
-                    {% endif %}
-                    {% if spoolman_color_normalized != ha_color_normalized %}
-                    RFID "{{ filament_color }}" != Spoolman "{{ spoolman_color }}".
-                    {% endif %}
-        default:
-          - action: system_log.write
-            data:
-              level: info
-              logger: creality.spoolman
-              message: >-
-                Filamentwechsel erkannt: {{ slot_name }}:
-                ID #{{ spool_id | int }} "{{ filament_name }}"
-                #{{ ha_color_normalized }}.
+                    RFID-SerialNumber #{{ spool_id }} auf {{ slot_name }}
+                    nicht in Spoolman gefunden oder Abfrage fehlgeschlagen
+                    (HTTP {{ spool_response.status }}).
 mode: restart

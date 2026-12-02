@@ -115,40 +115,58 @@ actions:
                         Slot: {{ active_slot }}; Spule #{{ spool_id }};
                         Verbrauch: {{ used_length_mm }} mm.
             default:
-              - action: rest_command.cfs_rfid_spoolman_use_length
+              - action: rest_command.cfs_rfid_spoolman_get_spool
                 data:
                   spool_id: "{{ spool_id | int }}"
-                  length_mm: "{{ used_length_mm }}"
-                response_variable: use_response
+                response_variable: spool_response
               - choose:
                   - conditions:
                       - condition: template
-                        value_template: "{{ use_response.status | int == 200 }}"
+                        value_template: "{{ spool_response.status | int != 200 }}"
                     sequence:
-                      - action: input_text.set_value
-                        target:
-                          entity_id: input_text.cfs_rfid_last_usage_filename
-                        data:
-                          value: "{{ current_filename }}"
-                      - action: input_datetime.set_datetime
-                        target:
-                          entity_id: input_datetime.cfs_rfid_last_usage_time
-                        data:
-                          datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
                       - action: system_log.write
                         data:
-                          level: info
+                          level: error
                           logger: creality.spoolman
                           message: >-
-                            Druck beendet und Verbrauch gemeldet:
-                            ID #{{ spool_id | int }} {{ used_length_mm | round(1) }} mm;
-                            Datei "{{ current_filename }}".
+                            Verbrauch nicht gebucht: RFID-SerialNumber #{{ spool_id }}
+                            ist nicht in Spoolman vorhanden oder Abfrage fehlgeschlagen
+                            (HTTP {{ spool_response.status }}).
                 default:
-                  - action: system_log.write
+                  - action: rest_command.cfs_rfid_spoolman_use_length
                     data:
-                      level: error
-                      logger: creality.spoolman
-                      message: >-
-                        Verbrauchsmeldung für Spule #{{ spool_id }} fehlgeschlagen.
-                        HTTP-Status: {{ use_response.status }};
-                        Länge: {{ used_length_mm }} mm.
+                      spool_id: "{{ spool_id | int }}"
+                      length_mm: "{{ used_length_mm }}"
+                    response_variable: use_response
+                  - choose:
+                      - conditions:
+                          - condition: template
+                            value_template: "{{ use_response.status | int == 200 }}"
+                        sequence:
+                          - action: input_text.set_value
+                            target:
+                              entity_id: input_text.cfs_rfid_last_usage_filename
+                            data:
+                              value: "{{ current_filename }}"
+                          - action: input_datetime.set_datetime
+                            target:
+                              entity_id: input_datetime.cfs_rfid_last_usage_time
+                            data:
+                              datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+                          - action: system_log.write
+                            data:
+                              level: info
+                              logger: creality.spoolman
+                              message: >-
+                                Verbrauch gebucht: RFID-SerialNumber #{{ spool_id | int }};
+                                {{ used_length_mm | round(1) }} mm;
+                                Datei "{{ current_filename }}".
+                    default:
+                      - action: system_log.write
+                        data:
+                          level: error
+                          logger: creality.spoolman
+                          message: >-
+                            Verbrauchsbuchung für Spule #{{ spool_id }} fehlgeschlagen.
+                            HTTP-Status: {{ use_response.status }};
+                            Länge: {{ used_length_mm }} mm.

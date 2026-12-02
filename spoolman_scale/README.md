@@ -21,8 +21,8 @@ Bei jedem Neustart wird automatisch tariert.
 Zum Projekt gehört eine Home-Assistant-Erweiterung für den Creality K2 Plus mit CFS. Sie besteht aus drei getrennt installierbaren Teilen:
 
 1. **Custom Component `cfs_rfid`:** Liest die vollständigen RFID-Daten von CFS Box 1 bei Bedarf direkt aus `tn_data.json` im Drucker. Sie stellt vier RFID-Textsensoren und den Dienst `creality_cfs.refresh_rfid` bereit.
-2. **Package `cfs_rfid.yaml`:** Definiert die REST-Befehle für Spoolman und den Helfer zur Erkennung bereits verarbeiteter Drucksessions.
-3. **Automationen:** Prüfen nach einem tatsächlichen Filamentwechsel die Zuordnung zwischen CFS und Spoolman und melden nach Druckende den Filamentverbrauch an Spoolman.
+2. **Package `cfs_rfid.yaml`:** Definiert die REST-Befehle für Spoolman und SpoolmanSync sowie die Helfer zur Erkennung bereits verarbeiteter Drucksessions.
+3. **Automationen:** Ordnen RFID-Spulen nach einem tatsächlichen Filamentwechsel automatisch dem CFS-Slot in SpoolmanSync zu und melden nach Druckende den Filamentverbrauch an Spoolman.
 
 Die Erweiterung verwendet die vorhandenen Filament-, Farb-, Active-Slot- und Druckstatus-Entitäten des Druckers. Die CFS-RFID-Integration ist eigenständig und verändert `ha_creality_ws` nicht.
 

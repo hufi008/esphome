@@ -280,4 +280,5 @@ actions:
                             SpoolmanSync AutoSelect fehlgeschlagen: Spule #{{ spool_id }}
                             konnte {{ slot_name }} nicht zugeordnet werden
                             (HTTP {{ assign_response.status }}).
-mode: restart
+mode: queued
+max: 10

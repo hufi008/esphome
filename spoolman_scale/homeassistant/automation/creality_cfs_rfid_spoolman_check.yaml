@@ -125,6 +125,17 @@ actions:
             sequence:
               - action: system_log.write
                 data:
+                  level: info
+                  logger: creality.spoolman
+                  message: >-
+                    RFID-/Spoolman-Parameter auf {{ slot_name }} (SerialNumber #{{ spool_id }}):
+                    RFID: Profil="{{ filament_name }}", Farbe="{{ filament_color }}".
+                    Spoolman: Spule="{{ spool_response.content.filament.name | default('', true) }}",
+                    Hersteller="{{ spool_response.content.filament.vendor.name | default('', true) }}",
+                    Material="{{ spool_response.content.filament.material | default('', true) }}",
+                    Farbe="{{ spool_response.content.filament.color_hex | default('', true) }}".
+              - action: system_log.write
+                data:
                   level: error
                   logger: creality.spoolman
                   message: >-

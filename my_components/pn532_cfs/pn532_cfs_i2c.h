@@ -32,9 +32,6 @@ CfsData decode_cfs_data(const std::array<uint8_t, 48> &raw);
 std::array<uint8_t, 48> encode_cfs_data(const CfsData &data);
 CfsData create_default_cfs_data();
 
-// HUFI: Expose the standalone AES diagnostic to the component config logger.
-void log_aes_test_vector();
-
 // HUFI: Component-specific transport type; protocol implementation remains upstream-based.
 
 class PN532CFSI2C final : public pn532::PN532, public i2c::I2CDevice {

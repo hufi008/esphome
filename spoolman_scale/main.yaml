@@ -214,7 +214,7 @@ display:
         lambda: |-
           it.printf(64, 7, id(font_medium), TextAlign::CENTER, "SPOOLMAN WAAGE");
           it.image(48, 18, id(boot_scale_icon));
-          it.printf(64, 59, id(font_small), TextAlign::CENTER, "Version %s", ESPHOME_PROJECT_VERSION);
+          it.printf(64, 57, id(font_small), TextAlign::CENTER, "Version %s", ESPHOME_PROJECT_VERSION);
       - id: page_scale
         lambda: |-
           it.printf(64, 7, id(font_medium), TextAlign::CENTER, "%s", id(msg0).c_str());

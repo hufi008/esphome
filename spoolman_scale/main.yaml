@@ -148,6 +148,7 @@ pn532_cfs:
                 cfs_material_id: !lambda 'return id(my_pn532).get_cfs_material_id();'
                 cfs_color: !lambda 'return id(my_pn532).get_cfs_color();'
                 cfs_material_length: !lambda 'return id(my_pn532).get_cfs_material_length();'
+                cfs_serial_number: !lambda 'return id(my_pn532).get_cfs_serial_number();'
 
   on_tag_removed:
     then:

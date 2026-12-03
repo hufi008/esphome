@@ -49,6 +49,14 @@ globals:
 
 # HUFI: One central watcher counts down only while neither weight nor an RFID tag is present.
 interval:
+  - interval: 250ms
+    then:
+      - lambda: |-
+          const bool present =
+              !std::isnan(id(scale).state) &&
+              id(scale).state > 50.0f;
+
+          id(weight_present).publish_state(present);
   - interval: 1s
     then:
       - lambda: |-
@@ -88,12 +96,8 @@ sensor:
             state: !lambda 'return x;'
 
 binary_sensor:
-  # HUFI: Weight presence is the single threshold state used by the idle watcher.
   - platform: template
     id: weight_present
-    lambda: |-
-      return !std::isnan(id(scale).state) && id(scale).state > 50.0f;
-    update_interval: 250ms
     on_press:
       then:
         - script.execute: reset_idle_timer

@@ -7,6 +7,11 @@ script:
   # automatisch tarieren und anschließend den Display-Timer starten.
   - id: boot_sequence
     then:
+      - lambda: |-
+          id(msg0) = "SPOOLMAN WAAGE";
+          id(msg1) = std::string("Version ") + ESPHOME_PROJECT_VERSION;
+          id(msg2).clear();
+          id(msg3).clear();
       - script.execute:
           id: set_spool_state
           uid: "-"

@@ -216,6 +216,7 @@ std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUi
   this->cfs_material_id_.clear();
   this->cfs_color_.clear();
   this->cfs_material_length_.clear();
+  this->cfs_serial_number_.clear();
   this->cfs_uid_.clear();
   this->cfs_sector_1_encrypted_ = false;
 
@@ -282,6 +283,7 @@ std::unique_ptr<nfc::NfcTag> PN532CFSI2C::read_mifare_classic_tag_(nfc::NfcTagUi
     this->cfs_material_id_ = field_to_string(cfs_data.material_id.data(), cfs_data.material_id.size());
     this->cfs_color_ = field_to_string(cfs_data.color.data(), cfs_data.color.size());
     this->cfs_material_length_ = field_to_string(cfs_data.material_length.data(), cfs_data.material_length.size());
+    this->cfs_serial_number_ = field_to_string(cfs_data.serial_number.data(), cfs_data.serial_number.size());
     this->cfs_uid_ = uid;
     this->cfs_sector_1_encrypted_ = encrypted;
   } else {
@@ -300,6 +302,7 @@ void PN532CFSI2C::clear_cfs_tag() {
   this->cfs_material_id_.clear();
   this->cfs_color_.clear();
   this->cfs_material_length_.clear();
+  this->cfs_serial_number_.clear();
   this->cfs_uid_.clear();
   this->cfs_sector_1_encrypted_ = false;
 }

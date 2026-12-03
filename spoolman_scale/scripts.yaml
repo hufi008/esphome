@@ -52,7 +52,13 @@ script:
     then:
       # HUFI: Every new lookup invalidates the previous approval immediately.
       - globals.set:
+          id: spool_data_match_ok
+          value: 'false'
+      - globals.set:
           id: spool_match_ok
+          value: 'false'
+      - globals.set:
+          id: serial_number_ok
           value: 'false'
       - http_request.get:
           url: !lambda |-
@@ -213,14 +219,36 @@ script:
                       }
                     }
 
-                    // HUFI: Also require a valid six-digit numeric spool ID before enabling the write.
+                    // HUFI: Separate CFS/Spoolman metadata validation from the serial-number check.
                     const std::string spool_id_text = to_string(found_id);
-                    const bool valid_spool_id = found_id >= 0 && found_id <= 999999;
-                    id(spool_match_ok) = all_checks_match && valid_spool_id && id(current_tag_uid) == uid;
-                    id(status_msg) = id(spool_match_ok) ? "" : "Abgleich Fehler!";
+                    const bool valid_spool_id = found_id > 0 && found_id <= 999999;
+                    const bool current_tag = id(current_tag_uid) == uid;
+                    id(spool_data_match_ok) = all_checks_match && valid_spool_id && current_tag;
+
+                    std::string expected_serial;
+                    if (valid_spool_id) {
+                      expected_serial = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
+                    }
+                    id(serial_number_ok) = id(spool_data_match_ok) &&
+                                           cfs_serial_number == expected_serial;
+                    id(spool_match_ok) = id(spool_data_match_ok) && id(serial_number_ok);
+
+                    if (!id(spool_data_match_ok)) {
+                      id(status_msg) = "Abgleich Fehler!";
+                    } else {
+                      id(status_msg).clear();
+                      if (!id(serial_number_ok)) {
+                        ESP_LOGW("spoolman", "Seriennummer stimmt nicht: CFS '%s', erwartet '%s'",
+                                 cfs_serial_number.c_str(), expected_serial.c_str());
+                      } else {
+                        ESP_LOGI("spoolman", "Seriennummer OK: %s", expected_serial.c_str());
+                      }
+                    }
                     id(set_spool_state)->execute(uid, info, name, spool_id_text);
                   } else {
+                    id(spool_data_match_ok) = false;
                     id(spool_match_ok) = false;
+                    id(serial_number_ok) = false;
                     if (spools.size() == 0) {
                       ESP_LOGW("spoolman", "Keine Spule mit UID '%s' gefunden.", uid.c_str());
                       id(set_spool_state)->execute(uid, "Unbekannt", "", "");
@@ -232,7 +260,11 @@ script:
           on_error:
             then:
               - lambda: |-
-                  if (id(current_tag_uid) == uid) id(spool_match_ok) = false;
+                  if (id(current_tag_uid) == uid) {
+                    id(spool_data_match_ok) = false;
+                    id(spool_match_ok) = false;
+                    id(serial_number_ok) = false;
+                  }
               - logger.log:
                   level: ERROR
                   format: "Verbindung zu Spoolman fehlgeschlagen!"
@@ -248,7 +280,7 @@ script:
       - if:
           condition:
             lambda: |-
-              if (!id(spool_match_ok) || !id(tag_present) ||
+              if (!id(spool_data_match_ok) || !id(tag_present) ||
                   id(current_tag_uid).empty() || id(spool_id).state.empty()) {
                 return false;
               }
@@ -264,7 +296,9 @@ script:
                 const std::string spool_id_text = id(spool_id).state;
                 const std::string serial = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
                 if (id(my_pn532).write_serial_number(serial)) {
-                  id(status_msg) = "Seriennr. OK";
+                  id(serial_number_ok) = true;
+                  id(spool_match_ok) = true;
+                  id(status_msg).clear();
                   ESP_LOGI("spoolman", "CFS serial number successfully updated: %s", serial.c_str());
                 } else {
                   id(status_msg) = "Schreiben Fehler!";

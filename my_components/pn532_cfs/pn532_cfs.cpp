@@ -398,6 +398,8 @@ bool PN532CFSI2C::write_serial_number(const std::string &serial) {
     return false;
   }
 
+  // HUFI: Keep the exposed metadata in sync with the verified tag contents.
+  this->cfs_serial_number_ = serial;
   ESP_LOGI(TAG, "CFS serial number successfully written: %s (all other sector-1 bytes unchanged)", serial.c_str());
   return true;
 }

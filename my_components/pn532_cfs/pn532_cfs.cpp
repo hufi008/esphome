@@ -73,39 +73,6 @@ static constexpr std::array<uint8_t, 16> CFS_UID_AES_KEY = {
 static constexpr std::array<uint8_t, 16> CFS_DATA_AES_KEY = {
     72, 64, 67, 70, 107, 82, 110, 122, 64, 75, 65, 116, 66, 74, 112, 50};
 
-// HUFI: Fixed diagnostic vector to compare mbedTLS against the Android AES/ECB/NoPadding reference.
-// HUFI: UID 56:E6:A1:DC is repeated four times, matching Utils.createKey().
-void log_aes_test_vector() {
-  constexpr std::array<uint8_t, 4> test_uid = {0x56, 0xE6, 0xA1, 0xDC};
-  std::array<uint8_t, 16> input{};
-  std::array<uint8_t, 16> encrypted{};
-  for (size_t i = 0; i < input.size(); i++) {
-    input[i] = test_uid[i % test_uid.size()];
-  }
-
-  mbedtls_aes_context aes;
-  mbedtls_aes_init(&aes);
-  int result = mbedtls_aes_setkey_enc(&aes, CFS_UID_AES_KEY.data(), 128);
-  if (result == 0) {
-    result = mbedtls_aes_crypt_ecb(&aes, MBEDTLS_AES_ENCRYPT, input.data(), encrypted.data());
-  }
-  mbedtls_aes_free(&aes);
-
-  if (result != 0) {
-    ESP_LOGE(TAG, "AES self-test failed (%d)", result);
-    return;
-  }
-
-  ESP_LOGI(TAG, "AES self-test UID: 56 E6 A1 DC");
-  ESP_LOGI(TAG, "AES self-test input: 56 E6 A1 DC 56 E6 A1 DC 56 E6 A1 DC 56 E6 A1 DC");
-  ESP_LOGI(TAG, "AES self-test output: %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X",
-           encrypted[0], encrypted[1], encrypted[2], encrypted[3], encrypted[4], encrypted[5], encrypted[6],
-           encrypted[7], encrypted[8], encrypted[9], encrypted[10], encrypted[11], encrypted[12], encrypted[13],
-           encrypted[14], encrypted[15]);
-  ESP_LOGI(TAG, "AES self-test MIFARE Key A candidate: %02X %02X %02X %02X %02X %02X",
-           encrypted[0], encrypted[1], encrypted[2], encrypted[3], encrypted[4], encrypted[5]);
-}
-
 static bool derive_cfs_key(const nfc::NfcTagUid &uid, std::array<uint8_t, 6> &key) {
   // HUFI: The DnG implementation explicitly supports four-byte UIDs and repeats those bytes four times.
   if (uid.size() != 4) {
@@ -133,9 +100,6 @@ static bool derive_cfs_key(const nfc::NfcTagUid &uid, std::array<uint8_t, 6> &ke
   }
 
   std::copy_n(encrypted.begin(), key.size(), key.begin());
-  // HUFI: Temporary diagnostic: expose the derived Key A to compare it with an independent AES implementation.
-  ESP_LOGI(TAG, "Derived sector-1 Key A: %02X %02X %02X %02X %02X %02X", key[0], key[1], key[2],
-           key[3], key[4], key[5]);
   return true;
 }
 

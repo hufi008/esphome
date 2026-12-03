@@ -48,6 +48,7 @@ script:
       cfs_material_id: string
       cfs_color: string
       cfs_material_length: string
+      cfs_serial_number: string
     then:
       # HUFI: Every new lookup invalidates the previous approval immediately.
       - globals.set:
@@ -94,6 +95,7 @@ script:
                     // HUFI: Eine belastbare Zuordnung benötigt später eine Vendor-Tabelle (z. B. Creality, SimplyPrint, CFTAG).
                     ESP_LOGI("spoolman", "Vendor-Info: CFS vendor_id '%s', Spoolman-Hersteller '%s' (noch kein Abgleich)",
                              cfs_vendor_id.c_str(), vendor.c_str());
+                    ESP_LOGI("spoolman", "Gelesene CFS-Seriennummer: '%s'", cfs_serial_number.c_str());
 
                     // HUFI: Table-based mapping of CFS material IDs to accepted Spoolman material names.
                     struct MaterialMapping {

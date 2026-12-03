@@ -4,7 +4,7 @@
 esphome:
   project:
     name: hufi.spoolman_scale
-    version: "1.0.0"
+    version: "1.0.1"
   on_boot:
     - priority: 250
       then:
@@ -20,6 +20,27 @@ globals:
     type: bool
     restore_value: no
     initial_value: 'false'
+  - id: weight_present
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  # Generic display message buffers: msg0 is the yellow header, msg1-msg3 the blue area.
+  - id: msg0
+    type: std::string
+    restore_value: no
+    initial_value: '"SPOOLMAN WAAGE"'
+  - id: msg1
+    type: std::string
+    restore_value: no
+    initial_value: '""'
+  - id: msg2
+    type: std::string
+    restore_value: no
+    initial_value: '""'
+  - id: msg3
+    type: std::string
+    restore_value: no
+    initial_value: '""'
   # HUFI: Central display idle countdown; the interval is the only place that switches it off.
   - id: idle_timer
     type: int
@@ -57,14 +78,24 @@ globals:
 
 # HUFI: One central watcher counts down only while neither weight nor an RFID tag is present.
 interval:
+  # Refresh the generic display messages; the display renderer itself knows no project logic.
   - interval: 250ms
     then:
       - lambda: |-
-          const bool present =
-              !std::isnan(id(scale).state) &&
-              id(scale).state > 50.0f;
-
-          id(weight_present).publish_state(present);
+          if (!id(boot_finished)) return;
+          id(msg0) = std::isnan(id(scale).state) ? "-- gr" : str_sprintf("%.0f gr", id(scale).state);
+          id(msg1) = !id(spool_id).state.empty() ? id(spool_info).state : id(spool_uid).state;
+          id(msg2) = !id(status_msg).empty() ? id(status_msg) :
+                     (!id(spool_id).state.empty() ? id(spool_name).state : "");
+          id(msg3).clear();
+          if (!id(spool_id).state.empty()) {
+            if (id(serial_number_ok)) {
+              const std::string spool_id_text = id(spool_id).state;
+              id(msg3) = "SN: " + std::string(6 - spool_id_text.size(), '0') + spool_id_text;
+            } else {
+              id(msg3) = "SN: Fehler!";
+            }
+          }
   - interval: 1s
     then:
       - lambda: |-
@@ -102,17 +133,16 @@ sensor:
         - sensor.template.publish:
             id: scale_raw
             state: !lambda 'return x;'
+    on_value:
+      then:
+        - lambda: |-
+            const bool present = !std::isnan(x) && x > 50.0f;
+            if (present != id(weight_present)) {
+              id(weight_present) = present;
+              id(reset_idle_timer).execute();
+            }
 
 binary_sensor:
-  - platform: template
-    id: weight_present
-    on_press:
-      then:
-        - script.execute: reset_idle_timer
-    on_release:
-      then:
-        - script.execute: reset_idle_timer
-
   - id: !extend button1
     # HUFI: Short press keeps the weighing action; a >=1 s press writes the CFS serial.
     on_multi_click:
@@ -182,41 +212,13 @@ pn532_cfs:
           smid: ""
 
 display:
-  - platform: ssd1306_i2c
-    id: my_display
-    model: "SSD1306 128x64"
-    i2c_id: i2c_bus
-    address: 0x3C
+  - id: !extend my_display
     update_interval: 250ms
     lambda: |-
-      if (!id(boot_finished)) {
-        // HUFI: Device name in the yellow display area, project version in the blue area.
-        it.printf(64, 7, id(font_small), TextAlign::CENTER, "SPOOLMAN WAAGE");
-        it.printf(64, 42, id(font_small), TextAlign::CENTER, "Version 1.0.0");
-      } else {
-        it.printf(64, 7, id(font_medium), TextAlign::CENTER, "%.0f gr", id(scale).state);
-
-        if (!id(spool_id).state.empty()) {
-          it.printf(64, 27, id(font_small), TextAlign::CENTER, "%s", id(spool_info).state.c_str());
-        } else {
-          it.printf(64, 27, id(font_small), TextAlign::CENTER, "%s", id(spool_uid).state.c_str());
-        }
-
-        const std::string line3 = !id(status_msg).empty() ? id(status_msg) :
-                                  (!id(spool_id).state.empty() ? id(spool_name).state : "");
-        it.printf(64, 42, id(font_small), TextAlign::CENTER, "%s", line3.c_str());
-
-        // HUFI: Show the serial check result in the last blue OLED line.
-        if (!id(spool_id).state.empty()) {
-          if (id(serial_number_ok)) {
-            const std::string spool_id_text = id(spool_id).state;
-            const std::string serial_number = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
-            it.printf(64, 57, id(font_small), TextAlign::CENTER, "SN: %s", serial_number.c_str());
-          } else {
-            it.printf(64, 57, id(font_small), TextAlign::CENTER, "SN: Fehler!");
-          }
-        }
-      }
+      it.printf(64, 7, id(font_medium), TextAlign::CENTER, "%s", id(msg0).c_str());
+      it.printf(64, 27, id(font_small), TextAlign::CENTER, "%s", id(msg1).c_str());
+      it.printf(64, 42, id(font_small), TextAlign::CENTER, "%s", id(msg2).c_str());
+      it.printf(64, 57, id(font_small), TextAlign::CENTER, "%s", id(msg3).c_str());
 
 packages:
   scripts: !include scripts.yaml

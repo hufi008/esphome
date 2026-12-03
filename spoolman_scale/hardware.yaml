@@ -26,9 +26,8 @@ display:
 image:
   - platform: file
     file: mdi:scale
-    id: boot_scale_icon
-    type: GRAYSCALE
-    transparency: alpha_channel
+    id: boot_icon
+    type: binary
     resize: 32x32
 
 font:

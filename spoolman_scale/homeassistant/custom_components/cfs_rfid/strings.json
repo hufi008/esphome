@@ -1,0 +1,21 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Creality CFS",
+        "description": "Enter the IP address of the Creality printer. RFID data is read from tn_data.json through root SSH only when the refresh service is called.",
+        "data": {
+          "host": "Printer IP address"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "None of the known root passwords was accepted.",
+      "cannot_connect": "Could not connect or tn_data.json has an unexpected format.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This printer is already configured."
+    }
+  }
+}

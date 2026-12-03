@@ -1,0 +1,43 @@
+# HUFI: Creality CFS RFID -> Spoolman / SpoolmanSync
+#
+# Home Assistant package.
+# Copy this file to <HA config>/packages/cfs_rfid.yaml.
+# Packages must be enabled in configuration.yaml.
+
+input_text:
+  cfs_rfid_last_usage_filename:
+    name: CFS RFID - letzter verbuchter Dateiname
+    max: 255
+    initial: ""
+
+input_datetime:
+  cfs_rfid_last_usage_time:
+    name: CFS RFID - Zeitpunkt der letzten Verbrauchsbuchung
+    has_date: true
+    has_time: true
+    initial: "1970-01-01 00:00:00"
+
+rest_command:
+  cfs_rfid_spoolman_get_spool:
+    url: "http://jarvis:8000/api/v1/spool/{{ spool_id }}"
+    method: GET
+
+  cfs_rfid_spoolman_get_spools:
+    url: "http://jarvis:8000/api/v1/spool"
+    method: GET
+
+  # Send the complete extra object so existing custom fields are preserved,
+  # including on Spoolman versions where PATCH replaces the extra object.
+  cfs_rfid_spoolman_update_extra:
+    url: "http://jarvis:8000/api/v1/spool/{{ spool_id }}"
+    method: PATCH
+    content_type: "application/json"
+    payload: >
+      {"extra": {{ extra_json }}}
+
+  cfs_rfid_spoolman_use_length:
+    url: "http://jarvis:8000/api/v1/spool/{{ spool_id }}/use"
+    method: PUT
+    content_type: "application/json"
+    payload: >
+      {"use_length": {{ length_mm | float }}}

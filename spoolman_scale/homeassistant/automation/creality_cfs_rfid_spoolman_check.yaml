@@ -1,0 +1,295 @@
+alias: "Creality - CFS-RFID mit Spoolman abgleichen und AutoSelect"
+description: >-
+  Prüft nach einem echten Filamentwechsel (unknown -> Filamentname) die
+  RFID-Spool-ID gegen Spoolman und ordnet eine gefundene Spule automatisch
+  dem betreffenden CFS-Slot in SpoolmanSync zu. Reine Attributänderungen
+  und der normale Druckerstart lösen keinen Abgleich aus.
+triggers:
+  - trigger: state
+    entity_id:
+      - sensor.k2plus_e3ba_cfs_box_1_slot_1_filament
+      - sensor.k2plus_e3ba_cfs_box_1_slot_2_filament
+      - sensor.k2plus_e3ba_cfs_box_1_slot_3_filament
+      - sensor.k2plus_e3ba_cfs_box_1_slot_4_filament
+conditions:
+  # Only reconcile a real filament name appearing after the temporary unknown state.
+  # This ignores printer startup (unavailable -> filament name) and attribute-only changes.
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not none
+         and trigger.from_state.state == 'unknown'
+         and trigger.to_state is not none
+         and trigger.to_state.state | lower not in
+         ['', 'unknown', 'unavailable', 'none'] }}
+actions:
+  - variables:
+      slot_entities: >-
+        {{
+          {
+            'sensor.k2plus_e3ba_cfs_box_1_slot_1_filament': {
+              'slot': 'Box 1 Slot 1',
+              'rfid_slot': 'slot_1',
+              'filament': 'sensor.k2plus_e3ba_cfs_box_1_slot_1_filament',
+              'color': 'sensor.k2plus_e3ba_cfs_box_1_slot_1_color',
+              'tray_unique_id': '192.168.178.79-cfs_box_1_slot_0_filament'
+            },
+            'sensor.k2plus_e3ba_cfs_box_1_slot_2_filament': {
+              'slot': 'Box 1 Slot 2',
+              'rfid_slot': 'slot_2',
+              'filament': 'sensor.k2plus_e3ba_cfs_box_1_slot_2_filament',
+              'color': 'sensor.k2plus_e3ba_cfs_box_1_slot_2_color',
+              'tray_unique_id': '192.168.178.79-cfs_box_1_slot_1_filament'
+            },
+            'sensor.k2plus_e3ba_cfs_box_1_slot_3_filament': {
+              'slot': 'Box 1 Slot 3',
+              'rfid_slot': 'slot_3',
+              'filament': 'sensor.k2plus_e3ba_cfs_box_1_slot_3_filament',
+              'color': 'sensor.k2plus_e3ba_cfs_box_1_slot_3_color',
+              'tray_unique_id': '192.168.178.79-cfs_box_1_slot_2_filament'
+            },
+            'sensor.k2plus_e3ba_cfs_box_1_slot_4_filament': {
+              'slot': 'Box 1 Slot 4',
+              'rfid_slot': 'slot_4',
+              'filament': 'sensor.k2plus_e3ba_cfs_box_1_slot_4_filament',
+              'color': 'sensor.k2plus_e3ba_cfs_box_1_slot_4_color',
+              'tray_unique_id': '192.168.178.79-cfs_box_1_slot_3_filament'
+            }
+          }.get(trigger.entity_id, {})
+        }}
+      slot_name: "{{ slot_entities.get('slot', 'unbekannt') }}"
+  - action: creality_cfs.refresh_rfid
+    response_variable: cfs_rfid_result
+  - variables:
+      rfid_data: >-
+        {{ cfs_rfid_result.boxes.box_1.get(slot_entities.get('rfid_slot', ''), '')
+           if slot_entities else '' }}
+      filament_name: >-
+        {{ states(slot_entities.get('filament', '')) if slot_entities else '' }}
+      filament_color: >-
+        {{ states(slot_entities.get('color', '')) if slot_entities else '' }}
+      spool_id: "{{ rfid_data[28:34] if rfid_data | length == 40 else '' }}"
+      tray_unique_id: "{{ slot_entities.get('tray_unique_id', '') }}"
+      tray_entity_id: "{{ trigger.entity_id }}"
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: >-
+              {{ not slot_entities
+                 or filament_name | lower in
+                 ['', 'unknown', 'unavailable', 'none']
+                 or filament_name != trigger.to_state.state }}
+        sequence:
+          - action: system_log.write
+            data:
+              level: warning
+              logger: creality.spoolman
+              message: >-
+                CFS-Abgleich abgebrochen: Filamentdaten auf {{ slot_name }}
+                nach dem Wechsel inkonsistent (Auslöser "{{ trigger.to_state.state }}",
+                aktuell "{{ filament_name }}").
+      - conditions:
+          - condition: template
+            value_template: >-
+              {{ rfid_data | length != 40 or spool_id | length != 6
+                 or spool_id | int(0) <= 0 or not tray_unique_id }}
+        sequence:
+          - action: system_log.write
+            data:
+              level: error
+              logger: creality.spoolman
+              message: >-
+                RFID-Prüfung fehlgeschlagen: ungültige RFID/SerialNumber oder
+                fehlende Slot-ID auf {{ slot_name }}. RFID "{{ rfid_data }}";
+                extrahierte SerialNumber "{{ spool_id }}".
+    default:
+      - action: rest_command.cfs_rfid_spoolman_get_spool
+        data:
+          spool_id: "{{ spool_id | int }}"
+        response_variable: spool_response
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ spool_response.status | int != 200 }}"
+            sequence:
+              - action: system_log.write
+                data:
+                  level: error
+                  logger: creality.spoolman
+                  message: >-
+                    RFID-SerialNumber #{{ spool_id }} auf {{ slot_name }}
+                    nicht in Spoolman gefunden oder Abfrage fehlgeschlagen
+                    (HTTP {{ spool_response.status }}).
+          - conditions:
+              - condition: template
+                value_template: "{{ spool_response.content.archived | default(false) }}"
+            sequence:
+              - action: system_log.write
+                data:
+                  level: info
+                  logger: creality.spoolman
+                  message: >-
+                    RFID-/Spoolman-Parameter auf {{ slot_name }} (SerialNumber #{{ spool_id }}):
+                    RFID: Profil="{{ filament_name }}", Farbe="{{ filament_color }}".
+                    Spoolman: Spule="{{ spool_response.content.filament.name | default('', true) }}",
+                    Hersteller="{{ spool_response.content.filament.vendor.name | default('', true) }}",
+                    Material="{{ spool_response.content.filament.material | default('', true) }}",
+                    Farbe="{{ spool_response.content.filament.color_hex | default('', true) }}".
+              - action: system_log.write
+                data:
+                  level: error
+                  logger: creality.spoolman
+                  message: >-
+                    AutoSelect abgebrochen: Spoolman-Spule #{{ spool_id }}
+                    ist archiviert und wird von SpoolmanSync nicht zugeordnet.
+        default:
+          - action: system_log.write
+            data:
+              level: info
+              logger: creality.spoolman
+              message: >-
+                RFID-/Spoolman-Parameter auf {{ slot_name }} (SerialNumber #{{ spool_id }}):
+                RFID: Profil="{{ filament_name }}", Farbe="{{ filament_color }}".
+                Spoolman: Spule="{{ spool_response.content.filament.name | default('', true) }}",
+                Hersteller="{{ spool_response.content.filament.vendor.name | default('', true) }}",
+                Material="{{ spool_response.content.filament.material | default('', true) }}",
+                Farbe="{{ spool_response.content.filament.color_hex | default('', true) }}".
+          - action: rest_command.cfs_rfid_spoolman_get_spools
+            response_variable: all_spools_response
+          - choose:
+              - conditions:
+                  - condition: template
+                    value_template: "{{ all_spools_response.status | int != 200 }}"
+                sequence:
+                  - action: system_log.write
+                    data:
+                      level: error
+                      logger: creality.spoolman
+                      message: >-
+                        AutoSelect fehlgeschlagen: Spool-Liste konnte nicht aus
+                        Spoolman gelesen werden (HTTP {{ all_spools_response.status }}).
+            default:
+              - variables:
+                  target_active_tray: "{{ tray_unique_id | to_json }}"
+                  assigned_spools: >-
+                    {{ ((
+                         all_spools_response.content
+                         | selectattr('extra', 'defined')
+                         | selectattr('extra.active_tray', 'defined')
+                         | selectattr('extra.active_tray', 'equalto', target_active_tray)
+                         | list
+                       ) + (
+                         all_spools_response.content
+                         | selectattr('extra', 'defined')
+                         | selectattr('extra.active_tray', 'defined')
+                         | selectattr('extra.active_tray', 'equalto', tray_entity_id | to_json)
+                         | list
+                       )) | unique(attribute='id') | list }}
+              # Free this CFS slot first, just as SpoolmanSync does in its UI.
+              # Keep every other extra field intact.
+              - repeat:
+                  for_each: >-
+                    {{ assigned_spools
+                       | rejectattr('id', 'equalto', spool_id | int)
+                       | list }}
+                  sequence:
+                    - action: rest_command.cfs_rfid_spoolman_get_spool
+                      data:
+                        spool_id: "{{ repeat.item.id }}"
+                      response_variable: previous_spool_response
+                    - choose:
+                        - conditions:
+                            - condition: template
+                              value_template: "{{ previous_spool_response.status | int != 200 }}"
+                          sequence:
+                            - action: system_log.write
+                              data:
+                                level: error
+                                logger: creality.spoolman
+                                message: >-
+                                  AutoSelect abgebrochen: bisherige Spule
+                                  #{{ repeat.item.id }} konnte vor dem Lösen
+                                  nicht erneut aus Spoolman gelesen werden
+                                  (HTTP {{ previous_spool_response.status }}).
+                            - stop: "Bisherige SpoolmanSync-Zuordnung konnte nicht gelesen werden."
+                              error: true
+                    - action: rest_command.cfs_rfid_spoolman_update_extra
+                      data:
+                        spool_id: "{{ repeat.item.id }}"
+                        extra_json: >-
+                          {{ (previous_spool_response.content.extra | default({}))
+                             | combine({'active_tray': '""'})
+                             | to_json }}
+                      response_variable: unassign_response
+                    - choose:
+                        - conditions:
+                            - condition: template
+                              value_template: "{{ unassign_response.status | int != 200 }}"
+                          sequence:
+                            - action: system_log.write
+                              data:
+                                level: error
+                                logger: creality.spoolman
+                                message: >-
+                                  AutoSelect abgebrochen: bisherige Zuordnung
+                                  von Spule #{{ repeat.item.id }} zu {{ slot_name }}
+                                  konnte nicht gelöst werden (HTTP {{ unassign_response.status }}).
+                            - stop: "Alte SpoolmanSync-Slot-Zuordnung konnte nicht gelöst werden."
+                              error: true
+              # Re-read the target spool immediately before writing, so other extra fields
+              # changed since the initial ID lookup are not overwritten.
+              - action: rest_command.cfs_rfid_spoolman_get_spool
+                data:
+                  spool_id: "{{ spool_id | int }}"
+                response_variable: target_spool_response
+              - choose:
+                  - conditions:
+                      - condition: template
+                        value_template: "{{ target_spool_response.status | int != 200 }}"
+                    sequence:
+                      - action: system_log.write
+                        data:
+                          level: error
+                          logger: creality.spoolman
+                          message: >-
+                            AutoSelect abgebrochen: Zielspule #{{ spool_id }}
+                            konnte vor der Zuordnung nicht erneut gelesen werden
+                            (HTTP {{ target_spool_response.status }}).
+                      - stop: "Zielspule konnte vor der Zuordnung nicht gelesen werden."
+                        error: true
+              # active_tray is a JSON-encoded stable HA unique_id, exactly as SpoolmanSync stores it.
+              # Existing extra fields on the spool are retained.
+              - action: rest_command.cfs_rfid_spoolman_update_extra
+                data:
+                  spool_id: "{{ spool_id | int }}"
+                  extra_json: >-
+                    {{ (target_spool_response.content.extra | default({}))
+                       | combine({'active_tray': (tray_unique_id | to_json)})
+                       | to_json }}
+                response_variable: assign_response
+              - choose:
+                  - conditions:
+                      - condition: template
+                        value_template: "{{ assign_response.status | int == 200 }}"
+                    sequence:
+                      - action: system_log.write
+                        data:
+                          level: info
+                          logger: creality.spoolman
+                          message: >-
+                            SpoolmanSync AutoSelect erfolgreich: Spule #{{ spool_id }}
+                            ({{ spool_response.content.filament.name | default('unbekannt', true) }})
+                            wurde {{ slot_name }} zugeordnet.
+                  - conditions:
+                      - condition: template
+                        value_template: "{{ assign_response.status | int != 200 }}"
+                    sequence:
+                      - action: system_log.write
+                        data:
+                          level: error
+                          logger: creality.spoolman
+                          message: >-
+                            SpoolmanSync AutoSelect fehlgeschlagen: Spule #{{ spool_id }}
+                            konnte {{ slot_name }} nicht zugeordnet werden
+                            (HTTP {{ assign_response.status }}).
+mode: queued
+max: 10

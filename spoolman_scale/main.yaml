@@ -10,27 +10,22 @@ esphome:
       then:
         - script.execute: boot_sequence
 
-deep_sleep:
-  id: my_deep_sleep
-  wakeup_pin:
-    number: ${pin_button}
-    inverted: true
-    allow_other_uses: true
-  wakeup_pin_mode: KEEP_AWAKE
-  on_wake:
-    - lambda: 'id(woke_from_sleep) = true;'
-
 http_request:
   useragent: esphome/spoolman-scale
   timeout: 5s
   verify_ssl: false
 
 globals:
-  - id: woke_from_sleep
+  - id: boot_finished
     type: bool
     restore_value: no
     initial_value: 'false'
-  - id: boot_finished
+  # HUFI: Central display idle countdown; the interval is the only place that switches it off.
+  - id: idle_timer
+    type: int
+    restore_value: no
+    initial_value: '300'
+  - id: tag_present
     type: bool
     restore_value: no
     initial_value: 'false'
@@ -42,11 +37,106 @@ globals:
     type: float
     restore_value: no
     initial_value: '0.0'
+  # HUFI: Track the currently scanned tag and fail closed until every Spoolman check passes.
+  - id: current_tag_uid
+    type: std::string
+    restore_value: no
+    initial_value: '""'
+  - id: spool_match_ok
+    type: bool
+    restore_value: no
+    initial_value: 'false'
 
-pn532_i2c:
-  update_interval: 1s
+# HUFI: One central watcher counts down only while neither weight nor an RFID tag is present.
+interval:
+  - interval: 250ms
+    then:
+      - lambda: |-
+          const bool present =
+              !std::isnan(id(scale).state) &&
+              id(scale).state > 50.0f;
+
+          id(weight_present).publish_state(present);
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (!id(boot_finished) || id(weight_present).state || id(tag_present) || id(idle_timer) <= 0) return;
+          id(idle_timer)--;
+          if (id(idle_timer) == 0) {
+            ESP_LOGI("idle", "Fünf Minuten Inaktivität: Display wird ausgeschaltet.");
+            id(my_display).turn_off();
+          }
+
+# HUFI: Funktionale Trigger werden hier per !extend an die Hardware-IDs angefügt.
+sensor:
+  # HUFI: Messwertverarbeitung gehört zur Waagenfunktion, nicht zur HX711-Hardware.
+  - id: !extend scale
+    filters:
+      - calibrate_linear:
+          - -363675 ->   0.0
+          -   -7975 -> 933.0
+      - offset: !lambda 'return -id(tare_offset).state;'
+      - round_to_multiple_of: 2
+      - clamp:
+          min_value: 0
+      - or:
+          - delta: 2
+          - throttle: 300s
+
+  # HUFI: Rohwert-Diagnosefilter ebenfalls zentral in der Funktionslogik.
+  - id: !extend scale_raw
+    filters:
+      - delta: 50
+
+  - id: !extend scale
+    on_raw_value:
+      then:
+        - sensor.template.publish:
+            id: scale_raw
+            state: !lambda 'return x;'
+
+binary_sensor:
+  - platform: template
+    id: weight_present
+    on_press:
+      then:
+        - script.execute: reset_idle_timer
+    on_release:
+      then:
+        - script.execute: reset_idle_timer
+
+  - id: !extend button1
+    # HUFI: Short press keeps the weighing action; a >=1 s press writes the CFS serial.
+    on_multi_click:
+      - timing:
+          - ON for at least 1s
+        then:
+          - logger.log: "button1.long_press"
+          - script.execute: reset_idle_timer
+          - script.execute: write_spool_serial
+      - timing:
+          - ON for 50ms to 350ms
+          - OFF for at least 50ms
+        then:
+          - logger.log: "button1.short_click"
+          - script.execute: reset_idle_timer
+          - script.execute: measure_and_send
+
+# HUFI: pn532_cfs wird in hardware.yaml instanziiert; die Callback-Konfiguration
+# wird hier über die normale Mapping-Zusammenführung der Packages ergänzt.
+pn532_cfs:
   on_tag:
     then:
+      - globals.set:
+          id: tag_present
+          value: 'true'
+      - script.execute: reset_idle_timer
+      - lambda: |-
+          if (id(current_tag_uid) != x) {
+            id(current_tag_uid) = x;
+            id(spool_match_ok) = false;
+            id(status_msg).clear();
+          }
       - if:
           condition:
             lambda: 'return !id(spoolman_url).state.empty();'
@@ -54,9 +144,23 @@ pn532_i2c:
             - script.execute:
                 id: lookup_spool
                 uid: !lambda 'return x;'
+                cfs_vendor_id: !lambda 'return id(my_pn532).get_cfs_vendor_id();'
+                cfs_material_id: !lambda 'return id(my_pn532).get_cfs_material_id();'
+                cfs_color: !lambda 'return id(my_pn532).get_cfs_color();'
+                cfs_material_length: !lambda 'return id(my_pn532).get_cfs_material_length();'
 
   on_tag_removed:
     then:
+      - logger.log: "RFID-Tag entfernt."
+      - globals.set:
+          id: tag_present
+          value: 'false'
+      - script.execute: reset_idle_timer
+      - lambda: |-
+          id(current_tag_uid).clear();
+          id(spool_match_ok) = false;
+          id(status_msg).clear();
+          id(my_pn532).clear_cfs_tag();
       - script.execute:
           id: set_spool_state
           uid: "-"
@@ -73,24 +177,32 @@ display:
     update_interval: 250ms
     lambda: |-
       if (!id(boot_finished)) {
-        // Bootscreen: die gelben ersten 8 Pixelzeilen bleiben frei.
-        it.printf(64, 22, id(font_small), TextAlign::CENTER, "SPOOLMAN WAAGE");
-        it.printf(64, 42, id(font_small), TextAlign::CENTER, "Starte...");
+        // HUFI: Device name in the yellow display area, project version in the blue area.
+        it.printf(64, 7, id(font_small), TextAlign::CENTER, "SPOOLMAN WAAGE");
+        it.printf(64, 42, id(font_small), TextAlign::CENTER, "Version 1.0.0");
       } else {
         it.printf(64, 7, id(font_medium), TextAlign::CENTER, "%.0f gr", id(scale).state);
 
         if (!id(spool_id).state.empty()) {
-          // Erkannte Spule: Vendor + Material in Zeile 2, Spulenname unten.
-          it.printf(64, 30, id(font_small), TextAlign::CENTER, "%s", id(spool_info).state.c_str());
+          it.printf(64, 27, id(font_small), TextAlign::CENTER, "%s", id(spool_info).state.c_str());
         } else {
-          // Nicht erkannte Spule: UID anzeigen.
-          it.printf(64, 30, id(font_small), TextAlign::CENTER, "%s", id(spool_uid).state.c_str());
+          it.printf(64, 27, id(font_small), TextAlign::CENTER, "%s", id(spool_uid).state.c_str());
         }
 
-        // Statusmeldungen haben Vorrang vor dem Spulennamen.
         const std::string line3 = !id(status_msg).empty() ? id(status_msg) :
-                                  (!id(spool_id).state.empty() ? id(spool_name).state : id(spool_info).state);
-        it.printf(64, 48, id(font_small), TextAlign::CENTER, "%s", line3.c_str());
+                                  (!id(spool_id).state.empty() ? id(spool_name).state : "");
+        it.printf(64, 42, id(font_small), TextAlign::CENTER, "%s", line3.c_str());
+
+        // HUFI: Show the six-digit serial exactly as it is written to the CFS tag.
+        const std::string spool_id_text = id(spool_id).state;
+        bool valid_spool_id = !spool_id_text.empty() && spool_id_text.size() <= 6;
+        for (char ch : spool_id_text) {
+          if (ch < '0' || ch > '9') valid_spool_id = false;
+        }
+        if (valid_spool_id) {
+          const std::string serial_number = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
+          it.printf(64, 57, id(font_small), TextAlign::CENTER, "SN: %s", serial_number.c_str());
+        }
       }
 
 packages:

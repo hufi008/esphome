@@ -11,10 +11,22 @@
 - Konfigurierbare Spoolman-URL.
 - Einstellbarer und gespeicherter Tara-Offset.
 - Automatische Tara beim Kaltstart.
-- Deep Sleep zur Reduzierung des Stromverbrauchs.
-- Aufschieben des Deep Sleep, solange noch mehr als 50 g auf der Waage liegen.
+- Automatisches Ausschalten des Displays nach fünf Minuten Inaktivität.
+- Das Display bleibt eingeschaltet, solange mehr als 50 g auf der Waage liegen.
 
-Beim Aufwachen aus dem Deep Sleep bleibt der gespeicherte Tara-Offset erhalten. So wird eine aufliegende Spule nicht bei jedem Aufwachen versehentlich weggenullt.
+Bei jedem Neustart wird automatisch tariert.
+
+## Home Assistant: Creality CFS RFID und Spoolman
+
+Zum Projekt gehört eine Home-Assistant-Erweiterung für den Creality K2 Plus mit CFS. Sie besteht aus drei getrennt installierbaren Teilen:
+
+1. **Custom Component `cfs_rfid`:** Liest die vollständigen RFID-Daten von CFS Box 1 bei Bedarf direkt aus `tn_data.json` im Drucker. Sie stellt vier RFID-Textsensoren und den Dienst `creality_cfs.refresh_rfid` bereit.
+2. **Package `cfs_rfid.yaml`:** Definiert die REST-Befehle für Spoolman und SpoolmanSync sowie die Helfer zur Erkennung bereits verarbeiteter Drucksessions.
+3. **Automationen:** Ordnen RFID-Spulen nach einem tatsächlichen Filamentwechsel automatisch dem CFS-Slot in SpoolmanSync zu und melden nach Druckende den Filamentverbrauch an Spoolman.
+
+Die Erweiterung verwendet die vorhandenen Filament-, Farb-, Active-Slot- und Druckstatus-Entitäten des Druckers. Die CFS-RFID-Integration ist eigenständig und verändert `ha_creality_ws` nicht.
+
+Die vollständige Installationsanleitung steht in [Home Assistant: CFS RFID und Spoolman](homeassistant/README.md).
 
 ## Hardware
 
@@ -43,23 +55,24 @@ Diesen Wert nach der Installation an die eigene Umgebung anpassen. Das Gerät ve
 
 Beim erfolgreichen Erkennen werden Spuleninformationen auf dem Display angezeigt. Eine nicht zugeordnete UID wird ebenfalls angezeigt, sodass sie anschließend in Spoolman zugewiesen werden kann.
 
-## Bedienung und Energiesparen
+## Bedienung und Display-Abschaltung
 
-Die Touch-Taste startet die Messung und setzt den fünfminütigen Inaktivitätszeitraum zurück. Nach Ablauf dieses Zeitraums prüft das Gerät, ob die Waage entlastet ist. Solange mehr als 50 g gemessen werden, bleibt es wach und prüft nach jeweils zehn Sekunden erneut. Ist die Waage entlastet, wird das Display ausgeschaltet und der ESP32 wechselt in Deep Sleep.
+Die Touch-Taste startet die Messung und setzt den fünfminütigen Inaktivitätszeitraum zurück. Nach Ablauf dieses Zeitraums prüft das Gerät, ob die Waage entlastet ist. Solange mehr als 50 g gemessen werden, bleibt das Display eingeschaltet und die Prüfung wird alle zehn Sekunden wiederholt. Ist die Waage entlastet, wird nur das Display ausgeschaltet; der ESP32 und die angeschlossenen Komponenten bleiben in Betrieb.
 
-Ein Neustart und ein Factory Reset sind als ESPHome-Bedienelemente vorhanden.
+Ein erkannter oder entfernter RFID-Tag sowie eine Tastenbetätigung schalten das Display wieder ein. Ein Neustart und ein Factory Reset sind als ESPHome-Bedienelemente vorhanden.
 
 ## Kalibrierung
 
 Die HX711-Messwerte werden in `spoolman_scale/hardware.yaml` über eine lineare Kalibrierung in Gramm umgerechnet. Die dort hinterlegten Kalibrierpunkte gehören zum aktuellen Aufbau und müssen bei einer anderen Wägezelle, Mechanik oder Montage überprüft und gegebenenfalls angepasst werden.
 
-Der Tara-Offset wird als ESPHome-Number-Entität gespeichert. Beim Kaltstart wird automatisch tariert; nach einem Deep-Sleep-Wakeup wird der vorhandene Offset beibehalten.
+Der Tara-Offset wird als ESPHome-Number-Entität gespeichert. Beim Neustart wird automatisch tariert.
 
 ## Projektstruktur
 
 - `hardware.yaml` – I²C, HX711, Sensoren, Text-/Number-Entitäten, Touch-Eingang und Restart-/Reset-Bedienelemente.
-- `main.yaml` – Projektmetadaten, PN532-/Display-Konfiguration, Deep-Sleep- und Bootlogik.
-- `scripts.yaml` – Spoolman-Abfragen, Statusverwaltung, Messablauf und Sleep-Steuerung.
+- `main.yaml` – Projektmetadaten, PN532-/Display-Konfiguration, Bootlogik und Display-Abschaltung.
+- `scripts.yaml` – Spoolman-Abfragen, Statusverwaltung, Messablauf und Display-Abschaltung.
+- `homeassistant/` – Custom Component, Package, Automationen und deren Installationsdokumentation.
 
 Die Gerätekonfiguration liegt unter `devices/spoolman_scale.yaml`. Sie definiert Board, Pins und die eingebundenen Packages.
 
@@ -74,4 +87,4 @@ esphome compile devices/spoolman_scale.yaml
 
 Zum Flashen und Starten kann statt `compile` der Befehl `run` verwendet werden.
 
-Die lokale `secrets.yaml` muss die WLAN- und API-Zugangsdaten enthalten. Zugangsdaten nicht in die versionierten Dateien eintragen.
+Die lokale `devices/secrets.yaml` muss die WLAN- und API-Zugangsdaten enthalten. Zugangsdaten nicht in die versionierten Dateien eintragen.

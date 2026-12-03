@@ -1,10 +1,10 @@
 # ==============================================================================
-# Skripte: Startablauf, Sleep, Spoolman-Abfragen und Messablauf
+# Skripte: Startablauf, Display-Abschaltung, Spoolman-Abfragen und Messablauf
 # ==============================================================================
 
 script:
   # Startablauf: Spulenstatus initialisieren, HX711 einschwingen lassen,
-  # bei Kaltstart tarieren und anschließend den Sleep-Timer starten.
+  # automatisch tarieren und anschließend den Display-Timer starten.
   - id: boot_sequence
     then:
       - script.execute:
@@ -14,58 +14,40 @@ script:
           name: ""
           smid: ""
       - delay: 3.5s
-      # Nach Deep-Sleep-Wakeup Tara beibehalten:
-      # Eine aufliegende Spule darf nicht versehentlich weggenullt werden.
       - if:
           condition:
-            lambda: 'return !id(woke_from_sleep);'
+            lambda: 'return !std::isnan(id(scale).state);'
           then:
-            - if:
-                condition:
-                  lambda: 'return !std::isnan(id(scale).state);'
-                then:
-                  - number.set:
-                      id: tare_offset
-                      value: !lambda 'return id(tare_offset).state + id(scale).state;'
-                  - component.update: scale
-                  - logger.log:
-                      format: "Auto-Tara beim Start abgeschlossen (Offset: %.0f g)"
-                      args: ['id(tare_offset).state']
-          else:
+            - number.set:
+                id: tare_offset
+                value: !lambda 'return id(tare_offset).state + id(scale).state;'
+            - component.update: scale
             - logger.log:
-                level: INFO
-                format: "Deep-Sleep-Wakeup: gespeicherten Tara-Offset beibehalten"
-      - script.execute: sleep_after_idle
+                format: "Auto-Tara beim Start abgeschlossen (Offset: %.0f g)"
+                args: ['id(tare_offset).state']
       - globals.set:
           id: boot_finished
           value: 'true'
+      - script.execute: reset_idle_timer
+      - logger.log: "Spoolman-Waage ist bereit."
 
-  # Wird beim Boot und nach jeder Touch-Bedienung neu gestartet.
-  - id: sleep_after_idle
+  # HUFI: Wake the display and reset the central five-minute inactivity countdown.
+  - id: reset_idle_timer
     mode: restart
     then:
-      - delay: 5min
-      # Solange mehr als 50 g auf der Waage liegen, wach bleiben.
-      # Alle 10 Sekunden erneut prüfen.
-      - while:
-          condition:
-            lambda: 'return !std::isnan(id(scale).state) && id(scale).state > 50.0f;'
-          then:
-            - logger.log:
-                format: "Noch %.0f g auf der Waage – Deep Sleep wird zurückgestellt"
-                args: ['id(scale).state']
-            - delay: 10s
-      - logger.log: "Waage entlastet – Display aus, Deep Sleep"
-      - lambda: |-
-          id(my_display).turn_off();
-      - delay: 200ms
-      - deep_sleep.enter:
-          id: my_deep_sleep
+      - lambda: 'id(my_display).turn_on();'
+      - globals.set:
+          id: idle_timer
+          value: '300'
 
   # RFID-UID in Spoolman nachschlagen.
   - id: lookup_spool
     parameters:
       uid: string
+      cfs_vendor_id: string
+      cfs_material_id: string
+      cfs_color: string
+      cfs_material_length: string
     then:
       - http_request.get:
           url: !lambda |-
@@ -75,7 +57,9 @@ script:
           on_response:
             then:
               - lambda: |-
+                  if (id(current_tag_uid) != uid) return;  // HUFI: Ignore a late response for a tag that is no longer active.
                   if (response->status_code != 200) {
+                    id(spool_match_ok) = false;
                     ESP_LOGE("spoolman", "Spoolman-API-Fehler: HTTP %d", response->status_code);
                     id(set_spool_state)->execute(uid, "API Fehler: " + to_string(response->status_code), "", "");
                     return;
@@ -84,6 +68,7 @@ script:
                   JsonDocument doc;
                   const DeserializationError err = deserializeJson(doc, body);
                   if (err) {
+                    id(spool_match_ok) = false;
                     ESP_LOGE("spoolman", "JSON Parse-Fehler: %s", err.c_str());
                     id(set_spool_state)->execute(uid, "JSON Fehler", "", "");
                     return;
@@ -91,6 +76,7 @@ script:
 
                   const JsonArray spools = doc.as<JsonArray>();
                   if (spools.size() > 0) {
+                    bool all_checks_match = true;  // HUFI: Serial writing is permitted only after all three checks pass.
                     const JsonObject spool = spools[0];
                     const int found_id = spool["id"] | -1;
                     const std::string vendor = spool["filament"]["vendor"]["name"] | "";
@@ -100,22 +86,193 @@ script:
                     const std::string info = vendor + " " + material;
                     ESP_LOGI("spoolman", "Spule gefunden (#%d): %s", found_id, info.c_str());
 
-                    id(set_spool_state)->execute(uid, info, name, to_string(found_id));
+                    // HUFI: Vendor-ID und Spoolman-Hersteller vorerst nur informativ gegenüberstellen.
+                    // HUFI: Eine belastbare Zuordnung benötigt später eine Vendor-Tabelle (z. B. Creality, SimplyPrint, CFTAG).
+                    ESP_LOGI("spoolman", "Vendor-Info: CFS vendor_id '%s', Spoolman-Hersteller '%s' (noch kein Abgleich)",
+                             cfs_vendor_id.c_str(), vendor.c_str());
+
+                    // HUFI: Table-based mapping of CFS material IDs to accepted Spoolman material names.
+                    struct MaterialMapping {
+                      const char *cfs_id;
+                      const char *spoolman_material;
+                    };
+                    constexpr MaterialMapping MATERIAL_MAPPINGS[] = {
+                      {"00001", "PLA"},
+                      {"00001", "PLA+"},
+                      {"00003", "PETG"},
+                    };
+                    std::string spoolman_material = material;
+                    for (char &ch : spoolman_material) {
+                      if (ch >= 'a' && ch <= 'z') {
+                        ch = static_cast<char>(ch - 'a' + 'A');
+                      }
+                    }
+                    bool known_cfs_material = false;
+                    bool material_matches = false;
+                    for (const auto &mapping : MATERIAL_MAPPINGS) {
+                      if (cfs_material_id == mapping.cfs_id) {
+                        known_cfs_material = true;
+                        if (spoolman_material == mapping.spoolman_material) {
+                          material_matches = true;
+                          break;
+                        }
+                      }
+                    }
+                    if (!known_cfs_material || material.empty()) {
+                      all_checks_match = false;
+                      ESP_LOGI("spoolman", "Materialvergleich übersprungen (CFS-ID '%s', Spoolman '%s')",
+                               cfs_material_id.c_str(), material.c_str());
+                    } else if (material_matches) {
+                      ESP_LOGI("spoolman", "Material OK: CFS %s = Spoolman %s",
+                               cfs_material_id.c_str(), material.c_str());
+                    } else {
+                      all_checks_match = false;
+                      ESP_LOGE("spoolman", "Materialabweichung: CFS %s != Spoolman %s",
+                               cfs_material_id.c_str(), material.c_str());
+                    }
+
+                    // HUFI: Compare hexadecimal colors case-insensitively and ignore an optional '#'.
+                    const std::string spoolman_color_raw = spool["filament"]["color_hex"] | "";
+                    auto normalize_color = [](std::string value) {
+                      if (!value.empty() && value[0] == '#') {
+                        value.erase(0, 1);
+                      }
+                      for (char &ch : value) {
+                        if (ch >= 'a' && ch <= 'z') {
+                          ch = static_cast<char>(ch - 'a' + 'A');
+                        }
+                      }
+                      return value;
+                    };
+                    const std::string cfs_color_normalized = normalize_color(cfs_color);
+                    const std::string spoolman_color = normalize_color(spoolman_color_raw);
+                    if (cfs_color_normalized.size() != 6 || spoolman_color.size() != 6) {
+                      all_checks_match = false;
+                      ESP_LOGI("spoolman", "Farbvergleich übersprungen (CFS '%s', Spoolman '%s')",
+                               cfs_color.c_str(), spoolman_color_raw.c_str());
+                    } else if (cfs_color_normalized == spoolman_color) {
+                      ESP_LOGI("spoolman", "Farbe OK: CFS #%s = Spoolman #%s",
+                               cfs_color_normalized.c_str(), spoolman_color.c_str());
+                    } else {
+                      all_checks_match = false;
+                      ESP_LOGE("spoolman", "Farbabweichung: CFS #%s != Spoolman #%s",
+                               cfs_color_normalized.c_str(), spoolman_color.c_str());
+                    }
+
+                    // HUFI: material_length is a CFS spool-size marker representing filament length in metres.
+                    // HUFI: PLA factor calibrated to CFS marker 0330 = 1000 g; PETG factor uses 1.75 mm diameter and 1.27 g/cm³ density.
+                    constexpr float CFS_PLA_WEIGHT_FACTOR = 1000.0f / 330.0f; // HUFI: g per marker unit
+                    constexpr float CFS_PETG_WEIGHT_FACTOR = 3.055f; // HUFI: g/m
+                    constexpr float CFS_WEIGHT_TOLERANCE_PERCENT = 5.0f;
+                    float cfs_weight_factor = 0.0f;
+                    if (cfs_material_id == "00001") {
+                      cfs_weight_factor = CFS_PLA_WEIGHT_FACTOR;
+                    } else if (cfs_material_id == "00003") {
+                      cfs_weight_factor = CFS_PETG_WEIGHT_FACTOR;
+                    }
+
+                    float cfs_length_marker = 0.0f;
+                    bool valid_cfs_weight = !cfs_material_length.empty();
+                    for (char ch : cfs_material_length) {
+                      if (ch < '0' || ch > '9') {
+                        valid_cfs_weight = false;
+                        break;
+                      }
+                      cfs_length_marker = cfs_length_marker * 10.0f + static_cast<float>(ch - '0');
+                    }
+                    const float cfs_weight_g = cfs_length_marker * cfs_weight_factor;
+                    const JsonVariant initial_weight = spool["initial_weight"];
+                    const JsonVariant filament_weight = spool["filament"]["weight"];
+                    const bool has_initial_weight = initial_weight.is<float>() || initial_weight.is<int>();
+                    const bool has_filament_weight = filament_weight.is<float>() || filament_weight.is<int>();
+                    if (!valid_cfs_weight || cfs_weight_factor == 0.0f ||
+                        (!has_initial_weight && !has_filament_weight)) {
+                      all_checks_match = false;
+                      ESP_LOGI("spoolman", "Gewichtsvergleich übersprungen (CFS material_length '%s', material_id '%s', weder Spoolen- noch Filamentgewicht verfügbar)",
+                               cfs_material_length.c_str(), cfs_material_id.c_str());
+                    } else {
+                      // HUFI: Spoolman uses the filament weight when no spool-specific initial_weight is set.
+                      const float spoolman_weight_g = has_initial_weight ? initial_weight.as<float>() : filament_weight.as<float>();
+                      const char *weight_source = has_initial_weight ? "Spule initial_weight" : "filament.weight";
+                      ESP_LOGI("spoolman", "Gewichtsvergleich verwendet: %s", weight_source);
+                      const float delta_g = cfs_weight_g >= spoolman_weight_g ? cfs_weight_g - spoolman_weight_g : spoolman_weight_g - cfs_weight_g;
+                      const float tolerance_g = spoolman_weight_g * CFS_WEIGHT_TOLERANCE_PERCENT / 100.0f;
+                      if (delta_g <= tolerance_g) {
+                        ESP_LOGI("spoolman", "Gewicht OK: CFS material_length %s * %.3f = %.0f g, Spoolman %.0f g",
+                                 cfs_material_length.c_str(), cfs_weight_factor, cfs_weight_g, spoolman_weight_g);
+                      } else {
+                        all_checks_match = false;
+                        ESP_LOGE("spoolman", "Gewichtsabweichung: CFS material_length %s * %.3f = %.0f g, Spoolman %.0f g",
+                                 cfs_material_length.c_str(), cfs_weight_factor, cfs_weight_g, spoolman_weight_g);
+                      }
+                    }
+
+                    // HUFI: Also require a valid six-digit numeric spool ID before enabling the write.
+                    const std::string spool_id_text = to_string(found_id);
+                    const bool valid_spool_id = found_id >= 0 && found_id <= 999999;
+                    id(spool_match_ok) = all_checks_match && valid_spool_id && id(current_tag_uid) == uid;
+                    id(status_msg) = id(spool_match_ok) ? "" : "Abgleich Fehler!";
+                    id(set_spool_state)->execute(uid, info, name, spool_id_text);
                   } else {
+                    id(spool_match_ok) = false;
                     ESP_LOGW("spoolman", "Keine Spule mit UID '%s' gefunden.", uid.c_str());
                     id(set_spool_state)->execute(uid, "Unbekannt", "", "");
                   }
           on_error:
             then:
+              - lambda: |-
+                  if (id(current_tag_uid) == uid) id(spool_match_ok) = false;
               - logger.log:
                   level: ERROR
                   format: "Verbindung zu Spoolman fehlgeschlagen!"
-              - script.execute:
-                  id: set_spool_state
-                  uid: !lambda 'return uid;'
-                  info: "Verbindungsfehler"
-                  name: ""
-                  smid: ""
+              - lambda: |-
+                  if (id(current_tag_uid) == uid) {
+                    id(set_spool_state)->execute(uid, "Verbindungsfehler", "", "");
+                  }
+
+  # HUFI: Write the Spoolman ID to the CFS serial field after a successful material/color/weight comparison.
+  - id: write_spool_serial
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: |-
+              if (!id(spool_match_ok) || id(current_tag_uid).empty() || id(spool_id).state.empty()) {
+                id(status_msg) = "Abgleich Fehler!";
+                ESP_LOGE("spoolman", "CFS serial write blocked: no successful Spoolman comparison");
+                return false;
+              }
+              const std::string spool_id_text = id(spool_id).state;
+              bool numeric_id = !spool_id_text.empty() && spool_id_text.size() <= 6;
+              for (char ch : spool_id_text) {
+                if (ch < '0' || ch > '9') numeric_id = false;
+              }
+              if (!numeric_id) {
+                id(status_msg) = "Ungueltige ID!";
+                ESP_LOGE("spoolman", "CFS serial write blocked: Spoolman ID is not a six-digit-compatible number");
+                return false;
+              }
+              const std::string serial = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
+              if (!id(my_pn532).write_serial_number(serial)) {
+                id(status_msg) = "Schreiben Fehler!";
+                return false;
+              }
+              return true;
+          then:
+            - globals.set:
+                id: status_msg
+                value: '"Seriennr. OK"'
+            - logger.log: "CFS serial number successfully updated."
+          else:
+            - logger.log:
+                level: ERROR
+                format: "CFS serial number was not written."
+      - delay: 2s
+      - globals.set:
+          id: status_msg
+          value: '""'
+      # HUFI: Restart the idle timer only after the RFID operation has finished.
+      - script.execute: reset_idle_timer
 
   - id: set_spool_state
     parameters:

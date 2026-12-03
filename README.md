@@ -7,7 +7,7 @@ Dieses Repository bündelt mehrere ESPHome-Projekte, die zugehörigen Gerätekon
 | Projekt | Beschreibung | Dokumentation |
 |---|---|---|
 | **Saurons Auge** | Animiertes Auge mit Feuer-/Glutsimulation und zwei Uhransichten auf einem runden GC9A01-Display. | [saurons_eye/README.md](saurons_eye/README.md) |
-| **Spoolman-Waage** | RFID-gestützte Spulenwaage mit HX711, PN532, OLED und Spoolman-Anbindung. | [spoolman_scale/README.md](spoolman_scale/README.md) |
+| **Spoolman-Waage** | RFID-gestützte Spulenwaage mit HX711, PN532, OLED und Spoolman-Anbindung. Enthält zusätzlich die Home-Assistant-Erweiterung für Creality CFS und Spoolman. | [spoolman_scale/README.md](spoolman_scale/README.md) · [Home-Assistant-Anleitung](spoolman_scale/homeassistant/README.md) |
 | **Voice Satellite** | ESP32-S3-basierter Home-Assistant-Sprachassistent mit Mikrofon, Lautsprechern, OLED und LED-Statusanzeige. | [voice_satellite/README.md](voice_satellite/README.md) |
 | **MusicBox / AntBox** | Musikplayer- und Sendspin-Konfigurationen mit Display, Audio und LEDs. | Projektdateien in `musicbox/` und Gerätekonfigurationen in `devices/` |
 | **Akkubox** | Akkubetriebenes Sendspin-Gerät mit reduziertem Funktionsumfang. | Projektdateien in `akkubox/` und Gerätekonfigurationen in `devices/` |
@@ -20,7 +20,7 @@ Dieses Repository bündelt mehrere ESPHome-Projekte, die zugehörigen Gerätekon
 | `devices/` | Konfigurationen der konkreten Geräte: Board, Name, Pinbelegung, Substitutionswerte und eingebundene Packages |
 | `common/` | Wiederverwendbare Board-Grundlagen, generische Hardware-Bausteine und Sensor-Konfigurationen |
 | `saurons_eye/` | Hardware- und Funktionspakete für Saurons Auge |
-| `spoolman_scale/` | Hardware- und Funktionspakete für die Spoolman-Waage |
+| `spoolman_scale/` | Hardware- und Funktionspakete für die Spoolman-Waage sowie die Home-Assistant-Erweiterung |
 | `voice_satellite/` | Hardware-, Assistant-, Audio-, Display-, Tasten-, LED- und Info-Seiten-Pakete für den Voice Satellite |
 | `musicbox/`, `akkubox/` | Projektpakete für MusicBox/AntBox und Akkubox |
 | `my_components/` | Eigene ESPHome-Komponenten |

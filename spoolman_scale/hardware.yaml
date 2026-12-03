@@ -22,6 +22,15 @@ display:
     i2c_id: i2c_bus
     address: 0x3C
 
+# Monochrome scale icon used on the blue area of the boot page.
+image:
+  - platform: file
+    file: mdi:scale
+    id: boot_scale_icon
+    type: GRAYSCALE
+    transparency: alpha_channel
+    resize: 32x32
+
 font:
   - file: "gfonts://Roboto"
     id: font_medium

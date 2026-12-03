@@ -15,6 +15,21 @@ pn532_cfs:
   id: my_pn532
   update_interval: 1s
 
+display:
+  - platform: ssd1306_i2c
+    id: my_display
+    model: "SSD1306 128x64"
+    i2c_id: i2c_bus
+    address: 0x3C
+
+# Monochrome scale icon used on the blue area of the boot page.
+image:
+  - platform: file
+    file: mdi:scale
+    id: boot_icon
+    type: binary
+    resize: 32x32
+
 font:
   - file: "gfonts://Roboto"
     id: font_medium

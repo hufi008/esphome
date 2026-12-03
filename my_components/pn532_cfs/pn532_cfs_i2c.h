@@ -50,6 +50,7 @@ class PN532CFSI2C final : public pn532::PN532, public i2c::I2CDevice {
   const std::string &get_cfs_material_id() const { return cfs_material_id_; }
   const std::string &get_cfs_color() const { return cfs_color_; }
   const std::string &get_cfs_material_length() const { return cfs_material_length_; }
+  const std::string &get_cfs_serial_number() const { return cfs_serial_number_; }
 
  protected:
   // HUFI: Last successfully decoded CFS sector-1 metadata; cleared for every new tag.
@@ -57,6 +58,7 @@ class PN532CFSI2C final : public pn532::PN532, public i2c::I2CDevice {
   std::string cfs_material_id_;
   std::string cfs_color_;
   std::string cfs_material_length_;
+  std::string cfs_serial_number_;
   nfc::NfcTagUid cfs_uid_;
   bool cfs_sector_1_encrypted_{false};
 

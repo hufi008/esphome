@@ -76,7 +76,7 @@ globals:
     restore_value: no
     initial_value: 'false'
 
-# HUFI: One central watcher counts down only while neither weight nor an RFID tag is present.
+# Inactivity countdown: runs only while neither weight nor an RFID tag is present.
 interval:
   # Refresh the generic display messages; the display renderer itself knows no project logic.
   - interval: 250ms
@@ -99,7 +99,7 @@ interval:
   - interval: 1s
     then:
       - lambda: |-
-          if (!id(boot_finished) || id(weight_present).state || id(tag_present) || id(idle_timer) <= 0) return;
+          if (!id(boot_finished) || id(weight_present) || id(tag_present) || id(idle_timer) <= 0) return;
           id(idle_timer)--;
           if (id(idle_timer) == 0) {
             ESP_LOGI("idle", "Fünf Minuten Inaktivität: Display wird ausgeschaltet.");

@@ -49,6 +49,10 @@ script:
       cfs_color: string
       cfs_material_length: string
     then:
+      # HUFI: Every new lookup invalidates the previous approval immediately.
+      - globals.set:
+          id: spool_match_ok
+          value: 'false'
       - http_request.get:
           url: !lambda |-
             return id(spoolman_url).state + "/api/v1/spool?tag=" + uid;
@@ -75,8 +79,8 @@ script:
                   }
 
                   const JsonArray spools = doc.as<JsonArray>();
-                  if (spools.size() > 0) {
-                    bool all_checks_match = true;  // HUFI: Serial writing is permitted only after all three checks pass.
+                  if (spools.size() == 1) {
+                    bool all_checks_match = true;  // HUFI: Both measurement and serial writing require every check to pass.
                     const JsonObject spool = spools[0];
                     const int found_id = spool["id"] | -1;
                     const std::string vendor = spool["filament"]["vendor"]["name"] | "";
@@ -215,8 +219,13 @@ script:
                     id(set_spool_state)->execute(uid, info, name, spool_id_text);
                   } else {
                     id(spool_match_ok) = false;
-                    ESP_LOGW("spoolman", "Keine Spule mit UID '%s' gefunden.", uid.c_str());
-                    id(set_spool_state)->execute(uid, "Unbekannt", "", "");
+                    if (spools.size() == 0) {
+                      ESP_LOGW("spoolman", "Keine Spule mit UID '%s' gefunden.", uid.c_str());
+                      id(set_spool_state)->execute(uid, "Unbekannt", "", "");
+                    } else {
+                      ESP_LOGE("spoolman", "Mehrere Spoolman-Spulen mit UID '%s' gefunden (%u).", uid.c_str(), static_cast<unsigned>(spools.size()));
+                      id(set_spool_state)->execute(uid, "Mehrdeutige UID", "", "");
+                    }
                   }
           on_error:
             then:
@@ -230,48 +239,46 @@ script:
                     id(set_spool_state)->execute(uid, "Verbindungsfehler", "", "");
                   }
 
-  # HUFI: Write the Spoolman ID to the CFS serial field after a successful material/color/weight comparison.
+  # HUFI: Writing is allowed only while the current tag is present and its unique Spoolman match passed.
   - id: write_spool_serial
     mode: single
     then:
       - if:
           condition:
             lambda: |-
-              if (!id(spool_match_ok) || id(current_tag_uid).empty() || id(spool_id).state.empty()) {
-                id(status_msg) = "Abgleich Fehler!";
-                ESP_LOGE("spoolman", "CFS serial write blocked: no successful Spoolman comparison");
+              if (!id(spool_match_ok) || !id(tag_present) ||
+                  id(current_tag_uid).empty() || id(spool_id).state.empty()) {
                 return false;
               }
               const std::string spool_id_text = id(spool_id).state;
-              bool numeric_id = !spool_id_text.empty() && spool_id_text.size() <= 6;
+              if (spool_id_text.size() > 6) return false;
               for (char ch : spool_id_text) {
-                if (ch < '0' || ch > '9') numeric_id = false;
-              }
-              if (!numeric_id) {
-                id(status_msg) = "Ungueltige ID!";
-                ESP_LOGE("spoolman", "CFS serial write blocked: Spoolman ID is not a six-digit-compatible number");
-                return false;
-              }
-              const std::string serial = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
-              if (!id(my_pn532).write_serial_number(serial)) {
-                id(status_msg) = "Schreiben Fehler!";
-                return false;
+                if (ch < '0' || ch > '9') return false;
               }
               return true;
           then:
+            # HUFI: Keep the condition side-effect free; perform the actual write only in the action.
+            - lambda: |-
+                const std::string spool_id_text = id(spool_id).state;
+                const std::string serial = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
+                if (id(my_pn532).write_serial_number(serial)) {
+                  id(status_msg) = "Seriennr. OK";
+                  ESP_LOGI("spoolman", "CFS serial number successfully updated: %s", serial.c_str());
+                } else {
+                  id(status_msg) = "Schreiben Fehler!";
+                  ESP_LOGE("spoolman", "CFS serial number write failed.");
+                }
+          else:
             - globals.set:
                 id: status_msg
-                value: '"Seriennr. OK"'
-            - logger.log: "CFS serial number successfully updated."
-          else:
+                value: '"Abgleich Fehler!"'
             - logger.log:
                 level: ERROR
-                format: "CFS serial number was not written."
+                format: "CFS serial write blocked: tag absent or Spoolman comparison not successful."
       - delay: 2s
       - globals.set:
           id: status_msg
           value: '""'
-      # HUFI: Restart the idle timer only after the RFID operation has finished.
       - script.execute: reset_idle_timer
 
   - id: set_spool_state
@@ -297,14 +304,20 @@ script:
   - id: measure_and_send
     mode: single # Verhindert Doppelausführung bei mehrfachem Tippen
     then:
-      # 1. Prüfen ob gültige Spool-ID und URL vorhanden sind
+      # 1. Require a present tag and a successful, unique Spoolman data comparison.
       - if:
           condition:
-            lambda: 'return id(spool_id).state.empty() || id(spoolman_url).state.empty();'
+            lambda: |-
+              return !id(spool_match_ok) || !id(tag_present) ||
+                     id(current_tag_uid).empty() || id(spool_id).state.empty() ||
+                     id(spoolman_url).state.empty();
           then:
             - globals.set:
                 id: status_msg
-                value: '"Keine Spule!"'
+                value: '"Abgleich Fehler!"'
+            - logger.log:
+                level: WARN
+                format: "Measurement blocked: no present tag with a successful Spoolman comparison."
             - delay: 2s
             - globals.set:
                 id: status_msg
@@ -328,7 +341,9 @@ script:
                     const float cur = id(scale).state;
                     const bool stable = !std::isnan(cur) && std::abs(cur - id(prev_weight)) <= 2.0f;
                     id(prev_weight) = cur;
-                    return stable;
+                    // HUFI: Recheck approval after the stability wait, immediately before sending.
+                    return stable && id(spool_match_ok) && id(tag_present) &&
+                           !id(current_tag_uid).empty() && !id(spool_id).state.empty();
                 then:
                   - logger.log:
                       format: "Messwert stabil: %.0f g"

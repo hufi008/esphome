@@ -54,6 +54,34 @@ Regeln:
 - Ein Release erhält eine nachvollziehbare Versionsnummer und passende Beschreibung.
 - Ein Release ist kein Ersatz für einen Entwicklungs-Branch.
 
+### Versionsschema (Semantic Versioning)
+
+Wir verwenden das Schema `MAJOR.MINOR.PATCH[-PRERELEASE]`:
+
+- **MAJOR** erhöhen, wenn inkompatible Änderungen eingeführt werden.
+- **MINOR** erhöhen, wenn neue, rückwärtskompatible Funktionen hinzukommen.
+- **PATCH** erhöhen, wenn rückwärtskompatible Fehlerkorrekturen veröffentlicht werden.
+- **PRERELEASE** kennzeichnet Entwicklungs- und Vorabversionen, zum Beispiel `-dev.1`, `-beta.1` oder `-rc.1`.
+
+Beispiele:
+
+| Version | Bedeutung |
+|---|---|
+| `1.0.0` | Erstes stabiles Release |
+| `1.1.0` | Stabiles Release mit neuen Funktionen |
+| `1.1.1` | Stabiles Fehlerkorrektur-Release |
+| `1.2.0-dev.1` | Früher Entwicklungsstand |
+| `1.2.0-beta.1` | Beta-Version zum Testen |
+| `1.2.0-rc.1` | Release Candidate |
+
+Regeln für unsere Projekte:
+
+- Ein reguläres stabiles Feature- oder Major-Release endet auf `.0`, also beispielsweise `1.2.0`.
+- Reine Fehlerkorrekturen nach einem stabilen Release erhalten eine Patchnummer wie `1.2.1`.
+- Entwicklungsstände erhalten einen Prerelease-Zusatz und sind keine stabilen Releases.
+- Die Versionsnummer in `esphome.project.version` ist die maßgebliche Projektversion und soll zum veröffentlichten Tag passen.
+- Vorabversionen werden nur dann als GitHub-Pre-Release veröffentlicht, wenn sie ausdrücklich zum Testen bereitgestellt werden sollen.
+
 ## 4. `master` – vorläufiger Altbestand
 
 `master` bleibt vorerst bestehen, weil noch nicht alle Inhalte in die neue Repository-Struktur überführt wurden. Insbesondere die Musicbox-Arbeiten müssen zu einem späteren Zeitpunkt noch portiert werden.

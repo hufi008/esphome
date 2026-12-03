@@ -229,7 +229,7 @@ script:
                     if (valid_spool_id) {
                       expected_serial = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
                     }
-                    id(serial_number_ok) = id(spool_data_match_ok) &&
+                    id(serial_number_ok) = valid_spool_id &&
                                            cfs_serial_number == expected_serial;
                     id(spool_match_ok) = id(spool_data_match_ok) && id(serial_number_ok);
 

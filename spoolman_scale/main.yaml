@@ -123,7 +123,7 @@ sensor:
                 id(spool_match_ok) = false;
                 id(status_msg).clear();
                 id(my_display).turn_on();
-                id(my_display).show_page(page_ready);
+                id(my_display).show_page(id(page_ready));
               }
             }
 
@@ -178,6 +178,11 @@ pn532_cfs:
                 cfs_color: !lambda 'return id(my_pn532).get_cfs_color();'
                 cfs_material_length: !lambda 'return id(my_pn532).get_cfs_material_length();'
                 cfs_serial_number: !lambda 'return id(my_pn532).get_cfs_serial_number();'
+          else:
+            - script.execute:
+                id: set_page_error
+                message: "Spoolman-URL fehlt!"
+            - script.stop: on_tag
 
   on_tag_removed:
     then:

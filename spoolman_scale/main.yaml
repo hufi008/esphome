@@ -12,6 +12,7 @@ esphome:
 
 substitutions:
   idle_timeout: "30"
+  tag_detection_timeout: "3s"
 
 
 http_request:

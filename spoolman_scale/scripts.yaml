@@ -32,14 +32,17 @@ script:
       - script.execute: reset_idle_timer
       - logger.log: "Spoolman-Waage ist bereit."
 
-  # HUFI: Wake the display and reset the central five-minute inactivity countdown.
+  # HUFI: Wake the display and reset the central inactivity countdown.
   - id: reset_idle_timer
     mode: restart
     then:
+      - logger.log:
+          format: "Inaktivitätstimer zurückgesetzt: ${idle_timeout} Sekunden."
+          level: INFO
       - lambda: 'id(my_display).turn_on();'
       - globals.set:
           id: idle_timer
-          value: '300'
+          value: '${idle_timeout}'
 
   # RFID-UID in Spoolman nachschlagen.
   - id: lookup_spool

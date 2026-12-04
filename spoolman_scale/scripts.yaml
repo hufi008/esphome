@@ -172,6 +172,7 @@ script:
                     constexpr MaterialMapping MATERIAL_MAPPINGS[] = {
                       {"00001", "PLA"},
                       {"00001", "PLA+"},
+      {"00001", "PLA WOOD"},
                       {"00003", "PETG"},
                     };
                     std::string spoolman_material = material;

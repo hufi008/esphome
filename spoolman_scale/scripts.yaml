@@ -526,16 +526,6 @@ script:
                                     message: "Übertragung fehlgeschlagen!"
                                 - script.stop: measure_and_send
                   - script.stop: measure_and_send
-                      on_error:
-                        then:
-                          - logger.log:
-                              level: ERROR
-                              format: "HTTP-Verbindungsfehler beim Senden!"
-                          - script.execute:
-                              id: set_page_error
-                              message: "Übertragung fehlgeschlagen!"
-                          - script.stop: measure_and_send
-                  - script.stop: measure_and_send
 
       # 3. Fallback, falls nach 6 Sekunden kein stabiler Wert erreicht wurde
       - logger.log:

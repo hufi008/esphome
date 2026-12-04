@@ -75,6 +75,7 @@ script:
 
   - id: reset_spool_session
     then:
+      - script.stop: measure_and_send
       - lambda: |-
           id(current_tag_uid).clear();
           id(spool_data_match_ok) = false;
@@ -379,7 +380,7 @@ script:
       - if:
           condition:
             lambda: |-
-              return id(error_msg) == "SN stimmt nicht!" &&
+              return (id(error_msg) == "SN stimmt nicht!" || id(error_msg) == "SN schreiben fehlgeschlagen!") &&
                      id(spool_data_match_ok) && id(tag_present) &&
                      !id(current_tag_uid).empty() && !id(spool_id).state.empty();
           then:

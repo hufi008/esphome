@@ -305,7 +305,10 @@ script:
                           lambda: 'return id(spool_data_match_ok);'
                         then:
                           - display.page.show: page_scale
-                          - script.execute: measure_and_send
+                          - script.execute:
+                              id: measure_and_send
+                              uid: !lambda 'return id(current_tag_uid);'
+                              spoolman_spool_id: !lambda 'return id(spool_id).state;'
                         else:
                           - script.execute:
                               id: set_page_error
@@ -336,10 +339,13 @@ script:
 
   # SN validation is deliberately performed only after the weight was booked.
   - id: check_spool_serial
+    parameters:
+      uid: string
+      spoolman_spool_id: string
     then:
       - if:
           condition:
-            lambda: 'return id(weight_present) && id(tag_present) && !id(current_tag_uid).empty();'
+            lambda: 'return id(weight_present) && id(tag_present) && id(current_tag_uid) == uid && id(spool_id).state == spoolman_spool_id;'
           then:
             - lambda: |-
                 const std::string spool_id_text = id(spool_id).state;
@@ -430,14 +436,17 @@ script:
           state: !lambda 'return smid;'
 
   - id: measure_and_send
-    mode: single # Verhindert Doppelausführung bei mehrfachem Tippen
+    parameters:
+      uid: string
+      spoolman_spool_id: string
+    mode: single
     then:
       # 1. Require a present tag and a successful UID-based Spoolman data comparison.
       - if:
           condition:
             lambda: |-
               return !id(spool_data_match_ok) || !id(tag_present) ||
-                     id(current_tag_uid).empty() || id(spool_id).state.empty() ||
+                     id(current_tag_uid) != uid || id(spool_id).state != spoolman_spool_id ||
                      id(spoolman_url).state.empty();
           then:
             - script.execute:
@@ -461,7 +470,7 @@ script:
                     id(prev_weight) = cur;
                     // HUFI: Recheck approval after the stability wait, immediately before sending.
                     return stable && id(spool_data_match_ok) && id(tag_present) &&
-                           !id(current_tag_uid).empty() && !id(spool_id).state.empty();
+                           id(current_tag_uid) == uid && id(spool_id).state == spoolman_spool_id;
                 then:
                   - logger.log:
                       format: "Messwert stabil: %.0f g"
@@ -469,7 +478,7 @@ script:
                   - http_request.send:
                       method: PUT
                       url: !lambda |-
-                        return id(spoolman_url).state + "/api/v1/spool/" + id(spool_id).state + "/measure";
+                        return id(spoolman_url).state + "/api/v1/spool/" + spoolman_spool_id + "/measure";
                       request_headers:
                         Content-Type: "application/json"
                       body: !lambda |-
@@ -486,7 +495,17 @@ script:
                                 - script.execute:
                                     id: set_page_finish
                                     message: "Gewicht gespeichert!"
-                                - script.execute: check_spool_serial
+                                - if:
+                                    condition:
+                                      lambda: 'return id(current_tag_uid) == uid && id(spool_id).state == spoolman_spool_id && id(tag_present);'
+                                    then:
+                                      - script.execute:
+                                          id: set_page_finish
+                                          message: "Gewicht gespeichert!"
+                                      - script.execute:
+                                          id: check_spool_serial
+                                          uid: !lambda 'return uid;'
+                                          spoolman_spool_id: !lambda 'return spoolman_spool_id;'
                               else:
                                 - logger.log:
                                     level: ERROR

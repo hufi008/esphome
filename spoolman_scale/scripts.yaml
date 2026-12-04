@@ -342,7 +342,8 @@ script:
           condition:
             lambda: |-
               if (!id(spool_data_match_ok) || !id(tag_present) ||
-                  id(current_tag_uid).empty() || id(spool_id).state.empty()) {
+                  id(current_tag_uid).empty() || id(spool_id).state.empty() ||
+                  id(error_msg) != "SN stimmt nicht!") {
                 return false;
               }
               const std::string spool_id_text = id(spool_id).state;
@@ -359,26 +360,27 @@ script:
                 if (id(my_pn532).write_serial_number(serial)) {
                   id(serial_number_ok) = true;
                   id(spool_match_ok) = true;
-                  id(status_msg).clear();
                   ESP_LOGI("spoolman", "CFS serial number successfully updated: %s", serial.c_str());
                 } else {
-                  id(status_msg) = "Schreiben Fehler!";
                   ESP_LOGE("spoolman", "CFS serial number write failed.");
                 }
           else:
-            - globals.set:
-                id: status_msg
-                value: '"Abgleich Fehler!"'
-            - logger.log:
-                level: ERROR
-                format: "CFS serial write blocked: tag absent or Spoolman comparison not successful."
-      - delay: 2s
-      - globals.set:
-          id: status_msg
-          value: '""'
-      - script.execute:
-          id: reset_idle_timer
-          reason: "Seriennummer-Schreibvorgang abgeschlossen"
+            - script.execute:
+                id: set_page_error
+                message: "SN schreiben nicht erlaubt!"
+            - script.stop: write_spool_serial
+      - if:
+          condition:
+            lambda: 'return id(serial_number_ok);'
+          then:
+            - script.execute:
+                id: set_page_finish
+                message: "Seriennummer geschrieben!"
+          else:
+            - script.execute:
+                id: set_page_error
+                message: "SN schreiben fehlgeschlagen!"
+      - script.stop: write_spool_serial
 
   - id: set_spool_state
     parameters:
@@ -407,20 +409,13 @@ script:
       - if:
           condition:
             lambda: |-
-              return !id(spool_match_ok) || !id(tag_present) ||
+              return !id(spool_data_match_ok) || !id(tag_present) ||
                      id(current_tag_uid).empty() || id(spool_id).state.empty() ||
                      id(spoolman_url).state.empty();
           then:
-            - globals.set:
-                id: status_msg
-                value: '"Abgleich Fehler!"'
-            - logger.log:
-                level: WARN
-                format: "Measurement blocked: no present tag with a successful Spoolman comparison."
-            - delay: 2s
-            - globals.set:
-                id: status_msg
-                value: '""'
+            - script.execute:
+                id: set_page_error
+                message: "Spoolman-Abgleich fehlgeschlagen!"
             - script.stop: measure_and_send
 
       # 2. Auf stabilen Messwert warten (max. 6 Sekunden)
@@ -464,47 +459,42 @@ script:
                                 - logger.log:
                                     format: "Gewicht (%.0f g) erfolgreich an Spoolman gemeldet!"
                                     args: ['id(scale).state']
-                                - globals.set:
-                                    id: status_msg
-                                    value: '"Gespeichert!"'
-                                - delay: 2s
-                                - globals.set:
-                                    id: status_msg
-                                    value: '""'
+                                - if:
+                                    condition:
+                                      lambda: 'return id(serial_number_ok);'
+                                    then:
+                                      - script.execute:
+                                          id: set_page_finish
+                                          message: "Gewicht gespeichert!"
+                                    else:
+                                      - script.execute:
+                                          id: set_page_error
+                                          message: "SN stimmt nicht!"
                               else:
                                 - logger.log:
                                     level: ERROR
                                     format: "Spoolman-Fehler beim Speichern: HTTP %d"
                                     args: ['response->status_code']
-                                - globals.set:
-                                    id: status_msg
-                                    value: '"API Fehler!"'
-                                - delay: 2s
-                                - globals.set:
-                                    id: status_msg
-                                    value: '""'
+                                - script.execute:
+                                    id: set_page_error
+                                    message: "Spoolman API-Fehler!"
+                                - script.stop: measure_and_send
                       on_error:
                         then:
                           - logger.log:
                               level: ERROR
                               format: "HTTP-Verbindungsfehler beim Senden!"
-                          - globals.set:
-                              id: status_msg
-                              value: '"Sendefehler!"'
-                          - delay: 2s
-                          - globals.set:
-                              id: status_msg
-                              value: '""'
+                          - script.execute:
+                              id: set_page_error
+                              message: "Übertragung fehlgeschlagen!"
+                          - script.stop: measure_and_send
                   - script.stop: measure_and_send
 
       # 3. Fallback, falls nach 6 Sekunden kein stabiler Wert erreicht wurde
       - logger.log:
           level: WARN
           format: "Abbruch: Messwert wurde nicht stabil."
-      - globals.set:
-          id: status_msg
-          value: '"Instabil!"'
-      - delay: 2s
-      - globals.set:
-          id: status_msg
-          value: '""'
+      - script.execute:
+          id: set_page_error
+          message: "Gewicht instabil!"
+      - script.stop: measure_and_send

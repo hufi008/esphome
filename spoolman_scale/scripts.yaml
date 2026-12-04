@@ -70,7 +70,7 @@ script:
           then:
             - script.execute:
                 id: set_page_error
-                message: "Kein RFID-Tag erkannt!"
+                message: "Kein RFID-Tag!"
             - script.stop: check_tag_after_weight
 
   - id: reset_spool_session
@@ -312,7 +312,7 @@ script:
                         else:
                           - script.execute:
                               id: set_page_error
-                              message: "Spoolman-Abgleich fehlgeschlagen!"
+                              message: "Abgleich fehl!"
                           - script.stop: lookup_spool
           on_error:
             then:
@@ -334,7 +334,7 @@ script:
                   then:
                     - script.execute:
                         id: set_page_error
-                        message: "Spoolman nicht erreichbar!"
+                        message: "Spoolman offline!"
                     - script.stop: lookup_spool
 
   # SN validation is deliberately performed only after the weight was booked.
@@ -382,7 +382,7 @@ script:
       - if:
           condition:
             lambda: |-
-              return (id(error_msg) == "SN stimmt nicht!" || id(error_msg) == "SN schreiben fehlgeschlagen!") &&
+              return (id(error_msg) == "SN stimmt nicht!" || id(error_msg) == "SN schreiben fehl!") &&
                      id(spool_data_match_ok) && id(tag_present) &&
                      !id(current_tag_uid).empty() && !id(spool_id).state.empty();
           then:
@@ -413,7 +413,7 @@ script:
                 else:
                   - script.execute:
                       id: set_page_error
-                      message: "SN schreiben fehlgeschlagen!"
+                      message: "SN schreiben fehl!"
 
   - id: set_spool_state
     parameters:
@@ -448,7 +448,7 @@ script:
           then:
             - script.execute:
                 id: set_page_error
-                message: "Kein Gewicht erkannt!"
+                message: "Kein Gewicht!"
             - script.stop: measure_and_send
 
       # 2. Require a present tag and a successful UID-based Spoolman data comparison.
@@ -461,7 +461,7 @@ script:
           then:
             - script.execute:
                 id: set_page_error
-                message: "Spoolman-Abgleich fehlgeschlagen!"
+                message: "Abgleich fehl!"
             - script.stop: measure_and_send
 
       # 3. Auf stabilen Messwert warten (max. 6 Sekunden)
@@ -520,7 +520,7 @@ script:
                                           args: ['response->status_code']
                                       - script.execute:
                                           id: set_page_error
-                                          message: "Spoolman API-Fehler!"
+                                          message: "API-Fehler!"
                                       - script.stop: measure_and_send
                       on_error:
                         then:
@@ -533,7 +533,7 @@ script:
                                     format: "HTTP-Verbindungsfehler beim Senden!"
                                 - script.execute:
                                     id: set_page_error
-                                    message: "Übertragung fehlgeschlagen!"
+                                    message: "Sendefehler!"
                                 - script.stop: measure_and_send
                   - script.stop: measure_and_send
 

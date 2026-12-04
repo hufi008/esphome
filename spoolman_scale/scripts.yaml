@@ -39,6 +39,9 @@ script:
       message: string
     then:
       - globals.set:
+          id: finish_msg
+          value: '""'
+      - globals.set:
           id: error_msg
           value: !lambda 'return message;'
       - display.page.show: page_error
@@ -48,6 +51,9 @@ script:
     parameters:
       message: string
     then:
+      - globals.set:
+          id: error_msg
+          value: '"Unbekannter Fehler"'
       - globals.set:
           id: finish_msg
           value: !lambda 'return message;'
@@ -321,52 +327,45 @@ script:
                         message: "Spoolman nicht erreichbar!"
                     - script.stop: lookup_spool
 
-  # HUFI: Writing is allowed only while the current tag is present and its unique Spoolman match passed.
+  # Write the serial only as an explicit user action on the SN error page.
   - id: write_spool_serial
     mode: single
     then:
       - if:
           condition:
             lambda: |-
-              if (!id(spool_data_match_ok) || !id(tag_present) ||
-                  id(current_tag_uid).empty() || id(spool_id).state.empty() ||
-                  id(error_msg) != "SN stimmt nicht!") {
-                return false;
-              }
-              const std::string spool_id_text = id(spool_id).state;
-              if (spool_id_text.size() > 6) return false;
-              for (char ch : spool_id_text) {
-                if (ch < '0' || ch > '9') return false;
-              }
-              return true;
+              return id(error_msg) == "SN stimmt nicht!" &&
+                     id(spool_data_match_ok) && id(tag_present) &&
+                     !id(current_tag_uid).empty() && !id(spool_id).state.empty();
           then:
-            # HUFI: Keep the condition side-effect free; perform the actual write only in the action.
             - lambda: |-
                 const std::string spool_id_text = id(spool_id).state;
-                const std::string serial = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
-                if (id(my_pn532).write_serial_number(serial)) {
-                  id(serial_number_ok) = true;
-                  ESP_LOGI("spoolman", "CFS serial number successfully updated: %s", serial.c_str());
-                } else {
-                  ESP_LOGE("spoolman", "CFS serial number write failed.");
+                bool valid_id = spool_id_text.size() <= 6;
+                for (char ch : spool_id_text) {
+                  if (ch < '0' || ch > '9') valid_id = false;
                 }
-          else:
-            - script.execute:
-                id: set_page_error
-                message: "SN schreiben nicht erlaubt!"
-            - script.stop: write_spool_serial
-      - if:
-          condition:
-            lambda: 'return id(serial_number_ok);'
-          then:
-            - script.execute:
-                id: set_page_finish
-                message: "Seriennummer geschrieben!"
-          else:
-            - script.execute:
-                id: set_page_error
-                message: "SN schreiben fehlgeschlagen!"
-      - script.stop: write_spool_serial
+                if (!valid_id) {
+                  ESP_LOGE("spoolman", "Ungültige Spoolman-ID für CFS-SN: %s", spool_id_text.c_str());
+                } else {
+                  const std::string serial = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
+                  if (id(my_pn532).write_serial_number(serial)) {
+                    id(serial_number_ok) = true;
+                    ESP_LOGI("spoolman", "CFS serial number successfully updated: %s", serial.c_str());
+                  } else {
+                    ESP_LOGE("spoolman", "CFS serial number write failed.");
+                  }
+                }
+            - if:
+                condition:
+                  lambda: 'return id(serial_number_ok);'
+                then:
+                  - script.execute:
+                      id: set_page_finish
+                      message: "Seriennummer geschrieben!"
+                else:
+                  - script.execute:
+                      id: set_page_error
+                      message: "SN schreiben fehlgeschlagen!"
 
   - id: set_spool_state
     parameters:

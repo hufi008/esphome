@@ -42,6 +42,9 @@ script:
           id: finish_msg
           value: '""'
       - globals.set:
+          id: serial_info
+          value: '""'
+      - globals.set:
           id: error_msg
           value: !lambda 'return message;'
       - display.page.show: page_error
@@ -54,6 +57,9 @@ script:
       - globals.set:
           id: error_msg
           value: '"Unbekannter Fehler"'
+      - globals.set:
+          id: serial_info
+          value: '""'
       - globals.set:
           id: finish_msg
           value: !lambda 'return message;'
@@ -355,13 +361,14 @@ script:
                   id(serial_number_ok) = false;
                   ESP_LOGE("spoolman", "Ungültige Spoolman-ID für SN-Prüfung: %s", spool_id_text.c_str());
                 }
-            - if:
-                condition:
-                  lambda: 'return !id(serial_number_ok);'
-                then:
-                  - script.execute:
-                      id: set_page_error
-                      message: "SN stimmt nicht!"
+            - lambda: |-
+                if (id(serial_number_ok)) {
+                  id(serial_info) = "SN: " + actual_serial;
+                } else {
+                  id(serial_info) = "SN: Fehler!";
+                }
+                ESP_LOGI("spoolman", "Seriennummer-Info für Erfolgsanzeige: %s", id(serial_info).c_str());
+            - component.update: my_display
 
   # Write the serial only as an explicit user action on the SN error page.
   - id: write_spool_serial
@@ -370,7 +377,7 @@ script:
       - if:
           condition:
             lambda: |-
-              return (id(error_msg) == "SN stimmt nicht!" || id(error_msg) == "SN nicht geschrieben!") &&
+              return !id(serial_number_ok) && !id(finish_msg).empty() &&
                      id(spool_data_match_ok) && id(tag_present) &&
                      !id(current_tag_uid).empty() && !id(spool_id).state.empty();
           then:

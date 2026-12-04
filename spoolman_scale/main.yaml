@@ -148,35 +148,35 @@ pn532_cfs:
           condition:
             lambda: 'return id(error_msg) == "Unbekannter Fehler" && id(finish_msg).empty();'
           then:
-          - globals.set:
-              id: tag_present
-              value: 'true'
-          - script.execute:
-              id: reset_idle_timer
-              reason: "RFID-Tag erkannt"
-          - display.page.show: page_scale
-          - lambda: |-
-              if (id(current_tag_uid) != x) {
-                id(current_tag_uid) = x;
-                id(spool_data_match_ok) = false;
-                id(serial_number_ok) = false;
-              }
-          - if:
-              condition:
-                lambda: 'return !id(spoolman_url).state.empty();'
-              then:
-                - script.execute:
-                    id: lookup_spool
-                    uid: !lambda 'return x;'
-                    cfs_vendor_id: !lambda 'return id(my_pn532).get_cfs_vendor_id();'
-                    cfs_material_id: !lambda 'return id(my_pn532).get_cfs_material_id();'
-                    cfs_color: !lambda 'return id(my_pn532).get_cfs_color();'
-                    cfs_material_length: !lambda 'return id(my_pn532).get_cfs_material_length();'
-                    cfs_serial_number: !lambda 'return id(my_pn532).get_cfs_serial_number();'
-              else:
-                - script.execute:
-                    id: set_page_error
-                    message: "Spoolman-URL fehlt!"
+            - globals.set:
+                id: tag_present
+                value: 'true'
+            - script.execute:
+                id: reset_idle_timer
+                reason: "RFID-Tag erkannt"
+            - display.page.show: page_scale
+            - lambda: |-
+                if (id(current_tag_uid) != x) {
+                  id(current_tag_uid) = x;
+                  id(spool_data_match_ok) = false;
+                  id(serial_number_ok) = false;
+                }
+            - if:
+                condition:
+                  lambda: 'return !id(spoolman_url).state.empty();'
+                then:
+                  - script.execute:
+                      id: lookup_spool
+                      uid: !lambda 'return x;'
+                      cfs_vendor_id: !lambda 'return id(my_pn532).get_cfs_vendor_id();'
+                      cfs_material_id: !lambda 'return id(my_pn532).get_cfs_material_id();'
+                      cfs_color: !lambda 'return id(my_pn532).get_cfs_color();'
+                      cfs_material_length: !lambda 'return id(my_pn532).get_cfs_material_length();'
+                      cfs_serial_number: !lambda 'return id(my_pn532).get_cfs_serial_number();'
+                else:
+                  - script.execute:
+                      id: set_page_error
+                      message: "Spoolman-URL fehlt!"
 
   on_tag_removed:
     then:

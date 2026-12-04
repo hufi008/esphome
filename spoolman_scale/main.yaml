@@ -147,7 +147,6 @@ binary_sensor:
       - timing:
           - ON for at least 1s
         then:
-          - logger.log: "button1.long_press"
           - script.execute:
               id: reset_idle_timer
               reason: "Langer Tastendruck"
@@ -156,7 +155,6 @@ binary_sensor:
           - ON for 50ms to 350ms
           - OFF for at least 50ms
         then:
-          - logger.log: "button1.short_click"
           - script.execute:
               id: reset_idle_timer
               reason: "Kurzer Tastendruck"
@@ -195,7 +193,6 @@ pn532_cfs:
 
   on_tag_removed:
     then:
-      - logger.log: "RFID-Tag entfernt."
       - globals.set:
           id: tag_present
           value: 'false'

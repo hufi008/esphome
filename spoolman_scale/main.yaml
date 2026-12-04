@@ -1,6 +1,9 @@
 # spoolman_scale/main.yaml
 # Zentrale Funktionslogik der Spoolman-Waage
 
+substitutions:
+  idle_timeout: "300"
+
 esphome:
   project:
     name: hufi.spoolman_scale

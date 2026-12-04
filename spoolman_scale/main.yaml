@@ -173,6 +173,7 @@ pn532_cfs:
 
   on_tag_removed:
     then:
+      - script.stop: measure_and_send
       - globals.set:
           id: tag_present
           value: 'false'

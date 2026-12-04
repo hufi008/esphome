@@ -487,18 +487,15 @@ script:
                         then:
                           - if:
                               condition:
-                                lambda: 'return response->status_code == 200;'
+                                lambda: 'return id(current_tag_uid) == uid && id(spool_id).state == spoolman_spool_id && id(tag_present);'
                               then:
-                                - logger.log:
-                                    format: "Gewicht (%.0f g) erfolgreich an Spoolman gemeldet!"
-                                    args: ['id(scale).state']
-                                - script.execute:
-                                    id: set_page_finish
-                                    message: "Gewicht gespeichert!"
                                 - if:
                                     condition:
-                                      lambda: 'return id(current_tag_uid) == uid && id(spool_id).state == spoolman_spool_id && id(tag_present);'
+                                      lambda: 'return response->status_code == 200;'
                                     then:
+                                      - logger.log:
+                                          format: "Gewicht (%.0f g) erfolgreich an Spoolman gemeldet!"
+                                          args: ['id(scale).state']
                                       - script.execute:
                                           id: set_page_finish
                                           message: "Gewicht gespeichert!"
@@ -506,15 +503,29 @@ script:
                                           id: check_spool_serial
                                           uid: !lambda 'return uid;'
                                           spoolman_spool_id: !lambda 'return spoolman_spool_id;'
-                              else:
+                                    else:
+                                      - logger.log:
+                                          level: ERROR
+                                          format: "Spoolman-Fehler beim Speichern: HTTP %d"
+                                          args: ['response->status_code']
+                                      - script.execute:
+                                          id: set_page_error
+                                          message: "Spoolman API-Fehler!"
+                                      - script.stop: measure_and_send
+                      on_error:
+                        then:
+                          - if:
+                              condition:
+                                lambda: 'return id(current_tag_uid) == uid && id(spool_id).state == spoolman_spool_id && id(tag_present);'
+                              then:
                                 - logger.log:
                                     level: ERROR
-                                    format: "Spoolman-Fehler beim Speichern: HTTP %d"
-                                    args: ['response->status_code']
+                                    format: "HTTP-Verbindungsfehler beim Senden!"
                                 - script.execute:
                                     id: set_page_error
-                                    message: "Spoolman API-Fehler!"
+                                    message: "Übertragung fehlgeschlagen!"
                                 - script.stop: measure_and_send
+                  - script.stop: measure_and_send
                       on_error:
                         then:
                           - logger.log:

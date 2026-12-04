@@ -42,10 +42,6 @@ globals:
     type: bool
     restore_value: no
     initial_value: 'false'
-  - id: status_msg
-    type: std::string
-    restore_value: no
-    initial_value: '""'
   - id: prev_weight
     type: float
     restore_value: no
@@ -60,10 +56,6 @@ globals:
     restore_value: no
     initial_value: 'false'
   - id: serial_number_ok
-    type: bool
-    restore_value: no
-    initial_value: 'false'
-  - id: spool_match_ok
     type: bool
     restore_value: no
     initial_value: 'false'
@@ -120,9 +112,8 @@ sensor:
                 id(current_tag_uid).clear();
                 id(spool_data_match_ok) = false;
                 id(serial_number_ok) = false;
-                id(spool_match_ok) = false;
-                id(status_msg).clear();
                 id(my_display).turn_on();
+                id(error_msg) = "Unbekannter Fehler";
                 id(my_display).show_page(id(page_ready));
               }
             }
@@ -162,10 +153,8 @@ pn532_cfs:
           if (id(current_tag_uid) != x) {
             id(current_tag_uid) = x;
             id(spool_data_match_ok) = false;
-            id(spool_match_ok) = false;
-            id(serial_number_ok) = false;
-            id(status_msg).clear();
-          }
+              id(serial_number_ok) = false;
+            }
       - if:
           condition:
             lambda: 'return !id(spoolman_url).state.empty();'
@@ -198,6 +187,7 @@ pn532_cfs:
           id(serial_number_ok) = false;
           id(status_msg).clear();
           id(my_pn532).clear_cfs_tag();
+          id(error_msg) = "Unbekannter Fehler";
       - script.execute:
           id: set_spool_state
           uid: "-"

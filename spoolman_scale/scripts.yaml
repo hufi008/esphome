@@ -160,49 +160,42 @@ script:
                     const std::string info = vendor + " " + material;
                     ESP_LOGI("spoolman", "Spule gefunden (#%d): %s", found_id, info.c_str());
 
-                    // HUFI: Vendor-ID und Spoolman-Hersteller vorerst nur informativ gegenüberstellen.
-                    // HUFI: Eine belastbare Zuordnung benötigt später eine Vendor-Tabelle (z. B. Creality, SimplyPrint, CFTAG).
-                    ESP_LOGI("spoolman", "Vendor-Info: CFS vendor_id '%s', Spoolman-Hersteller '%s' (noch kein Abgleich)",
+                    // HUFI: Originale CFS-Tags werden mit Creality vendor_id 0276 ausgegeben.
+                    ESP_LOGI("spoolman", "Vendorvergleich: CFS vendor_id '%s', erwartet '0276'; Spoolman-Hersteller '%s'",
                              cfs_vendor_id.c_str(), vendor.c_str());
-                    // HUFI: Table-based mapping of CFS material IDs to accepted Spoolman material names.
-                    struct MaterialMapping {
-                      const char *cfs_id;
-                      const char *spoolman_material;
-                    };
-                    constexpr MaterialMapping MATERIAL_MAPPINGS[] = {
-                      {"00001", "PLA"},
-                      {"00001", "PLA+"},
-      {"00001", "PLA WOOD"},
-                      {"00003", "PETG"},
-                    };
-                    std::string spoolman_material = material;
-                    for (char &ch : spoolman_material) {
-                      if (ch >= 'a' && ch <= 'z') {
-                        ch = static_cast<char>(ch - 'a' + 'A');
-                      }
-                    }
-                    bool known_cfs_material = false;
-                    bool material_matches = false;
-                    for (const auto &mapping : MATERIAL_MAPPINGS) {
-                      if (cfs_material_id == mapping.cfs_id) {
-                        known_cfs_material = true;
-                        if (spoolman_material == mapping.spoolman_material) {
-                          material_matches = true;
-                          break;
-                        }
-                      }
-                    }
-                    if (!known_cfs_material || material.empty()) {
-                      all_checks_match = false;
-                      ESP_LOGI("spoolman", "Materialvergleich übersprungen (CFS-ID '%s', Spoolman '%s')",
-                               cfs_material_id.c_str(), material.c_str());
-                    } else if (material_matches) {
-                      ESP_LOGI("spoolman", "Material OK: CFS %s = Spoolman %s",
-                               cfs_material_id.c_str(), material.c_str());
+                    if (cfs_vendor_id == "0276") {
+                      ESP_LOGI("spoolman", "Vendor-ID OK: %s", cfs_vendor_id.c_str());
                     } else {
                       all_checks_match = false;
-                      ESP_LOGE("spoolman", "Materialabweichung: CFS %s != Spoolman %s",
-                               cfs_material_id.c_str(), material.c_str());
+                      ESP_LOGE("spoolman", "Vendor-ID abweichend: CFS %s != 0276", cfs_vendor_id.c_str());
+                    }
+
+                    // HUFI: Material-ID direkt aus dem filament-extra-field lesen.
+                    const JsonVariant material_field = spool["filament"]["extra"]["cfs_material_id"];
+                    std::string spoolman_cfs_material_id;
+                    bool valid_spoolman_material_id = false;
+                    if (material_field.is<const char*>()) {
+                      JsonDocument material_doc;
+                      const DeserializationError material_err =
+                          deserializeJson(material_doc, material_field.as<const char*>());
+                      if (!material_err && material_doc.is<const char*>()) {
+                        spoolman_cfs_material_id = material_doc.as<std::string>();
+                        valid_spoolman_material_id = true;
+                      }
+                    }
+                    ESP_LOGI("spoolman", "Materialvergleich: CFS material_id '%s', Spoolman cfs_material_id '%s' (Filament: %s)",
+                             cfs_material_id.c_str(),
+                             valid_spoolman_material_id ? spoolman_cfs_material_id.c_str() : "fehlt/ungültig",
+                             material.c_str());
+                    if (!valid_spoolman_material_id || spoolman_cfs_material_id.empty()) {
+                      all_checks_match = false;
+                      ESP_LOGE("spoolman", "Filament-Extra-Feld cfs_material_id fehlt oder ist ungültig.");
+                    } else if (cfs_material_id == spoolman_cfs_material_id) {
+                      ESP_LOGI("spoolman", "Material-ID OK: %s", cfs_material_id.c_str());
+                    } else {
+                      all_checks_match = false;
+                      ESP_LOGE("spoolman", "Material-ID abweichend: CFS %s != Spoolman %s",
+                               cfs_material_id.c_str(), spoolman_cfs_material_id.c_str());
                     }
 
                     // HUFI: Compare hexadecimal colors case-insensitively and ignore an optional '#'.
@@ -233,51 +226,37 @@ script:
                                cfs_color_normalized.c_str(), spoolman_color.c_str());
                     }
 
-                    // HUFI: material_length is a CFS spool-size marker representing filament length in metres.
-                    // HUFI: PLA factor calibrated to CFS marker 0330 = 1000 g; PETG factor uses 1.75 mm diameter and 1.27 g/cm³ density.
-                    constexpr float CFS_PLA_WEIGHT_FACTOR = 1000.0f / 330.0f; // HUFI: g per marker unit
-                    constexpr float CFS_PETG_WEIGHT_FACTOR = 3.055f; // HUFI: g/m
+                    // HUFI: Die fünf bekannten CFS-Marker stehen direkt für das Nenngewicht der Spule.
                     constexpr float CFS_WEIGHT_TOLERANCE_PERCENT = 5.0f;
-                    float cfs_weight_factor = 0.0f;
-                    if (cfs_material_id == "00001") {
-                      cfs_weight_factor = CFS_PLA_WEIGHT_FACTOR;
-                    } else if (cfs_material_id == "00003") {
-                      cfs_weight_factor = CFS_PETG_WEIGHT_FACTOR;
-                    }
+                    float cfs_weight_g = 0.0f;
+                    if (cfs_material_length == "0330") cfs_weight_g = 1000.0f;
+                    else if (cfs_material_length == "0247") cfs_weight_g = 750.0f;
+                    else if (cfs_material_length == "0198") cfs_weight_g = 600.0f;
+                    else if (cfs_material_length == "0165") cfs_weight_g = 500.0f;
+                    else if (cfs_material_length == "0082") cfs_weight_g = 250.0f;
 
-                    float cfs_length_marker = 0.0f;
-                    bool valid_cfs_weight = !cfs_material_length.empty();
-                    for (char ch : cfs_material_length) {
-                      if (ch < '0' || ch > '9') {
-                        valid_cfs_weight = false;
-                        break;
-                      }
-                      cfs_length_marker = cfs_length_marker * 10.0f + static_cast<float>(ch - '0');
-                    }
-                    const float cfs_weight_g = cfs_length_marker * cfs_weight_factor;
                     const JsonVariant initial_weight = spool["initial_weight"];
                     const JsonVariant filament_weight = spool["filament"]["weight"];
                     const bool has_initial_weight = initial_weight.is<float>() || initial_weight.is<int>();
                     const bool has_filament_weight = filament_weight.is<float>() || filament_weight.is<int>();
-                    if (!valid_cfs_weight || cfs_weight_factor == 0.0f ||
-                        (!has_initial_weight && !has_filament_weight)) {
+                    if (cfs_weight_g <= 0.0f || (!has_initial_weight && !has_filament_weight)) {
                       all_checks_match = false;
-                      ESP_LOGI("spoolman", "Gewichtsvergleich übersprungen (CFS material_length '%s', material_id '%s', weder Spoolen- noch Filamentgewicht verfügbar)",
-                               cfs_material_length.c_str(), cfs_material_id.c_str());
+                      ESP_LOGI("spoolman", "Gewichtsvergleich nicht möglich: CFS material_length '%s', Spoolman-Gewicht fehlt",
+                               cfs_material_length.c_str());
                     } else {
-                      // HUFI: Spoolman uses the filament weight when no spool-specific initial_weight is set.
+                      // HUFI: Spoolman uses filament.weight when no spool-specific initial_weight is set.
                       const float spoolman_weight_g = has_initial_weight ? initial_weight.as<float>() : filament_weight.as<float>();
                       const char *weight_source = has_initial_weight ? "Spule initial_weight" : "filament.weight";
-                      ESP_LOGI("spoolman", "Gewichtsvergleich verwendet: %s", weight_source);
-                      const float delta_g = cfs_weight_g >= spoolman_weight_g ? cfs_weight_g - spoolman_weight_g : spoolman_weight_g - cfs_weight_g;
+                      const float delta_g = std::abs(cfs_weight_g - spoolman_weight_g);
                       const float tolerance_g = spoolman_weight_g * CFS_WEIGHT_TOLERANCE_PERCENT / 100.0f;
+                      ESP_LOGI("spoolman", "Gewichtsvergleich: CFS material_length %s = %.0f g, Spoolman %.0f g (%s), Toleranz %.0f g",
+                               cfs_material_length.c_str(), cfs_weight_g, spoolman_weight_g, weight_source, tolerance_g);
                       if (delta_g <= tolerance_g) {
-                        ESP_LOGI("spoolman", "Gewicht OK: CFS material_length %s * %.3f = %.0f g, Spoolman %.0f g",
-                                 cfs_material_length.c_str(), cfs_weight_factor, cfs_weight_g, spoolman_weight_g);
+                        ESP_LOGI("spoolman", "Gewicht OK.");
                       } else {
                         all_checks_match = false;
-                        ESP_LOGE("spoolman", "Gewichtsabweichung: CFS material_length %s * %.3f = %.0f g, Spoolman %.0f g",
-                                 cfs_material_length.c_str(), cfs_weight_factor, cfs_weight_g, spoolman_weight_g);
+                        ESP_LOGE("spoolman", "Gewichtsabweichung: CFS %.0f g != Spoolman %.0f g",
+                                 cfs_weight_g, spoolman_weight_g);
                       }
                     }
 

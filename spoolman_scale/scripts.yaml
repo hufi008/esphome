@@ -27,12 +27,45 @@ script:
             - logger.log:
                 format: "Auto-Tara beim Start abgeschlossen (Offset: %.0f g)"
                 args: ['id(tare_offset).state']
-      - display.page.show: page_scale
+      - display.page.show: page_ready
       - component.update: my_display
       - script.execute:
           id: reset_idle_timer
           reason: "Start abgeschlossen"
       - logger.log: "Spoolman-Waage ist bereit."
+
+  - id: set_page_error
+    parameters:
+      message: string
+    then:
+      - globals.set:
+          id: error_msg
+          value: !lambda 'return message;'
+      - display.page.show: page_error
+      - component.update: my_display
+
+  - id: set_page_finish
+    parameters:
+      message: string
+    then:
+      - globals.set:
+          id: finish_msg
+          value: !lambda 'return message;'
+      - display.page.show: page_finish
+      - component.update: my_display
+
+  - id: check_tag_after_weight
+    mode: restart
+    then:
+      - delay: 3s
+      - if:
+          condition:
+            lambda: 'return id(weight_present) && !id(tag_present);'
+          then:
+            - script.execute:
+                id: set_page_error
+                message: "Kein RFID-Tag erkannt!"
+            - script.stop: check_tag_after_weight
 
   # HUFI: Wake the display and reset the central inactivity countdown.
   - id: reset_idle_timer
@@ -266,6 +299,17 @@ script:
                       id(set_spool_state)->execute(uid, "Mehrdeutige UID", "", "");
                     }
                   }
+              - if:
+                  condition:
+                    lambda: 'return id(current_tag_uid) == uid && id(spool_data_match_ok);'
+                  then:
+                    - display.page.show: page_scale
+                    - script.execute: measure_and_send
+                  else:
+                    - script.execute:
+                        id: set_page_error
+                        message: "Spoolman-Abgleich fehlgeschlagen!"
+                    - script.stop: lookup_spool
           on_error:
             then:
               - lambda: |-
@@ -281,6 +325,14 @@ script:
                   if (id(current_tag_uid) == uid) {
                     id(set_spool_state)->execute(uid, "Verbindungsfehler", "", "");
                   }
+              - if:
+                  condition:
+                    lambda: 'return id(current_tag_uid) == uid;'
+                  then:
+                    - script.execute:
+                        id: set_page_error
+                        message: "Spoolman nicht erreichbar!"
+                    - script.stop: lookup_spool
 
   # HUFI: Writing is allowed only while the current tag is present and its unique Spoolman match passed.
   - id: write_spool_serial

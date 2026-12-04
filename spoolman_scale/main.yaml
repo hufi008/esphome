@@ -153,7 +153,6 @@ binary_sensor:
         then:
           - logger.log: "button1.short_click"
           - script.execute: reset_idle_timer
-          - script.execute: measure_and_send
 
 # HUFI: pn532_cfs wird in hardware.yaml instanziiert; die Callback-Konfiguration
 # wird hier über die normale Mapping-Zusammenführung der Packages ergänzt.

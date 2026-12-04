@@ -137,7 +137,7 @@ sensor:
             const bool present = !std::isnan(x) && x > 50.0f;
             if (present != id(weight_present)) {
               id(weight_present) = present;
-              id(reset_idle_timer).execute();
+              id(reset_idle_timer).execute(present ? "Gewicht über 50 g erkannt" : "Gewicht unter 50 g gefallen");
             }
 
 binary_sensor:
@@ -148,14 +148,18 @@ binary_sensor:
           - ON for at least 1s
         then:
           - logger.log: "button1.long_press"
-          - script.execute: reset_idle_timer
+          - script.execute:
+              id: reset_idle_timer
+              reason: "Langer Tastendruck"
           - script.execute: write_spool_serial
       - timing:
           - ON for 50ms to 350ms
           - OFF for at least 50ms
         then:
           - logger.log: "button1.short_click"
-          - script.execute: reset_idle_timer
+          - script.execute:
+              id: reset_idle_timer
+              reason: "Kurzer Tastendruck"
 
 # HUFI: pn532_cfs wird in hardware.yaml instanziiert; die Callback-Konfiguration
 # wird hier über die normale Mapping-Zusammenführung der Packages ergänzt.
@@ -165,7 +169,9 @@ pn532_cfs:
       - globals.set:
           id: tag_present
           value: 'true'
-      - script.execute: reset_idle_timer
+      - script.execute:
+          id: reset_idle_timer
+          reason: "RFID-Tag erkannt"
       - lambda: |-
           if (id(current_tag_uid) != x) {
             id(current_tag_uid) = x;
@@ -193,7 +199,9 @@ pn532_cfs:
       - globals.set:
           id: tag_present
           value: 'false'
-      - script.execute: reset_idle_timer
+      - script.execute:
+          id: reset_idle_timer
+          reason: "RFID-Tag entfernt"
       - lambda: |-
           id(current_tag_uid).clear();
           id(spool_data_match_ok) = false;

@@ -24,23 +24,15 @@ globals:
     type: bool
     restore_value: no
     initial_value: 'false'
-  # Generic display message buffers: msg0 is the yellow header, msg1-msg3 the blue area.
-  - id: msg0
+  # Short messages are used only on the transient finish/error pages.
+  - id: finish_msg
     type: std::string
     restore_value: no
-    initial_value: '"SPOOLMAN WAAGE"'
-  - id: msg1
+    initial_value: '"Vorgang abgeschlossen"'
+  - id: error_msg
     type: std::string
     restore_value: no
-    initial_value: '""'
-  - id: msg2
-    type: std::string
-    restore_value: no
-    initial_value: '""'
-  - id: msg3
-    type: std::string
-    restore_value: no
-    initial_value: '""'
+    initial_value: '"Unbekannter Fehler"'
   # HUFI: Central display idle countdown; the interval is the only place that switches it off.
   - id: idle_timer
     type: int
@@ -78,23 +70,6 @@ globals:
 
 # Inactivity countdown: runs only while neither weight nor an RFID tag is present.
 interval:
-  # Refresh the generic display messages; the display renderer itself knows no project logic.
-  - interval: 250ms
-    then:
-      - lambda: |-
-          id(msg0) = std::isnan(id(scale).state) ? "-- gr" : str_sprintf("%.0f gr", id(scale).state);
-          id(msg1) = !id(spool_id).state.empty() ? id(spool_info).state : id(spool_uid).state;
-          id(msg2) = !id(status_msg).empty() ? id(status_msg) :
-                     (!id(spool_id).state.empty() ? id(spool_name).state : "");
-          id(msg3).clear();
-          if (!id(spool_id).state.empty()) {
-            if (id(serial_number_ok)) {
-              const std::string spool_id_text = id(spool_id).state;
-              id(msg3) = "SN: " + std::string(6 - spool_id_text.size(), '0') + spool_id_text;
-            } else {
-              id(msg3) = "SN: Fehler!";
-            }
-          }
   - interval: 1s
     then:
       - lambda: |-
@@ -139,6 +114,17 @@ sensor:
             if (present != id(weight_present)) {
               id(weight_present) = present;
               id(reset_idle_timer).execute(present ? "Gewicht über 50 g erkannt" : "Gewicht unter 50 g gefallen");
+              if (present) {
+                id(check_tag_after_weight).execute();
+              } else if (!id(tag_present)) {
+                id(current_tag_uid).clear();
+                id(spool_data_match_ok) = false;
+                id(serial_number_ok) = false;
+                id(spool_match_ok) = false;
+                id(status_msg).clear();
+                id(my_display).turn_on();
+                id(my_display).show_page(page_ready);
+              }
             }
 
 binary_sensor:
@@ -171,6 +157,7 @@ pn532_cfs:
       - script.execute:
           id: reset_idle_timer
           reason: "RFID-Tag erkannt"
+      - display.page.show: page_scale
       - lambda: |-
           if (id(current_tag_uid) != x) {
             id(current_tag_uid) = x;
@@ -213,6 +200,14 @@ pn532_cfs:
           info: "--"
           name: ""
           smid: ""
+      - if:
+          condition:
+            lambda: 'return id(weight_present);'
+          then:
+            - script.execute: check_tag_after_weight
+          else:
+            - display.page.show: page_ready
+            - component.update: my_display
 
 display:
   - id: !extend my_display
@@ -223,12 +218,33 @@ display:
           it.printf(64, 7, id(font_small), TextAlign::CENTER, "SPOOLMAN WAAGE");
           it.image(48, 18, id(boot_icon));
           it.printf(64, 57, id(font_small), TextAlign::CENTER, "Version %s", ESPHOME_PROJECT_VERSION);
+      - id: page_ready
+        lambda: |-
+          it.printf(64, 7, id(font_small), TextAlign::CENTER, "SPOOLMAN WAAGE");
+          it.printf(64, 28, id(font_medium), TextAlign::CENTER, "Ich bin bereit!");
+          it.printf(64, 53, id(font_small), TextAlign::CENTER, "Spule auflegen");
       - id: page_scale
         lambda: |-
-          it.printf(64, 7, id(font_medium), TextAlign::CENTER, "%s", id(msg0).c_str());
-          it.printf(64, 27, id(font_small), TextAlign::CENTER, "%s", id(msg1).c_str());
-          it.printf(64, 42, id(font_small), TextAlign::CENTER, "%s", id(msg2).c_str());
-          it.printf(64, 57, id(font_small), TextAlign::CENTER, "%s", id(msg3).c_str());
+          it.printf(64, 7, id(font_medium), TextAlign::CENTER, "%.0f gr", id(scale).state);
+          it.printf(64, 25, id(font_small), TextAlign::CENTER, "%s", id(spool_info).state.c_str());
+          it.printf(64, 40, id(font_small), TextAlign::CENTER, "%s", id(spool_name).state.c_str());
+          if (!id(spool_id).state.empty()) {
+            const std::string spool_id_text = id(spool_id).state;
+            if (id(serial_number_ok)) {
+              const std::string padded = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
+              it.printf(64, 56, id(font_small), TextAlign::CENTER, "SN: %s", padded.c_str());
+            } else {
+              it.printf(64, 56, id(font_small), TextAlign::CENTER, "SN: Fehler!");
+            }
+          }
+      - id: page_finish
+        lambda: |-
+          it.printf(64, 7, id(font_medium), TextAlign::CENTER, "Erfolgreich!");
+          it.printf(64, 32, id(font_small), TextAlign::CENTER, "%s", id(finish_msg).c_str());
+      - id: page_error
+        lambda: |-
+          it.printf(64, 7, id(font_medium), TextAlign::CENTER, "FEHLER!");
+          it.printf(64, 32, id(font_small), TextAlign::CENTER, "%s", id(error_msg).c_str());
 
 packages:
   scripts: !include scripts.yaml

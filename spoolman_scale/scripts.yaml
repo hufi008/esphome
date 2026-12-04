@@ -295,15 +295,19 @@ script:
                   }
               - if:
                   condition:
-                    lambda: 'return id(current_tag_uid) == uid && id(spool_data_match_ok);'
+                    lambda: 'return id(current_tag_uid) == uid;'
                   then:
-                    - display.page.show: page_scale
-                    - script.execute: measure_and_send
-                  else:
-                    - script.execute:
-                        id: set_page_error
-                        message: "Spoolman-Abgleich fehlgeschlagen!"
-                    - script.stop: lookup_spool
+                    - if:
+                        condition:
+                          lambda: 'return id(spool_data_match_ok);'
+                        then:
+                          - display.page.show: page_scale
+                          - script.execute: measure_and_send
+                        else:
+                          - script.execute:
+                              id: set_page_error
+                              message: "Spoolman-Abgleich fehlgeschlagen!"
+                          - script.stop: lookup_spool
           on_error:
             then:
               - lambda: |-

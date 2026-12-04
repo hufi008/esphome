@@ -109,13 +109,7 @@ sensor:
               if (present) {
                 id(check_tag_after_weight).execute();
               } else if (!id(tag_present)) {
-                id(current_tag_uid).clear();
-                id(spool_data_match_ok) = false;
-                id(serial_number_ok) = false;
-                id(my_display).turn_on();
-                id(error_msg) = "Unbekannter Fehler";
-                id(finish_msg).clear();
-                id(my_display).show_page(id(page_ready));
+                id(reset_spool_session).execute();
               }
             }
 

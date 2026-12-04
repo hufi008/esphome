@@ -441,7 +441,17 @@ script:
       spoolman_spool_id: string
     mode: single
     then:
-      # 1. Require a present tag and a successful UID-based Spoolman data comparison.
+      # 1. A readable tag without a spool weight is not a valid weighing operation.
+      - if:
+          condition:
+            lambda: 'return !id(weight_present);'
+          then:
+            - script.execute:
+                id: set_page_error
+                message: "Kein Gewicht erkannt!"
+            - script.stop: measure_and_send
+
+      # 2. Require a present tag and a successful UID-based Spoolman data comparison.
       - if:
           condition:
             lambda: |-
@@ -454,7 +464,7 @@ script:
                 message: "Spoolman-Abgleich fehlgeschlagen!"
             - script.stop: measure_and_send
 
-      # 2. Auf stabilen Messwert warten (max. 6 Sekunden)
+      # 3. Auf stabilen Messwert warten (max. 6 Sekunden)
       - globals.set:
           id: prev_weight
           value: !lambda 'return id(scale).state;'
@@ -469,7 +479,7 @@ script:
                     const bool stable = !std::isnan(cur) && std::abs(cur - id(prev_weight)) <= 2.0f;
                     id(prev_weight) = cur;
                     // HUFI: Recheck approval after the stability wait, immediately before sending.
-                    return stable && id(spool_data_match_ok) && id(tag_present) &&
+                    return stable && id(weight_present) && id(spool_data_match_ok) && id(tag_present) &&
                            id(current_tag_uid) == uid && id(spool_id).state == spoolman_spool_id;
                 then:
                   - logger.log:
@@ -527,7 +537,7 @@ script:
                                 - script.stop: measure_and_send
                   - script.stop: measure_and_send
 
-      # 3. Fallback, falls nach 6 Sekunden kein stabiler Wert erreicht wurde
+      # 4. Fallback, falls nach 6 Sekunden kein stabiler Wert erreicht wurde
       - logger.log:
           level: WARN
           format: "Abbruch: Messwert wurde nicht stabil."

@@ -182,7 +182,6 @@ pn532_cfs:
             - script.execute:
                 id: set_page_error
                 message: "Spoolman-URL fehlt!"
-            - script.stop: on_tag
 
   on_tag_removed:
     then:

@@ -63,7 +63,7 @@ script:
   - id: check_tag_after_weight
     mode: restart
     then:
-      - delay: 3s
+      - delay: ${tag_detection_timeout}
       - if:
           condition:
             lambda: 'return id(weight_present) && !id(tag_present) && id(error_msg) == "Unbekannter Fehler" && id(finish_msg).empty();'

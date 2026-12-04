@@ -336,38 +336,42 @@ script:
   # SN validation is deliberately performed only after the weight was booked.
   - id: check_spool_serial
     then:
-      - lambda: |-
-          const std::string spool_id_text = id(spool_id).state;
-          const std::string actual_serial = id(my_pn532).get_cfs_serial_number();
-          bool valid_id = !spool_id_text.empty() && spool_id_text.size() <= 6;
-          for (char ch : spool_id_text) {
-            if (ch < '0' || ch > '9') valid_id = false;
-          }
-          if (valid_id) {
-            const std::string expected_serial = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
-            id(serial_number_ok) = actual_serial == expected_serial;
-            if (id(serial_number_ok)) {
-              ESP_LOGI("spoolman", "Seriennummer OK: %s", expected_serial.c_str());
-            } else {
-              ESP_LOGW("spoolman", "Seriennummer stimmt nicht: CFS '%s', erwartet '%s'",
-                       actual_serial.c_str(), expected_serial.c_str());
-            }
-          } else {
-            id(serial_number_ok) = false;
-            ESP_LOGE("spoolman", "Ungültige Spoolman-ID für SN-Prüfung: %s", spool_id_text.c_str());
-          }
       - if:
           condition:
-            lambda: 'return id(serial_number_ok);'
+            lambda: 'return id(weight_present) && id(tag_present) && !id(current_tag_uid).empty();'
           then:
-            - script.execute:
-                id: set_page_finish
-                message: "Gewicht gespeichert!"
-          else:
-            - script.execute:
-                id: set_page_error
-                message: "SN stimmt nicht!"
-
+            - lambda: |-
+            const std::string spool_id_text = id(spool_id).state;
+            const std::string actual_serial = id(my_pn532).get_cfs_serial_number();
+            bool valid_id = !spool_id_text.empty() && spool_id_text.size() <= 6;
+            for (char ch : spool_id_text) {
+              if (ch < '0' || ch > '9') valid_id = false;
+            }
+            if (valid_id) {
+              const std::string expected_serial = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
+              id(serial_number_ok) = actual_serial == expected_serial;
+              if (id(serial_number_ok)) {
+                ESP_LOGI("spoolman", "Seriennummer OK: %s", expected_serial.c_str());
+              } else {
+                ESP_LOGW("spoolman", "Seriennummer stimmt nicht: CFS '%s', erwartet '%s'",
+                         actual_serial.c_str(), expected_serial.c_str());
+              }
+            } else {
+              id(serial_number_ok) = false;
+              ESP_LOGE("spoolman", "Ungültige Spoolman-ID für SN-Prüfung: %s", spool_id_text.c_str());
+            }
+        - if:
+            condition:
+              lambda: 'return id(serial_number_ok);'
+            then:
+              - script.execute:
+                  id: set_page_finish
+                  message: "Gewicht gespeichert!"
+            else:
+              - script.execute:
+                  id: set_page_error
+                  message: "SN stimmt nicht!"
+  
   # Write the serial only as an explicit user action on the SN error page.
   - id: write_spool_serial
     mode: single

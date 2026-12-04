@@ -145,7 +145,7 @@ pn532_cfs:
     then:
       - if:
           condition:
-            lambda: 'return id(error_msg) == "Unbekannter Fehler" && id(finish_msg).empty();'
+            lambda: 'return id(error_msg) == "Unbekannter Fehler" && id(finish_msg).empty() && id(current_tag_uid) != x;'
           then:
             - globals.set:
                 id: tag_present

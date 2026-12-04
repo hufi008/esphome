@@ -66,7 +66,7 @@ script:
       - delay: 3s
       - if:
           condition:
-            lambda: 'return id(weight_present) && !id(tag_present);'
+            lambda: 'return id(weight_present) && !id(tag_present) && id(error_msg) == "Unbekannter Fehler" && id(finish_msg).empty();'
           then:
             - script.execute:
                 id: set_page_error

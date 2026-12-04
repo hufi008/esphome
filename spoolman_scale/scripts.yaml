@@ -73,6 +73,24 @@ script:
                 message: "Kein RFID-Tag erkannt!"
             - script.stop: check_tag_after_weight
 
+  - id: reset_spool_session
+    then:
+      - lambda: |-
+          id(current_tag_uid).clear();
+          id(spool_data_match_ok) = false;
+          id(serial_number_ok) = false;
+          id(error_msg) = "Unbekannter Fehler";
+          id(finish_msg).clear();
+          id(my_pn532).clear_cfs_tag();
+      - script.execute:
+          id: set_spool_state
+          uid: "-"
+          info: "--"
+          name: ""
+          smid: ""
+      - display.page.show: page_ready
+      - component.update: my_display
+
   # HUFI: Wake the display and reset the central inactivity countdown.
   - id: reset_idle_timer
     parameters:

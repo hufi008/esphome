@@ -142,7 +142,7 @@ sensor:
 
 binary_sensor:
   - id: !extend button1
-    # HUFI: Short press keeps the weighing action; a >=1 s press writes the CFS serial.
+    # HUFI: Short press wakes the display; a >=1 s press writes the CFS serial.
     on_multi_click:
       - timing:
           - ON for at least 1s

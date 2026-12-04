@@ -97,9 +97,6 @@ script:
           id: spool_data_match_ok
           value: 'false'
       - globals.set:
-          id: spool_match_ok
-          value: 'false'
-      - globals.set:
           id: serial_number_ok
           value: 'false'
       - http_request.get:
@@ -112,7 +109,6 @@ script:
               - lambda: |-
                   if (id(current_tag_uid) != uid) return;  // HUFI: Ignore a late response for a tag that is no longer active.
                   if (response->status_code != 200) {
-                    id(spool_match_ok) = false;
                     ESP_LOGE("spoolman", "Spoolman-API-Fehler: HTTP %d", response->status_code);
                     id(set_spool_state)->execute(uid, "API Fehler: " + to_string(response->status_code), "", "");
                     return;
@@ -129,7 +125,7 @@ script:
 
                   const JsonArray spools = doc.as<JsonArray>();
                   if (spools.size() == 1) {
-                    bool all_checks_match = true;  // HUFI: Both measurement and serial writing require every check to pass.
+                    bool all_checks_match = true;  // CFS metadata comparison gates measurement; serial validation is separate.
                     const JsonObject spool = spools[0];
                     const int found_id = spool["id"] | -1;
                     const std::string vendor = spool["filament"]["vendor"]["name"] | "";
@@ -273,7 +269,6 @@ script:
                     }
                     id(serial_number_ok) = valid_spool_id &&
                                            cfs_serial_number == expected_serial;
-                    id(spool_match_ok) = id(spool_data_match_ok) && id(serial_number_ok);
 
                     if (!id(spool_data_match_ok)) {
                       id(status_msg) = "Abgleich Fehler!";
@@ -359,7 +354,6 @@ script:
                 const std::string serial = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
                 if (id(my_pn532).write_serial_number(serial)) {
                   id(serial_number_ok) = true;
-                  id(spool_match_ok) = true;
                   ESP_LOGI("spoolman", "CFS serial number successfully updated: %s", serial.c_str());
                 } else {
                   ESP_LOGE("spoolman", "CFS serial number write failed.");
@@ -405,7 +399,7 @@ script:
   - id: measure_and_send
     mode: single # Verhindert Doppelausführung bei mehrfachem Tippen
     then:
-      # 1. Require a present tag and a successful, unique Spoolman data comparison.
+      # 1. Require a present tag and a successful UID-based Spoolman data comparison.
       - if:
           condition:
             lambda: |-
@@ -420,8 +414,6 @@ script:
 
       # 2. Auf stabilen Messwert warten (max. 6 Sekunden)
       - globals.set:
-          id: status_msg
-          value: '"Messe..."'
       - globals.set:
           id: prev_weight
           value: !lambda 'return id(scale).state;'
@@ -436,7 +428,7 @@ script:
                     const bool stable = !std::isnan(cur) && std::abs(cur - id(prev_weight)) <= 2.0f;
                     id(prev_weight) = cur;
                     // HUFI: Recheck approval after the stability wait, immediately before sending.
-                    return stable && id(spool_match_ok) && id(tag_present) &&
+                    return stable && id(spool_data_match_ok) && id(tag_present) &&
                            !id(current_tag_uid).empty() && !id(spool_id).state.empty();
                 then:
                   - logger.log:

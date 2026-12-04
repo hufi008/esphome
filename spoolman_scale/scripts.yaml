@@ -269,14 +269,11 @@ script:
                     id(serial_number_ok) = valid_spool_id &&
                                            cfs_serial_number == expected_serial;
 
-                    if (!id(spool_data_match_ok)) {
+                    if (!id(serial_number_ok)) {
+                      ESP_LOGW("spoolman", "Seriennummer stimmt nicht: CFS '%s', erwartet '%s'",
+                               cfs_serial_number.c_str(), expected_serial.c_str());
                     } else {
-                      if (!id(serial_number_ok)) {
-                        ESP_LOGW("spoolman", "Seriennummer stimmt nicht: CFS '%s', erwartet '%s'",
-                                 cfs_serial_number.c_str(), expected_serial.c_str());
-                      } else {
-                        ESP_LOGI("spoolman", "Seriennummer OK: %s", expected_serial.c_str());
-                      }
+                      ESP_LOGI("spoolman", "Seriennummer OK: %s", expected_serial.c_str());
                     }
                     id(set_spool_state)->execute(uid, info, name, spool_id_text);
                   } else {
@@ -408,7 +405,6 @@ script:
             - script.stop: measure_and_send
 
       # 2. Auf stabilen Messwert warten (max. 6 Sekunden)
-      - globals.set:
       - globals.set:
           id: prev_weight
           value: !lambda 'return id(scale).state;'

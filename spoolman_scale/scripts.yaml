@@ -363,12 +363,8 @@ script:
                 }
             - if:
                 condition:
-                  lambda: 'return id(serial_number_ok);'
+                  lambda: 'return !id(serial_number_ok);'
                 then:
-                  - script.execute:
-                      id: set_page_finish
-                      message: "Gewicht gespeichert!"
-                else:
                   - script.execute:
                       id: set_page_error
                       message: "SN stimmt nicht!"
@@ -487,6 +483,9 @@ script:
                                 - logger.log:
                                     format: "Gewicht (%.0f g) erfolgreich an Spoolman gemeldet!"
                                     args: ['id(scale).state']
+                                - script.execute:
+                                    id: set_page_finish
+                                    message: "Gewicht gespeichert!"
                                 - script.execute: check_spool_serial
                               else:
                                 - logger.log:

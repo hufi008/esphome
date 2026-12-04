@@ -114,7 +114,6 @@ script:
       cfs_material_id: string
       cfs_color: string
       cfs_material_length: string
-      cfs_serial_number: string
     then:
       # HUFI: Every new lookup invalidates the previous approval immediately.
       - globals.set:
@@ -162,8 +161,6 @@ script:
                     // HUFI: Eine belastbare Zuordnung benötigt später eine Vendor-Tabelle (z. B. Creality, SimplyPrint, CFTAG).
                     ESP_LOGI("spoolman", "Vendor-Info: CFS vendor_id '%s', Spoolman-Hersteller '%s' (noch kein Abgleich)",
                              cfs_vendor_id.c_str(), vendor.c_str());
-                    ESP_LOGI("spoolman", "Gelesene CFS-Seriennummer: '%s'", cfs_serial_number.c_str());
-
                     // HUFI: Table-based mapping of CFS material IDs to accepted Spoolman material names.
                     struct MaterialMapping {
                       const char *cfs_id;
@@ -286,19 +283,6 @@ script:
                     const bool current_tag = id(current_tag_uid) == uid;
                     id(spool_data_match_ok) = all_checks_match && valid_spool_id && current_tag;
 
-                    std::string expected_serial;
-                    if (valid_spool_id) {
-                      expected_serial = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
-                    }
-                    id(serial_number_ok) = valid_spool_id &&
-                                           cfs_serial_number == expected_serial;
-
-                    if (!id(serial_number_ok)) {
-                      ESP_LOGW("spoolman", "Seriennummer stimmt nicht: CFS '%s', erwartet '%s'",
-                               cfs_serial_number.c_str(), expected_serial.c_str());
-                    } else {
-                      ESP_LOGI("spoolman", "Seriennummer OK: %s", expected_serial.c_str());
-                    }
                     id(set_spool_state)->execute(uid, info, name, spool_id_text);
                   } else {
                     id(spool_data_match_ok) = false;
@@ -348,6 +332,41 @@ script:
                         id: set_page_error
                         message: "Spoolman nicht erreichbar!"
                     - script.stop: lookup_spool
+
+  # SN validation is deliberately performed only after the weight was booked.
+  - id: check_spool_serial
+    then:
+      - lambda: |-
+          const std::string spool_id_text = id(spool_id).state;
+          const std::string actual_serial = id(my_pn532).get_cfs_serial_number();
+          bool valid_id = !spool_id_text.empty() && spool_id_text.size() <= 6;
+          for (char ch : spool_id_text) {
+            if (ch < '0' || ch > '9') valid_id = false;
+          }
+          if (valid_id) {
+            const std::string expected_serial = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
+            id(serial_number_ok) = actual_serial == expected_serial;
+            if (id(serial_number_ok)) {
+              ESP_LOGI("spoolman", "Seriennummer OK: %s", expected_serial.c_str());
+            } else {
+              ESP_LOGW("spoolman", "Seriennummer stimmt nicht: CFS '%s', erwartet '%s'",
+                       actual_serial.c_str(), expected_serial.c_str());
+            }
+          } else {
+            id(serial_number_ok) = false;
+            ESP_LOGE("spoolman", "Ungültige Spoolman-ID für SN-Prüfung: %s", spool_id_text.c_str());
+          }
+      - if:
+          condition:
+            lambda: 'return id(serial_number_ok);'
+          then:
+            - script.execute:
+                id: set_page_finish
+                message: "Gewicht gespeichert!"
+          else:
+            - script.execute:
+                id: set_page_error
+                message: "SN stimmt nicht!"
 
   # Write the serial only as an explicit user action on the SN error page.
   - id: write_spool_serial
@@ -463,17 +482,7 @@ script:
                                 - logger.log:
                                     format: "Gewicht (%.0f g) erfolgreich an Spoolman gemeldet!"
                                     args: ['id(scale).state']
-                                - if:
-                                    condition:
-                                      lambda: 'return id(serial_number_ok);'
-                                    then:
-                                      - script.execute:
-                                          id: set_page_finish
-                                          message: "Gewicht gespeichert!"
-                                    else:
-                                      - script.execute:
-                                          id: set_page_error
-                                          message: "SN stimmt nicht!"
+                                - script.execute: check_spool_serial
                               else:
                                 - logger.log:
                                     level: ERROR

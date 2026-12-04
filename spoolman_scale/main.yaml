@@ -68,7 +68,7 @@ interval:
           if (id(weight_present) || id(tag_present) || id(idle_timer) <= 0) return;
           id(idle_timer)--;
           if (id(idle_timer) == 0) {
-            ESP_LOGI("idle", "Fünf Minuten Inaktivität: Display wird ausgeschaltet.");
+            ESP_LOGI("idle", "Inaktivität: Display wird ausgeschaltet.");
             id(my_display).turn_off();
           }
 
@@ -219,15 +219,6 @@ display:
           it.printf(64, 7, id(font_medium), TextAlign::CENTER, "%.0f gr", id(scale).state);
           it.printf(64, 25, id(font_small), TextAlign::CENTER, "%s", id(spool_info).state.c_str());
           it.printf(64, 40, id(font_small), TextAlign::CENTER, "%s", id(spool_name).state.c_str());
-          if (!id(spool_id).state.empty()) {
-            const std::string spool_id_text = id(spool_id).state;
-            if (id(serial_number_ok)) {
-              const std::string padded = std::string(6 - spool_id_text.size(), '0') + spool_id_text;
-              it.printf(64, 56, id(font_small), TextAlign::CENTER, "SN: %s", padded.c_str());
-            } else {
-              it.printf(64, 56, id(font_small), TextAlign::CENTER, "SN: Fehler!");
-            }
-          }
       - id: page_finish
         lambda: |-
           it.printf(64, 7, id(font_medium), TextAlign::CENTER, "Erfolgreich!");

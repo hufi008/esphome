@@ -1,11 +1,11 @@
-# Home Assistant package for Voice Satellite Music Assistant integration.
+# Home Assistant package for Voice Satellite Music Assistant metadata.
 #
-# The Music Assistant entity ID is discovered dynamically through active_queue.
-# Only the stable ESPHome player entity is used as the lookup key.
+# Music Assistant players are discovered through their active_queue attribute.
+# The queue entity identifies the ESPHome device; its metadata text entities
+# are discovered dynamically through the HA device registry.
 #
-# If the ESPHome device is renamed, update the anchor entity ID in this file.
-# If the three ESPHome text entity IDs differ in your HA instance, adjust only
-# the corresponding text.set_value targets below.
+# The three ESPHome text entities are identified by their configured icons:
+# mdi:album, mdi:music and mdi:account-music.
 
 automation:
   - id: voice_satellite_music_metadata
@@ -24,24 +24,12 @@ automation:
           {% else %}
             {% set old_state = trigger.event.data.old_state %}
             {% set new_state = trigger.event.data.new_state %}
-            {% set target = 'media_player.voice_satellite_1_music_player' %}
-            {% set matches = (
-              (new_state is not none
-                and new_state.entity_id.startswith('media_player.')
-                and new_state.attributes.get('active_queue') == target)
-              or
-              (old_state is not none
-                and old_state.entity_id.startswith('media_player.')
-                and old_state.attributes.get('active_queue') == target)
-            ) %}
-            {% set changed = (
-              old_state is none or new_state is none
-              or new_state.attributes.get('active_queue') != old_state.attributes.get('active_queue')
-              or new_state.attributes.get('media_album_name') != old_state.attributes.get('media_album_name')
-              or new_state.attributes.get('media_title') != old_state.attributes.get('media_title')
-              or new_state.attributes.get('media_artist') != old_state.attributes.get('media_artist')
-            ) %}
-            {{ matches and changed }}
+            {% set ma_state = new_state if new_state is not none and new_state.attributes.get('active_queue') else old_state %}
+            {% set queue = ma_state.attributes.get('active_queue', '') if ma_state is not none else '' %}
+            {{ ma_state is not none
+              and ma_state.entity_id.startswith('media_player.')
+              and queue is string
+              and queue.startswith('media_player.') }}
           {% endif %}
     action:
       - if:
@@ -51,75 +39,114 @@ automation:
           - delay: "00:00:10"
 
       - variables:
-          ma_entity: >-
-            {% set ns = namespace(entity='') %}
-            {% for player in states.media_player %}
-              {% if not ns.entity and player.attributes.get('active_queue') == 'media_player.voice_satellite_1_music_player' and player.attributes.get('mass_player_type') == 'player' %}
-                {% set ns.entity = player.entity_id %}
-              {% endif %}
-            {% endfor %}
-            {{ ns.entity | trim }}
-          ma_candidates: >-
-            {% set ns = namespace(items=[]) %}
-            {% for player in states.media_player %}
-              {% if player.attributes.get('active_queue') == 'media_player.voice_satellite_1_music_player' %}
-                {% set ns.items = ns.items + [player.entity_id ~ ' (mass_player_type=' ~ (player.attributes.get('mass_player_type', 'missing') | string) ~ ')'] %}
-              {% endif %}
-            {% endfor %}
-            {{ ns.items | join(', ') if ns.items else 'none' }}
+          ma_entities: >-
+            {% if trigger.platform == 'homeassistant' %}
+              {% set ns = namespace(entities=[]) %}
+              {% for player in states.media_player %}
+                {% if player.attributes.get('active_queue') is string
+                  and player.attributes.get('active_queue', '').startswith('media_player.') %}
+                  {% set ns.entities = ns.entities + [player.entity_id] %}
+                {% endif %}
+              {% endfor %}
+              {{ ns.entities }}
+            {% else %}
+              {% set old_state = trigger.event.data.old_state %}
+              {% set new_state = trigger.event.data.new_state %}
+              {% set ma_state = new_state if new_state is not none and new_state.attributes.get('active_queue') else old_state %}
+              {{ [ma_state.entity_id] if ma_state is not none else [] }}
+            {% endif %}
 
-      - if:
-          - condition: template
-            value_template: "{{ ma_entity | trim | length > 0 }}"
-        then:
-          - service: system_log.write
-            data:
-              level: info
-              logger: voice_satellite.music_metadata
-              message: >-
-                Metadata sync found {{ ma_entity | trim }}.
-                Album="{{ state_attr(ma_entity | trim, 'media_album_name') or '' }}",
-                title="{{ state_attr(ma_entity | trim, 'media_title') or '' }}",
-                artist="{{ state_attr(ma_entity | trim, 'media_artist') or '' }}".
-          - service: text.set_value
-            target:
-              entity_id: text.voice_satellite_1_music_album
-            data:
-              value: "{{ state_attr(ma_entity | trim, 'media_album_name') or '' }}"
-          - service: text.set_value
-            target:
-              entity_id: text.voice_satellite_1_music_title
-            data:
-              value: "{{ state_attr(ma_entity | trim, 'media_title') or '' }}"
-          - service: text.set_value
-            target:
-              entity_id: text.voice_satellite_1_music_artist
-            data:
-              value: "{{ state_attr(ma_entity | trim, 'media_artist') or '' }}"
-        else:
-          - service: system_log.write
-            data:
-              level: warning
-              logger: voice_satellite.music_metadata
-              message: >-
-                Metadata sync could not find a Music Assistant player for
-                active_queue=media_player.voice_satellite_1_music_player.
-                Matching candidates: {{ ma_candidates }}.
-          - service: text.set_value
-            target:
-              entity_id: text.voice_satellite_1_music_album
-            data:
-              value: ""
-          - service: text.set_value
-            target:
-              entity_id: text.voice_satellite_1_music_title
-            data:
-              value: ""
-          - service: text.set_value
-            target:
-              entity_id: text.voice_satellite_1_music_artist
-            data:
-              value: ""
+      - repeat:
+          for_each: "{{ ma_entities }}"
+          sequence:
+            - variables:
+                queue_entity: >-
+                  {{ state_attr(repeat.item, 'active_queue')
+                    or (
+                      trigger.event.data.old_state.attributes.get('active_queue', '')
+                      if trigger.platform == 'event'
+                        and trigger.event.data.old_state is not none
+                        and trigger.event.data.old_state.entity_id == repeat.item
+                      else ''
+                    ) }}
+                satellite_device: >-
+                  {{ device_id(queue_entity) if queue_entity else '' }}
+                album_entity: >-
+                  {% set ns = namespace(entity='') %}
+                  {% if satellite_device %}
+                    {% for entity in device_entities(satellite_device) %}
+                      {% if not ns.entity and state_attr(entity, 'icon') == 'mdi:album' %}
+                        {% set ns.entity = entity %}
+                      {% endif %}
+                    {% endfor %}
+                  {% endif %}
+                  {{ ns.entity }}
+                title_entity: >-
+                  {% set ns = namespace(entity='') %}
+                  {% if satellite_device %}
+                    {% for entity in device_entities(satellite_device) %}
+                      {% if not ns.entity and state_attr(entity, 'icon') == 'mdi:music' %}
+                        {% set ns.entity = entity %}
+                      {% endif %}
+                    {% endfor %}
+                  {% endif %}
+                  {{ ns.entity }}
+                artist_entity: >-
+                  {% set ns = namespace(entity='') %}
+                  {% if satellite_device %}
+                    {% for entity in device_entities(satellite_device) %}
+                      {% if not ns.entity and state_attr(entity, 'icon') == 'mdi:account-music' %}
+                        {% set ns.entity = entity %}
+                      {% endif %}
+                    {% endfor %}
+                  {% endif %}
+                  {{ ns.entity }}
+
+            - if:
+                - condition: template
+                  value_template: >-
+                    {{ satellite_device | trim | length > 0
+                      and album_entity | trim | length > 0
+                      and title_entity | trim | length > 0
+                      and artist_entity | trim | length > 0 }}
+              then:
+                - service: system_log.write
+                  data:
+                    level: info
+                    logger: voice_satellite.music_metadata
+                    message: >-
+                      Metadata sync from {{ repeat.item }} to device
+                      {{ satellite_device }}.
+                      Album="{{ state_attr(repeat.item, 'media_album_name') or '' }}",
+                      title="{{ state_attr(repeat.item, 'media_title') or '' }}",
+                      artist="{{ state_attr(repeat.item, 'media_artist') or '' }}".
+                - service: text.set_value
+                  target:
+                    entity_id: "{{ album_entity | trim }}"
+                  data:
+                    value: "{{ state_attr(repeat.item, 'media_album_name') or '' }}"
+                - service: text.set_value
+                  target:
+                    entity_id: "{{ title_entity | trim }}"
+                  data:
+                    value: "{{ state_attr(repeat.item, 'media_title') or '' }}"
+                - service: text.set_value
+                  target:
+                    entity_id: "{{ artist_entity | trim }}"
+                  data:
+                    value: "{{ state_attr(repeat.item, 'media_artist') or '' }}"
+              else:
+                - service: system_log.write
+                  data:
+                    level: warning
+                    logger: voice_satellite.music_metadata
+                    message: >-
+                      Metadata sync skipped for {{ repeat.item }}.
+                      active_queue="{{ queue_entity }}",
+                      device="{{ satellite_device }}",
+                      album_entity="{{ album_entity }}",
+                      title_entity="{{ title_entity }}",
+                      artist_entity="{{ artist_entity }}".
 
 script:
   voice_satellite_music_toggle:

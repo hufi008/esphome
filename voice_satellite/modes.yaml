@@ -4,7 +4,7 @@
 # Die Setter synchronisieren die HA-Debug-Selects und aktualisieren Display und LEDs.
 
 globals:
-  - id: my_boot_complete
+  - id: my_boot_blocked
     type: bool
     restore_value: no
     initial_value: 'false'
@@ -36,7 +36,7 @@ select:
       - PAUSE
       - SHUTDOWN
     initial_option: BOOT
-    optimistic: true
+    optimistic: false
     set_action:
       - lambda: |-
           ContentMode mode;
@@ -56,7 +56,7 @@ select:
       - THINK
       - ANNOUNCE
     initial_option: NONE
-    optimistic: true
+    optimistic: false
     set_action:
       - lambda: |-
           AssistMode mode;
@@ -76,7 +76,7 @@ select:
       - ERROR
       - ALARM
     initial_option: NONE
-    optimistic: true
+    optimistic: false
     set_action:
       - lambda: |-
           OverlayMode mode;
@@ -91,34 +91,50 @@ script:
     parameters:
       mode: ContentMode
     then:
-      - lambda: |-
-          const char *mode_name = content_mode_to_string(mode);
-          if (mode_name == nullptr) {
-            ESP_LOGW("modes", "Invalid content mode");
-            return;
-          }
-          id(my_content_mode) = mode;
-          id(my_content_mode_select).publish_state(mode_name);
-          ESP_LOGD("modes", "content_mode=%s", mode_name);
-      - script.execute: update_content
-      - script.execute: update_symbols
-      - script.execute: update_ledstrip
+      - if:
+          condition:
+            lambda: return !id(my_boot_blocked);
+          then:
+            - lambda: |-
+                const char *mode_name = content_mode_to_string(mode);
+                if (mode_name == nullptr) {
+                  ESP_LOGW("modes", "Invalid content mode");
+                  return;
+                }
+                id(my_content_mode) = mode;
+                id(my_content_mode_select).publish_state(mode_name);
+                ESP_LOGD("modes", "content_mode=%s", mode_name);
+            - script.execute: update_content
+            - script.execute: update_symbols
+            - script.execute: update_ledstrip
+          else:
+            - lambda: |-
+                ESP_LOGD("modes", "Ignoring content mode '%s' during boot",
+                         content_mode_to_string(mode));
 
   - id: set_assist_mode
     parameters:
       mode: AssistMode
     then:
-      - lambda: |-
-          const char *mode_name = assist_mode_to_string(mode);
-          if (mode_name == nullptr) {
-            ESP_LOGW("modes", "Invalid assist mode");
-            return;
-          }
-          id(my_assist_mode) = mode;
-          id(my_assist_mode_select).publish_state(mode_name);
-          ESP_LOGD("modes", "assist_mode=%s", mode_name);
-      - script.execute: update_content
-      - script.execute: update_ledstrip
+      - if:
+          condition:
+            lambda: return !id(my_boot_blocked);
+          then:
+            - lambda: |-
+                const char *mode_name = assist_mode_to_string(mode);
+                if (mode_name == nullptr) {
+                  ESP_LOGW("modes", "Invalid assist mode");
+                  return;
+                }
+                id(my_assist_mode) = mode;
+                id(my_assist_mode_select).publish_state(mode_name);
+                ESP_LOGD("modes", "assist_mode=%s", mode_name);
+            - script.execute: update_content
+            - script.execute: update_ledstrip
+          else:
+            - lambda: |-
+                ESP_LOGD("modes", "Ignoring assist mode '%s' during boot",
+                         assist_mode_to_string(mode));
 
   - id: set_overlay_mode
     parameters:
@@ -126,7 +142,7 @@ script:
     then:
       - if:
           condition:
-            lambda: return id(my_boot_complete) || mode == OverlayMode::NONE;
+            lambda: return !id(my_boot_blocked);
           then:
             - lambda: |-
                 const char *mode_name = overlay_mode_to_string(mode);

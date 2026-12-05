@@ -11,21 +11,22 @@ logger:
     i2s_audio.speaker: WARN
     ring_buffer: WARN
 
-# The first time synchronization ends the boot screen.
-# The info page updater takes over the display afterwards.
+# The first time synchronization releases the UI boot lock.
+# The normal idle/info display takes over afterwards.
 time:
   - id: !extend my_esptime
     on_time_sync:
       - lambda: |-
           id(my_info_page_initialized) = false;
           id(my_info_page_elapsed) = 0;
+          id(my_boot_blocked) = false;
+          ESP_LOGI("boot", "UI boot lock released");
           id(set_content_mode).execute(ContentMode::IDLE);
-          id(my_boot_complete) = true;
 
 esphome:
   project:
     name: "hufi.voice_satellite"
-    version: "1.0.5"
+    version: "1.0.6"
   includes:
     - ../voice_satellite/modes.h
     - "<modes.h>"
@@ -34,9 +35,16 @@ esphome:
   on_boot:
     - priority: 250
       then:
-        - script.execute: update_symbols
-        - script.execute: update_content
-        - script.execute: update_ledstrip
+        # Render the boot page completely before locking all mode changes.
+        - lambda: |-
+            id(set_content_mode).execute(ContentMode::BOOT);
+        - script.wait: set_content_mode
+        - script.wait: update_content
+        - script.wait: update_symbols
+        - script.wait: update_ledstrip
+        - lambda: |-
+            id(my_boot_blocked) = true;
+            ESP_LOGI("boot", "UI boot lock enabled");
     - priority: 250
       then:
         - script.execute: register_info_screens

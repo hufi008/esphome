@@ -20,6 +20,7 @@ time:
           id(my_info_page_initialized) = false;
           id(my_info_page_elapsed) = 0;
           id(set_content_mode).execute(ContentMode::IDLE);
+          id(my_boot_complete) = true;
 
 esphome:
   project:

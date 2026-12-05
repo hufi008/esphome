@@ -19,10 +19,12 @@ binary_sensor:
               condition:
                 voice_assistant.is_running:
               then:
-                - lambda: ESP_LOGI("buttons", "Voice Assistant: stop requested");
+                - lambda: |-
+                    ESP_LOGI("buttons", "Voice Assistant: stop requested");
                 - voice_assistant.stop:
               else:
-                - lambda: ESP_LOGI("buttons", "Voice Assistant: start requested");
+                - lambda: |-
+                    ESP_LOGI("buttons", "Voice Assistant: start requested");
                 - micro_wake_word.stop:
                 - delay: 100ms
                 - voice_assistant.start:
@@ -103,7 +105,8 @@ binary_sensor:
               condition:
                 microphone.is_muted: my_microphone
               then:
-                - lambda: ESP_LOGI("buttons", "Microphone: unmute requested");
+                - lambda: |-
+                    ESP_LOGI("buttons", "Microphone: unmute requested");
                 - microphone.unmute: my_microphone
                 - script.execute: update_symbols
                 - if:
@@ -113,7 +116,8 @@ binary_sensor:
                     then:
                       - micro_wake_word.start:
               else:
-                - lambda: ESP_LOGI("buttons", "Microphone: mute requested");
+                - lambda: |-
+                    ESP_LOGI("buttons", "Microphone: mute requested");
                 - microphone.mute: my_microphone
                 - micro_wake_word.stop:
                 - script.execute: update_symbols

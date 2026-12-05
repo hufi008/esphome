@@ -372,7 +372,7 @@ script:
       - if:
           condition:
             lambda: |-
-              return !id(serial_number_ok) && !id(finish_msg).empty() &&
+              return !id(serial_number_ok) && (!id(finish_msg).empty() || id(error_msg) == "SN nicht geschrieben!") &&
                      id(spool_data_match_ok) && id(tag_present) &&
                      !id(current_tag_uid).empty() && !id(spool_id).state.empty();
           then:

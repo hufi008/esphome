@@ -194,6 +194,11 @@ audio_file:
 # Bildressourcen für Statuszeile und Anzeige
 image:
   - platform: file
+    file: mdi:wifi-plus
+    id: my_symbol_wifi_ap
+    type: binary
+    resize: 16x16
+  - platform: file
     file: mdi:wifi-strength-1
     id: my_symbol_wifi_1
     type: binary

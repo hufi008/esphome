@@ -210,30 +210,36 @@ media_player:
 # The wrapper entity is the ESPHome music player entity with the suffix "_2".
 text_sensor:
   - platform: homeassistant
-    id: my_music_content_id
+    id: my_music_content_id_source
     entity_id: ${media_player_entity_id}_2
     attribute: media_content_id
   - platform: homeassistant
-    id: my_music_title
+    id: my_music_title_source
     entity_id: ${media_player_entity_id}_2
     attribute: media_title
     on_value:
       then:
-        - script.execute: update_content
+        - text.set:
+            id: my_music_title
+            value: !lambda 'return x;'
   - platform: homeassistant
-    id: my_music_artist
+    id: my_music_artist_source
     entity_id: ${media_player_entity_id}_2
     attribute: media_artist
     on_value:
       then:
-        - script.execute: update_content
+        - text.set:
+            id: my_music_artist
+            value: !lambda 'return x;'
   - platform: homeassistant
-    id: my_music_album
+    id: my_music_album_source
     entity_id: ${media_player_entity_id}_2
     attribute: media_album_name
     on_value:
       then:
-        - script.execute: update_content
+        - text.set:
+            id: my_music_album
+            value: !lambda 'return x;'
 
 # Unterstützte Audioformate und fest eingebundene Sounddateien
 audio:

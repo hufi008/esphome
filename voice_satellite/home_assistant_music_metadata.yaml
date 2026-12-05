@@ -25,7 +25,7 @@ automation:
             {% set old_state = trigger.event.data.old_state %}
             {% set new_state = trigger.event.data.new_state %}
             {% set target = 'media_player.voice_satellite_1_music_player' %}
-            {{
+            {% set matches = (
               (new_state is not none
                 and new_state.entity_id.startswith('media_player.')
                 and new_state.attributes.get('active_queue') == target)
@@ -33,7 +33,15 @@ automation:
               (old_state is not none
                 and old_state.entity_id.startswith('media_player.')
                 and old_state.attributes.get('active_queue') == target)
-            }}
+            ) %}
+            {% set changed = (
+              old_state is none or new_state is none
+              or new_state.attributes.get('active_queue') != old_state.attributes.get('active_queue')
+              or new_state.attributes.get('media_album_name') != old_state.attributes.get('media_album_name')
+              or new_state.attributes.get('media_title') != old_state.attributes.get('media_title')
+              or new_state.attributes.get('media_artist') != old_state.attributes.get('media_artist')
+            ) %}
+            {{ matches and changed }}
           {% endif %}
     action:
       - if:
@@ -46,7 +54,7 @@ automation:
           ma_entity: >-
             {% set ns = namespace(entity='') %}
             {% for player in states.media_player %}
-              {% if not ns.entity and player.attributes.get('active_queue') == 'media_player.voice_satellite_1_music_player' %}
+              {% if not ns.entity and player.attributes.get('active_queue') == 'media_player.voice_satellite_1_music_player' and player.attributes.get('mass_player_type') == 'player' %}
                 {% set ns.entity = player.entity_id %}
               {% endif %}
             {% endfor %}

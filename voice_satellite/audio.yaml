@@ -49,6 +49,31 @@ text:
           ESP_LOGD("music_metadata", "Artist metadata received");
       - script.execute: update_content
 
+switch:
+  # speaker_source has no native power state. This switch provides the
+  # logical player power control and keeps announcements on their own path.
+  - platform: template
+    id: my_music_player_power
+    name: "Music Player Power"
+    icon: mdi:power
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    turn_on_action:
+      - lambda: |-
+          ESP_LOGI("music_player", "Power on requested");
+    turn_off_action:
+      - lambda: |-
+          ESP_LOGI("music_player", "Power off requested");
+      - media_player.stop: my_music_player
+    on_turn_on:
+      - lambda: |-
+          ESP_LOGI("music_player", "Player powered on");
+      - script.execute: update_symbols
+    on_turn_off:
+      - lambda: |-
+          ESP_LOGI("music_player", "Player powered off");
+      - script.execute: update_symbols
+
 media_player:
   - id: !extend my_va_player
     on_volume:
@@ -75,9 +100,17 @@ media_player:
     on_state:
       - script.execute: update_symbols
     on_play:
-      - lambda: |-
-          ESP_LOGI("music_player", "Playback started");
-          id(set_content_mode).execute(ContentMode::PLAY);
+      - if:
+          condition:
+            switch.is_on: my_music_player_power
+          then:
+            - lambda: |-
+                ESP_LOGI("music_player", "Playback started");
+                id(set_content_mode).execute(ContentMode::PLAY);
+          else:
+            - lambda: |-
+                ESP_LOGW("music_player", "Playback rejected while player is powered off");
+            - media_player.stop: my_music_player;
     on_pause:
       - lambda: |-
           ESP_LOGI("music_player", "Playback paused");
@@ -89,16 +122,6 @@ media_player:
     on_announcement:
       - lambda: |-
           ESP_LOGI("music_player", "Announcement started");
-          id(update_symbols).execute();
-    on_turn_on:
-      - lambda: |-
-          ESP_LOGI("music_player", "Player powered on");
-          id(set_content_mode).execute(ContentMode::IDLE);
-          id(update_symbols).execute();
-    on_turn_off:
-      - lambda: |-
-          ESP_LOGI("music_player", "Player powered off");
-          id(set_content_mode).execute(ContentMode::IDLE);
           id(update_symbols).execute();
 
 script:

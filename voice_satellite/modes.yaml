@@ -4,6 +4,11 @@
 # Die Setter synchronisieren die HA-Debug-Selects und aktualisieren Display und LEDs.
 
 globals:
+  - id: my_boot_complete
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+
   - id: my_content_mode
     type: ContentMode
     restore_value: no

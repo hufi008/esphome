@@ -55,12 +55,13 @@ binary_sensor:
               ESP_LOGI("buttons", "Button 2: short press - play/pause");
               id(play_ui_sound).execute(id(my_snd_single_click));
           - homeassistant.action:
-              action: script.voice_satellite_music_toggle
-              data: {}
+              action: media_player.media_play_pause
+              data:
+                entity_id: ${media_player_entity_id}_2
               on_success:
-                - lambda: 'ESP_LOGI("buttons", "Music Assistant play/pause command sent");'
+                - lambda: 'ESP_LOGI("buttons", "Music Assistant play/pause OK");'
               on_error:
-                - lambda: 'ESP_LOGW("buttons", "Music Assistant play/pause command failed");'
+                - lambda: 'ESP_LOGW("buttons", "Music Assistant play/pause ERROR");'
       # Long press: Stop music playback.
       - timing:
           - ON for at least 1.0s
@@ -68,13 +69,14 @@ binary_sensor:
           - lambda: |-
               ESP_LOGI("buttons", "Button 2: long press - stop");
               id(play_ui_sound).execute(id(my_snd_long_click));
-          - homeassistant.action:
-              action: script.voice_satellite_music_stop
-              data: {}
+          - homeassistant.service:
+              service: media_player.media_stop
+              data:
+                entity_id: ${media_player_entity_id}_2
               on_success:
-                - lambda: 'ESP_LOGI("buttons", "Music Assistant stop command sent");'
+                - lambda: 'ESP_LOGI("buttons", "Music Assistant stop OK");'
               on_error:
-                - lambda: 'ESP_LOGW("buttons", "Music Assistant stop command failed");'
+                - lambda: 'ESP_LOGW("buttons", "Music Assistant stop ERROR");'
 
   - id: !extend my_button_3
     on_press:

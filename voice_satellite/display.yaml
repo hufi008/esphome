@@ -154,9 +154,28 @@ script:
             id(my_voice_assistant).get_api_connection() != nullptr ? id(my_symbol_va) :
             id(api_id).is_connected() ? id(my_symbol_api) : nullptr;
 
-          // Keep the existing speaker mute indicator until the music player is integrated.
-          id(my_status_symbols)[2] = id(my_va_player).is_muted() ?
-            id(my_symbol_mute) : id(my_symbol_mp_idle);
+          // The VA player is the master for the shared mute state.
+          if (id(my_va_player).is_muted()) {
+            id(my_status_symbols)[2] = id(my_symbol_mute);
+          } else {
+            switch (id(my_music_player).state) {
+              case media_player::MEDIA_PLAYER_STATE_ANNOUNCING:
+                id(my_status_symbols)[2] = id(my_symbol_mp_announce);
+                break;
+              case media_player::MEDIA_PLAYER_STATE_PLAYING:
+                id(my_status_symbols)[2] = id(my_symbol_mp_play);
+                break;
+              case media_player::MEDIA_PLAYER_STATE_PAUSED:
+                id(my_status_symbols)[2] = id(my_symbol_mp_pause);
+                break;
+              case media_player::MEDIA_PLAYER_STATE_OFF:
+                id(my_status_symbols)[2] = nullptr;
+                break;
+              default:
+                id(my_status_symbols)[2] = id(my_symbol_mp_idle);
+                break;
+            }
+          }
 
           id(my_status_symbols)[3] = nullptr;
       - component.update: my_display

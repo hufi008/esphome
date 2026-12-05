@@ -24,6 +24,9 @@ media_player:
           id(update_symbols).execute();
     on_state:
       - script.execute: update_symbols
+  - id: !extend my_music_player
+    on_state:
+      - script.execute: update_symbols
 
 script:
   - id: play_ui_sound

@@ -28,32 +28,45 @@ binary_sensor:
                 - micro_wake_word.stop:
                 - delay: 100ms
                 - voice_assistant.start:
-      # Long press: Media player power (not implemented yet).
+      # Long press: Toggle music player power.
       - timing:
           - ON for at least 1.0s
         then:
           - lambda: |-
-              ESP_LOGI("buttons", "Button 1: long press");
+              ESP_LOGI("buttons", "Button 1: long press - toggle music player power");
               id(play_ui_sound).execute(id(my_snd_long_click));
+          - if:
+              condition:
+                media_player.is_off: my_music_player
+              then:
+                - lambda: |-
+                    ESP_LOGI("buttons", "Music player: power on requested");
+                - media_player.turn_on: my_music_player
+              else:
+                - lambda: |-
+                    ESP_LOGI("buttons", "Music player: power off requested");
+                - media_player.turn_off: my_music_player;
 
   - id: !extend my_button_2
     on_press:
       - lambda: id(play_ui_sound).execute(id(my_snd_click));
     on_multi_click:
-      # Short press: Play/Pause (media player control not implemented yet).
+      # Short press: Toggle music playback.
       - timing:
           - ON for at most 0.5s
         then:
           - lambda: |-
-              ESP_LOGI("buttons", "Button 2: short press (no action assigned)");
+              ESP_LOGI("buttons", "Button 2: short press - play/pause");
               id(play_ui_sound).execute(id(my_snd_single_click));
-      # Long press: Stop (media player control not implemented yet).
+          - media_player.toggle: my_music_player
+      # Long press: Stop music playback.
       - timing:
           - ON for at least 1.0s
         then:
           - lambda: |-
-              ESP_LOGI("buttons", "Button 2: long press (no action assigned)");
+              ESP_LOGI("buttons", "Button 2: long press - stop");
               id(play_ui_sound).execute(id(my_snd_long_click));
+          - media_player.stop: my_music_player;
 
   - id: !extend my_button_3
     on_press:

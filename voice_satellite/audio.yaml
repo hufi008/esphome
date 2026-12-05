@@ -8,11 +8,7 @@ media_player:
     on_volume:
       - lambda: |-
           ESP_LOGI("media_player", "Volume changed to %.0f%%", x * 100.0f);
-          if (id(my_boot_complete)) {
-            id(show_overlay).execute(OverlayMode::VOLUME);
-          } else {
-            ESP_LOGD("media_player", "Ignoring restored volume during boot");
-          }
+          id(show_overlay).execute(OverlayMode::VOLUME);
     on_mute:
       - lambda: |-
           ESP_LOGI("media_player", "Mute enabled");

@@ -41,7 +41,7 @@ binary_sensor:
               then:
                 - switch.turn_off: my_music_player_power
               else:
-                - switch.turn_on: my_music_player_power;
+                - switch.turn_on: my_music_player_power
 
   - id: !extend my_button_2
     on_press:

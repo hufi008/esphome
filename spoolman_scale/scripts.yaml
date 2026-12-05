@@ -541,27 +541,27 @@ script:
                                                 uid: !lambda 'return uid;'
                                                 spoolman_spool_id: !lambda 'return spoolman_spool_id;'
                                           else:
-                                          - logger.log:
-                                              level: ERROR
-                                              format: "Spoolman-Fehler beim Speichern: HTTP %d"
-                                              args: ['response->status_code']
-                                          - script.execute:
-                                              id: set_page_error
-                                              message: "Spoolman-API-Fehler!"
-                                          - script.stop: measure_and_send
-                          on_error:
-                            then:
-                              - if:
-                                  condition:
-                                    lambda: 'return id(current_tag_uid) == uid && id(spool_id).state == spoolman_spool_id && id(tag_present);'
-                                  then:
-                                    - logger.log:
-                                        level: ERROR
-                                        format: "HTTP-Verbindungsfehler beim Senden!"
-                                    - script.execute:
-                                        id: set_page_error
-                                        message: "Spoolman offline!"
-                                    - script.stop: measure_and_send
+                                            - logger.log:
+                                                level: ERROR
+                                                format: "Spoolman-Fehler beim Speichern: HTTP %d"
+                                                args: ['response->status_code']
+                                            - script.execute:
+                                                id: set_page_error
+                                                message: "Spoolman-API-Fehler!"
+                                            - script.stop: measure_and_send
+                            on_error:
+                              then:
+                                - if:
+                                    condition:
+                                      lambda: 'return id(current_tag_uid) == uid && id(spool_id).state == spoolman_spool_id && id(tag_present);'
+                                    then:
+                                      - logger.log:
+                                          level: ERROR
+                                          format: "HTTP-Verbindungsfehler beim Senden!"
+                                      - script.execute:
+                                          id: set_page_error
+                                          message: "Spoolman offline!"
+                                      - script.stop: measure_and_send
                       else:
                         - lambda: |-
                             const float delta_g = std::abs(id(scale).state - id(spoolman_total_weight));

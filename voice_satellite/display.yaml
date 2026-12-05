@@ -157,13 +157,8 @@ script:
             id(my_voice_assistant_connected) ? id(my_symbol_va) :
             id(api_id).is_connected() ? id(my_symbol_api) : nullptr;
 
-          id(my_status_symbols)[2] =
-            id(my_va_player).is_muted() ? id(my_symbol_mute) :
-            id(my_va_player).state == media_player::MEDIA_PLAYER_STATE_ANNOUNCING ? id(my_symbol_mp_announce) :
-            id(my_content_mode) == ContentMode::PLAY ? id(my_symbol_mp_play) :
-            id(my_content_mode) == ContentMode::PAUSE ? id(my_symbol_mp_pause) :
-            id(my_va_player).state == media_player::MEDIA_PLAYER_STATE_IDLE ? id(my_symbol_mp_idle) :
-            nullptr;
+          // Reserved for the music player. VA playback and UI sounds must not affect it.
+          id(my_status_symbols)[2] = id(my_symbol_mp_idle);
 
           id(my_status_symbols)[3] = nullptr;
       - component.update: my_display
@@ -242,7 +237,23 @@ script:
                         id(display_message3) = id(my_timer_message3);
                       } else {
                         id(my_display_title) = "INFO";
-                        id(my_info_page_initialized) = false;
+                        id(my_info_page_show_progress) = false;
+
+                        const size_t count = id(my_idle_updater_scripts).size();
+                        if (count > 0) {
+                          id(my_idle_updater_index) %= count;
+                          id(my_idle_updater_scripts)[id(my_idle_updater_index)]();
+                          id(my_info_page_initialized) = true;
+
+                          const uint32_t duration = (uint32_t) id(my_page_info_duration).state;
+                          if (duration > 0) {
+                            id(my_info_page_progress) =
+                                (float) id(my_info_page_elapsed) / (float) duration;
+                            id(my_info_page_show_progress) = true;
+                          }
+                        } else {
+                          id(my_info_page_initialized) = false;
+                        }
                       }
                       break;
 

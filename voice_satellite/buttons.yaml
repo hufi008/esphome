@@ -37,15 +37,11 @@ binary_sensor:
               id(play_ui_sound).execute(id(my_snd_long_click));
           - if:
               condition:
-                media_player.is_off: my_music_player
+                switch.is_on: my_music_player_power
               then:
-                - lambda: |-
-                    ESP_LOGI("buttons", "Music player: power on requested");
-                - media_player.turn_on: my_music_player
+                - switch.turn_off: my_music_player_power
               else:
-                - lambda: |-
-                    ESP_LOGI("buttons", "Music player: power off requested");
-                - media_player.turn_off: my_music_player;
+                - switch.turn_on: my_music_player_power;
 
   - id: !extend my_button_2
     on_press:

@@ -1,0 +1,87 @@
+# Home Assistant automation for Voice Satellite Music Assistant metadata.
+#
+# The Music Assistant entity ID is discovered dynamically through active_queue.
+# Only the stable ESPHome player entity is used as the lookup key.
+#
+# Add this automation to Home Assistant. If your ESPHome text entities received
+# different entity IDs, adjust only the three text.* targets below.
+
+- id: voice_satellite_music_metadata
+  alias: Voice Satellite - Music Assistant metadata
+  mode: restart
+  trigger:
+    - platform: event
+      event_type: state_changed
+    - platform: homeassistant
+      event: start
+  condition:
+    - condition: template
+      value_template: >-
+        {% if trigger.platform == 'homeassistant' %}
+          true
+        {% else %}
+          {% set old_state = trigger.event.data.old_state %}
+          {% set new_state = trigger.event.data.new_state %}
+          {% set target = 'media_player.voice_satellite_1_music_player' %}
+          {{
+            (new_state is not none
+              and new_state.entity_id.startswith('media_player.')
+              and new_state.attributes.get('active_queue') == target)
+            or
+            (old_state is not none
+              and old_state.entity_id.startswith('media_player.')
+              and old_state.attributes.get('active_queue') == target)
+          }}
+        {% endif %}
+  action:
+    - if:
+        - condition: template
+          value_template: "{{ trigger.platform == 'homeassistant' }}"
+      then:
+        - delay: "00:00:10"
+
+    - variables:
+        ma_entity: >-
+          {% set ns = namespace(entity='') %}
+          {% for player in states.media_player %}
+            {% if not ns.entity and player.attributes.get('active_queue') == 'media_player.voice_satellite_1_music_player' %}
+              {% set ns.entity = player.entity_id %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.entity }}
+
+    - if:
+        - condition: template
+          value_template: "{{ ma_entity | length > 0 }}"
+      then:
+        - service: text.set_value
+          target:
+            entity_id: text.voice_satellite_1_music_album
+          data:
+            value: "{{ state_attr(ma_entity, 'media_album_name') or '' }}"
+        - service: text.set_value
+          target:
+            entity_id: text.voice_satellite_1_music_title
+          data:
+            value: "{{ state_attr(ma_entity, 'media_title') or '' }}"
+        - service: text.set_value
+          target:
+            entity_id: text.voice_satellite_1_music_artist
+          data:
+            value: "{{ state_attr(ma_entity, 'media_artist') or '' }}"
+      else:
+        - service: text.set_value
+          target:
+            entity_id: text.voice_satellite_1_music_album
+          data:
+            value: ""
+        - service: text.set_value
+          target:
+            entity_id: text.voice_satellite_1_music_title
+          data:
+            value: ""
+        - service: text.set_value
+          target:
+            entity_id: text.voice_satellite_1_music_artist
+          data:
+            value: ""

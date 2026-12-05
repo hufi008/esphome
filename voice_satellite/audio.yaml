@@ -64,6 +64,9 @@ switch:
     turn_off_action:
       - lambda: |-
           ESP_LOGI("music_player", "Power off requested");
+      - homeassistant.action:
+          action: script.voice_satellite_music_stop
+          data: {}
       - media_player.stop: my_music_player
     on_turn_on:
       - lambda: |-

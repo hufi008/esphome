@@ -59,11 +59,28 @@ automation:
               {% endif %}
             {% endfor %}
             {{ ns.entity | trim }}
+          ma_candidates: >-
+            {% set ns = namespace(items=[]) %}
+            {% for player in states.media_player %}
+              {% if player.attributes.get('active_queue') == 'media_player.voice_satellite_1_music_player' %}
+                {% set ns.items = ns.items + [player.entity_id ~ ' (mass_player_type=' ~ (player.attributes.get('mass_player_type', 'missing') | string) ~ ')'] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.items | join(', ') if ns.items else 'none' }}
 
       - if:
           - condition: template
             value_template: "{{ ma_entity | trim | length > 0 }}"
         then:
+          - service: system_log.write
+            data:
+              level: info
+              logger: voice_satellite.music_metadata
+              message: >-
+                Metadata sync found {{ ma_entity | trim }}.
+                Album="{{ state_attr(ma_entity | trim, 'media_album_name') or '' }}",
+                title="{{ state_attr(ma_entity | trim, 'media_title') or '' }}",
+                artist="{{ state_attr(ma_entity | trim, 'media_artist') or '' }}".
           - service: text.set_value
             target:
               entity_id: text.voice_satellite_1_music_album
@@ -80,6 +97,14 @@ automation:
             data:
               value: "{{ state_attr(ma_entity | trim, 'media_artist') or '' }}"
         else:
+          - service: system_log.write
+            data:
+              level: warning
+              logger: voice_satellite.music_metadata
+              message: >-
+                Metadata sync could not find a Music Assistant player for
+                active_queue=media_player.voice_satellite_1_music_player.
+                Matching candidates: {{ ma_candidates }}.
           - service: text.set_value
             target:
               entity_id: text.voice_satellite_1_music_album

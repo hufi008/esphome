@@ -15,7 +15,8 @@
 ### Audio
 
 - I²S-Audioausgang über MAX98357A-Verstärker.
-- Getrennte Pipelines für UI-Sounds und Voice-Assistant-Ansagen, die über Resampler und einen Mixer auf den gemeinsamen Lautsprecherausgang geführt werden.
+- Getrennte Pipelines für UI-Sounds, Voice-Assistant-Ansagen, Musik und Home-Assistant-Ansagen. Alle vier Pipelines werden über Resampler und einen Mixer auf den gemeinsamen Lautsprecherausgang geführt.
+- Music Assistant steuert den ESPHome Music Player; Titel, Interpret und Album werden dynamisch über eine Home-Assistant-Automation übergeben.
 - Lautstärkeregelung in 5-%-Schritten.
 - Lautsprecher-Mute und Volume-Anzeige auf dem Display.
 
@@ -37,12 +38,12 @@ Die vier Tasten unterscheiden zwischen kurzem und langem Druck.
 
 | Taste | Kurzer Druck (bis 0,5 s) | Langer Druck (ab 1 s) |
 |---|---|---|
-| 1 | Voice Assistant starten oder laufenden Vorgang stoppen | Noch ohne Funktion; für Media-Player-Power vorgesehen |
-| 2 | Noch ohne Funktion; Play/Pause für einen späteren Media Player vorgesehen | Noch ohne Funktion; Stop für einen späteren Media Player vorgesehen |
+| 1 | Voice Assistant starten oder laufenden Vorgang stoppen | Music Player ein-/ausschalten |
+| 2 | Music Player Play/Pause | Music Player Stop |
 | 3 | Lautstärke verringern | Lautsprecher stummschalten bzw. Stummschaltung aufheben |
 | 4 | Lautstärke erhöhen | Mikrofon stummschalten bzw. Stummschaltung aufheben |
 
-Die Media-Player-Steuerung über Taste 1 (lang) und Taste 2 ist in dieser Version noch nicht implementiert.
+Die Player-Bedienung erfolgt direkt über den ESPHome-Music-Player. Die Metadaten-Automation liegt unter `voice_satellite/home_assistant_music_metadata.yaml`.
 
 ## Hardware
 
@@ -80,6 +81,8 @@ Die genaue Verdrahtung der Verstärker, Mikrofone und Tasten muss zum verwendete
 ## Home Assistant und Konfiguration
 
 Das Gerät benötigt eine funktionierende ESPHome-API-Verbindung zu Home Assistant sowie die dort konfigurierte Voice-Assistant-Integration.
+
+Für die Music-Assistant-Metadaten muss die Automation aus `voice_satellite/home_assistant_music_metadata.yaml` in Home Assistant eingerichtet werden. Sie sucht den Music-Assistant-Player anhand seines `active_queue`-Attributs. Die dynamisch erzeugte Entity-ID des MA-Players (z. B. mit einem angehängten `_2`) wird dabei nicht fest codiert. Als Zuordnung dient die Entity-ID des ESPHome-Players, auf den die MA-Queue zeigt. Die drei ESPHome-Textentitäten heißen standardmäßig `text.voice_satellite_1_music_album`, `text.voice_satellite_1_music_title` und `text.voice_satellite_1_music_artist`.
 
 Die Wetterseite verwendet standardmäßig die Entität:
 

@@ -59,10 +59,6 @@ globals:
   - id: my_status_symbols
     type: 'image::Image*[4]'
     initial_value: '{nullptr, nullptr, nullptr, nullptr}'
-  - id: my_voice_assistant_connected
-    type: bool
-    restore_value: no
-    initial_value: 'false'
 
   # Gemeinsamer Textpuffer für alle drei Display-Zeilen.
   - id: my_display_title
@@ -147,6 +143,7 @@ script:
     then:
       - lambda: |-
           id(my_status_symbols)[0] =
+            id(wifi_id).is_ap_active() ? id(my_symbol_wifi_ap) :
             !id(wifi_id).is_connected() ? nullptr :
             id(my_wifi_rssi).state > -55 ? id(my_symbol_wifi_4) :
             id(my_wifi_rssi).state > -65 ? id(my_symbol_wifi_3) :
@@ -154,7 +151,7 @@ script:
                                            id(my_symbol_wifi_1);
           id(my_status_symbols)[1] =
             id(my_microphone).get_mute_state() ? id(my_symbol_deaf) :
-            id(my_voice_assistant_connected) ? id(my_symbol_va) :
+            id(my_voice_assistant).get_api_connection() != nullptr ? id(my_symbol_va) :
             id(api_id).is_connected() ? id(my_symbol_api) : nullptr;
 
           // Reserved for the music player. VA playback and UI sounds must not affect it.

@@ -509,38 +509,38 @@ script:
                           return !id(spoolman_weight_known) ||
                                  std::abs(id(scale).state - id(spoolman_total_weight)) > ${weight_change_threshold}f;
                       then:
-                      - logger.log:
-                          format: "Messwert stabil: %.0f g"
-                          args: ['id(scale).state']
-                      - http_request.send:
-                          method: PUT
-                          url: !lambda |-
-                            return id(spoolman_url).state + "/api/v1/spool/" + spoolman_spool_id + "/measure";
-                          request_headers:
-                            Content-Type: "application/json"
-                          body: !lambda |-
-                            return "{\"weight\":" + to_string(id(scale).state) + "}";
-                          on_response:
-                            then:
-                              - if:
-                                  condition:
-                                    lambda: 'return id(current_tag_uid) == uid && id(spool_id).state == spoolman_spool_id && id(tag_present);'
-                                  then:
-                                    - if:
-                                        condition:
-                                          lambda: 'return response->status_code == 200;'
-                                        then:
-                                          - logger.log:
-                                              format: "Gewicht (%.0f g) erfolgreich an Spoolman gemeldet!"
-                                              args: ['id(scale).state']
-                                          - script.execute:
-                                              id: set_page_finish
-                                              message: "Gewicht gespeichert!"
-                                          - script.execute:
-                                              id: check_spool_serial
-                                              uid: !lambda 'return uid;'
-                                              spoolman_spool_id: !lambda 'return spoolman_spool_id;'
-                                        else:
+                        - logger.log:
+                            format: "Messwert stabil: %.0f g"
+                            args: ['id(scale).state']
+                        - http_request.send:
+                            method: PUT
+                            url: !lambda |-
+                              return id(spoolman_url).state + "/api/v1/spool/" + spoolman_spool_id + "/measure";
+                            request_headers:
+                              Content-Type: "application/json"
+                            body: !lambda |-
+                              return "{\"weight\":" + to_string(id(scale).state) + "}";
+                            on_response:
+                              then:
+                                - if:
+                                    condition:
+                                      lambda: 'return id(current_tag_uid) == uid && id(spool_id).state == spoolman_spool_id && id(tag_present);'
+                                    then:
+                                      - if:
+                                          condition:
+                                            lambda: 'return response->status_code == 200;'
+                                          then:
+                                            - logger.log:
+                                                format: "Gewicht (%.0f g) erfolgreich an Spoolman gemeldet!"
+                                                args: ['id(scale).state']
+                                            - script.execute:
+                                                id: set_page_finish
+                                                message: "Gewicht gespeichert!"
+                                            - script.execute:
+                                                id: check_spool_serial
+                                                uid: !lambda 'return uid;'
+                                                spoolman_spool_id: !lambda 'return spoolman_spool_id;'
+                                          else:
                                           - logger.log:
                                               level: ERROR
                                               format: "Spoolman-Fehler beim Speichern: HTTP %d"

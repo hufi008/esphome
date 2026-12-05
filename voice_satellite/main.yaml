@@ -24,7 +24,7 @@ time:
 esphome:
   project:
     name: "hufi.voice_satellite"
-    version: "1.0.1"
+    version: "1.0.2"
   includes:
     - ../voice_satellite/modes.h
     - "<modes.h>"

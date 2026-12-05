@@ -3,6 +3,52 @@
 # Audio hardware, audio files and audio pipeline are declared in hardware.yaml.
 # This file contains the functions that use these components.
 
+# Music Assistant metadata is pushed from Home Assistant through these text
+# entities. The HA automation discovers the MA player via its active_queue
+# attribute; the MA player's generated entity ID is never stored in ESPHome.
+text:
+  - platform: template
+    id: my_music_album
+    name: "Music Album"
+    entity_category: diagnostic
+    icon: mdi:album
+    mode: text
+    min_length: 0
+    max_length: 128
+    optimistic: true
+    set_action:
+      - lambda: |-
+          ESP_LOGD("music_metadata", "Album metadata received");
+      - script.execute: update_content
+
+  - platform: template
+    id: my_music_title
+    name: "Music Title"
+    entity_category: diagnostic
+    icon: mdi:music
+    mode: text
+    min_length: 0
+    max_length: 128
+    optimistic: true
+    set_action:
+      - lambda: |-
+          ESP_LOGD("music_metadata", "Title metadata received");
+      - script.execute: update_content
+
+  - platform: template
+    id: my_music_artist
+    name: "Music Artist"
+    entity_category: diagnostic
+    icon: mdi:account-music
+    mode: text
+    min_length: 0
+    max_length: 128
+    optimistic: true
+    set_action:
+      - lambda: |-
+          ESP_LOGD("music_metadata", "Artist metadata received");
+      - script.execute: update_content
+
 media_player:
   - id: !extend my_va_player
     on_volume:
@@ -24,9 +70,36 @@ media_player:
           id(update_symbols).execute();
     on_state:
       - script.execute: update_symbols
+
   - id: !extend my_music_player
     on_state:
       - script.execute: update_symbols
+    on_play:
+      - lambda: |-
+          ESP_LOGI("music_player", "Playback started");
+          id(set_content_mode).execute(ContentMode::PLAY);
+    on_pause:
+      - lambda: |-
+          ESP_LOGI("music_player", "Playback paused");
+          id(set_content_mode).execute(ContentMode::PAUSE);
+    on_idle:
+      - lambda: |-
+          ESP_LOGI("music_player", "Playback idle");
+          id(set_content_mode).execute(ContentMode::IDLE);
+    on_announcement:
+      - lambda: |-
+          ESP_LOGI("music_player", "Announcement started");
+          id(update_symbols).execute();
+    on_turn_on:
+      - lambda: |-
+          ESP_LOGI("music_player", "Player powered on");
+          id(set_content_mode).execute(ContentMode::IDLE);
+          id(update_symbols).execute();
+    on_turn_off:
+      - lambda: |-
+          ESP_LOGI("music_player", "Player powered off");
+          id(set_content_mode).execute(ContentMode::IDLE);
+          id(update_symbols).execute();
 
 script:
   - id: play_ui_sound

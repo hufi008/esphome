@@ -3,9 +3,8 @@
 # Audio hardware, audio files and audio pipeline are declared in hardware.yaml.
 # This file contains the functions that use these components.
 
-# Music Assistant metadata is pushed from Home Assistant through these text
-# entities. The HA automation discovers the MA player via its active_queue
-# attribute; the MA player's generated entity ID is never stored in ESPHome.
+# Music Assistant metadata is read from the predictable MA wrapper entity
+# in hardware.yaml and copied into these existing text entities.
 text:
   - platform: template
     id: my_music_album
@@ -64,9 +63,10 @@ switch:
     turn_off_action:
       - lambda: |-
           ESP_LOGI("music_player", "Power off requested");
-      - homeassistant.action:
-          action: script.voice_satellite_music_stop
-          data: {}
+      - homeassistant.service:
+          service: media_player.media_stop
+          data:
+            entity_id: ${media_player_entity_id}_2
       - media_player.stop: my_music_player
     on_turn_on:
       - lambda: |-

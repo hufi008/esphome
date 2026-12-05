@@ -361,12 +361,7 @@ script:
                   id(serial_number_ok) = false;
                   ESP_LOGE("spoolman", "Ungültige Spoolman-ID für SN-Prüfung: %s", spool_id_text.c_str());
                 }
-            - lambda: |-
-                if (id(serial_number_ok)) {
-                  id(serial_info) = "SN: " + actual_serial;
-                } else {
-                  id(serial_info) = "SN: Fehler!";
-                }
+                id(serial_info) = id(serial_number_ok) ? "SN: " + actual_serial : "SN: Fehler!";
                 ESP_LOGI("spoolman", "Seriennummer-Info für Erfolgsanzeige: %s", id(serial_info).c_str());
             - component.update: my_display
 

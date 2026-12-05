@@ -13,6 +13,7 @@ esphome:
 substitutions:
   idle_timeout: "30"
   tag_detection_timeout: "3s"
+  weight_change_threshold: "15.0"
 
 
 http_request:
@@ -64,6 +65,14 @@ globals:
     type: std::string
     restore_value: no
     initial_value: '""'
+  - id: spoolman_total_weight
+    type: float
+    restore_value: no
+    initial_value: '0.0'
+  - id: spoolman_weight_known
+    type: bool
+    restore_value: no
+    initial_value: 'false'
 
 # Inactivity countdown: runs only while neither weight nor an RFID tag is present.
 interval:

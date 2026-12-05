@@ -1,22 +1,3 @@
-# API-Verbindungsstatus: Symbol und Connect-/Disconnect-Sounds aktualisieren.
-# api_id ist bereits in der gemeinsamen Basis-Konfiguration deklariert.
-api:
-  on_client_connected:
-    - lambda: |-
-        // id(play_ui_sound).execute(id(my_snd_connect));
-    - script.execute: update_symbols
-  on_client_disconnected:
-    - lambda: |-
-        // id(play_ui_sound).execute(id(my_snd_disconnect));
-    - script.execute: update_symbols
-
-# WLAN-Verbindungsstatus: Symbol bei Connect und Disconnect neu bewerten.
-wifi:
-  on_connect:
-    - script.execute: update_symbols
-  on_disconnect:
-    - script.execute: update_symbols
-
 # Voice Satellite 1 – Info Screen und Display-Ausgabe
 #
 # Die Hardware-Komponenten werden in hardware.yaml deklariert und hier

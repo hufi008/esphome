@@ -9,6 +9,9 @@ media_player:
       - lambda: |-
           ESP_LOGI("media_player", "Volume changed to %.0f%%", x * 100.0f);
           id(show_overlay).execute(OverlayMode::VOLUME);
+    on_pause:
+      - lambda: |-
+          ESP_LOGE("media_player", "State changed to pause. Not allowed!");
     on_mute:
       - lambda: |-
           ESP_LOGI("media_player", "Mute enabled");

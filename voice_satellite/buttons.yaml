@@ -8,56 +8,70 @@ binary_sensor:
     on_press:
       - lambda: id(play_ui_sound).execute(id(my_snd_click));
     on_multi_click:
-      # Einfachklick: Voice Assistant starten oder stoppen.
+      # Short press: Start or stop the Voice Assistant.
       - timing:
           - ON for at most 0.5s
         then:
-          - lambda: id(play_ui_sound).execute(id(my_snd_single_click));
+          - lambda: |-
+              ESP_LOGI("buttons", "Button 1: short press");
+              id(play_ui_sound).execute(id(my_snd_single_click));
           - if:
               condition:
                 voice_assistant.is_running:
               then:
+                - lambda: ESP_LOGI("buttons", "Voice Assistant: stop requested");
                 - voice_assistant.stop:
               else:
+                - lambda: ESP_LOGI("buttons", "Voice Assistant: start requested");
                 - micro_wake_word.stop:
                 - delay: 100ms
                 - voice_assistant.start:
-      # Langer Klick: Media-Player-Power (noch nicht vorhanden).
+      # Long press: Media player power (not implemented yet).
       - timing:
           - ON for at least 1.0s
         then:
-          - lambda: id(play_ui_sound).execute(id(my_snd_long_click));
+          - lambda: |-
+              ESP_LOGI("buttons", "Button 1: long press");
+              id(play_ui_sound).execute(id(my_snd_long_click));
 
   - id: !extend my_button_2
     on_press:
       - lambda: id(play_ui_sound).execute(id(my_snd_click));
     on_multi_click:
-      # Einfachklick: Play/Pause (Media Player noch nicht vorhanden).
+      # Short press: Play/Pause (media player control not implemented yet).
       - timing:
           - ON for at most 0.5s
         then:
-          - lambda: id(play_ui_sound).execute(id(my_snd_single_click));
-      # Langer Klick: Stop (Media Player noch nicht vorhanden).
+          - lambda: |-
+              ESP_LOGI("buttons", "Button 2: short press (no action assigned)");
+              id(play_ui_sound).execute(id(my_snd_single_click));
+      # Long press: Stop (media player control not implemented yet).
       - timing:
           - ON for at least 1.0s
         then:
-          - lambda: id(play_ui_sound).execute(id(my_snd_long_click));
+          - lambda: |-
+              ESP_LOGI("buttons", "Button 2: long press (no action assigned)");
+              id(play_ui_sound).execute(id(my_snd_long_click));
 
   - id: !extend my_button_3
     on_press:
       - lambda: id(play_ui_sound).execute(id(my_snd_click));
     on_multi_click:
-      # Einfachklick: Lautstärke verringern.
+      # Short press: Decrease volume.
       - timing:
           - ON for at most 0.5s
         then:
-          - lambda: id(play_ui_sound).execute(id(my_snd_single_click));
+          - lambda: |-
+              ESP_LOGI("buttons", "Button 3: short press - volume down");
+              id(play_ui_sound).execute(id(my_snd_single_click));
           - media_player.volume_down: my_va_player
-      # Langer Klick: Lautsprecher stummschalten / freigeben.
+      # Long press: Toggle speaker mute.
       - timing:
           - ON for at least 1.0s
         then:
-          - lambda: id(play_ui_sound).execute(id(my_snd_long_click));
+          - lambda: |-
+              ESP_LOGI("buttons", "Button 3: long press - toggle speaker mute");
+              id(play_ui_sound).execute(id(my_snd_long_click));
           - if:
               condition:
                 media_player.is_muted: my_va_player
@@ -70,21 +84,26 @@ binary_sensor:
     on_press:
       - lambda: id(play_ui_sound).execute(id(my_snd_click));
     on_multi_click:
-      # Einfachklick: Lautstärke erhöhen.
+      # Short press: Increase volume.
       - timing:
           - ON for at most 0.5s
         then:
-          - lambda: id(play_ui_sound).execute(id(my_snd_single_click));
+          - lambda: |-
+              ESP_LOGI("buttons", "Button 4: short press - volume up");
+              id(play_ui_sound).execute(id(my_snd_single_click));
           - media_player.volume_up: my_va_player
-      # Langer Klick: Mikrofon stummschalten / freigeben.
+      # Long press: Toggle microphone mute.
       - timing:
           - ON for at least 1.0s
         then:
-          - lambda: id(play_ui_sound).execute(id(my_snd_long_click));
+          - lambda: |-
+              ESP_LOGI("buttons", "Button 4: long press - toggle microphone mute");
+              id(play_ui_sound).execute(id(my_snd_long_click));
           - if:
               condition:
                 microphone.is_muted: my_microphone
               then:
+                - lambda: ESP_LOGI("buttons", "Microphone: unmute requested");
                 - microphone.unmute: my_microphone
                 - script.execute: update_symbols
                 - if:
@@ -94,6 +113,7 @@ binary_sensor:
                     then:
                       - micro_wake_word.start:
               else:
+                - lambda: ESP_LOGI("buttons", "Microphone: mute requested");
                 - microphone.mute: my_microphone
                 - micro_wake_word.stop:
                 - script.execute: update_symbols

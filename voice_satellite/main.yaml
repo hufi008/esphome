@@ -1,5 +1,16 @@
 # Voice Satellite – zentrale Projektkonfiguration
 
+
+logger:
+  level: DEBUG
+  logs:
+    speaker_media_player: WARN
+    speaker_media_player.pipeline: WARN
+    speaker_mixer: WARN
+    resampler_speaker: WARN
+    i2s_audio.speaker: WARN
+    ring_buffer: WARN
+
 # Die erste Zeitanpassung beendet den Bootscreen.
 # Die eigentliche Anzeige wird anschließend vom Info-Seiten-Updater übernommen.
 time:

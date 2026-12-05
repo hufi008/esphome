@@ -34,9 +34,17 @@ font:
   - file: "gfonts://Roboto"
     id: font_medium
     size: 16
+    glyphs:
+      - äöüÄÖÜß°»«
+    glyphsets:
+      - GF_Latin_Kernel
   - file: "gfonts://Roboto"
     id: font_small
     size: 12
+    glyphs:
+      - äöüÄÖÜß°»«
+    glyphsets:
+      - GF_Latin_Kernel
 
 number:
   - platform: template

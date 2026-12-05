@@ -101,6 +101,7 @@ script:
           id(my_content_mode_select).publish_state(mode_name);
           ESP_LOGD("modes", "content_mode=%s", mode_name);
       - script.execute: update_content
+      - script.execute: update_symbols
       - script.execute: update_ledstrip
 
   - id: set_assist_mode

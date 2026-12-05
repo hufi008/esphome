@@ -431,7 +431,11 @@ script:
       spoolman_spool_id: string
     mode: single
     then:
-      # 1. A readable tag without a spool weight is not a valid weighing operation.
+      # 1. Allow the HX711 one short detection window after the RFID callback.
+      - wait_until:
+          condition:
+            lambda: 'return id(weight_present);'
+          timeout: ${tag_detection_timeout}
       - if:
           condition:
             lambda: 'return !id(weight_present);'

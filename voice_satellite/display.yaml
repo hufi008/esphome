@@ -1,22 +1,3 @@
-# API-Verbindungsstatus: Symbol und Connect-/Disconnect-Sounds aktualisieren.
-# api_id ist bereits in der gemeinsamen Basis-Konfiguration deklariert.
-api:
-  on_client_connected:
-    - lambda: |-
-        // id(play_ui_sound).execute(id(my_snd_connect));
-    - script.execute: update_symbols
-  on_client_disconnected:
-    - lambda: |-
-        // id(play_ui_sound).execute(id(my_snd_disconnect));
-    - script.execute: update_symbols
-
-# WLAN-Verbindungsstatus: Symbol bei Connect und Disconnect neu bewerten.
-wifi:
-  on_connect:
-    - script.execute: update_symbols
-  on_disconnect:
-    - script.execute: update_symbols
-
 # Voice Satellite 1 – Info Screen und Display-Ausgabe
 #
 # Die Hardware-Komponenten werden in hardware.yaml deklariert und hier
@@ -78,10 +59,6 @@ globals:
   - id: my_status_symbols
     type: 'image::Image*[4]'
     initial_value: '{nullptr, nullptr, nullptr, nullptr}'
-  - id: my_voice_assistant_connected
-    type: bool
-    restore_value: no
-    initial_value: 'false'
 
   # Gemeinsamer Textpuffer für alle drei Display-Zeilen.
   - id: my_display_title
@@ -166,6 +143,7 @@ script:
     then:
       - lambda: |-
           id(my_status_symbols)[0] =
+            id(wifi_id).is_ap_active() ? id(my_symbol_wifi_ap) :
             !id(wifi_id).is_connected() ? nullptr :
             id(my_wifi_rssi).state > -55 ? id(my_symbol_wifi_4) :
             id(my_wifi_rssi).state > -65 ? id(my_symbol_wifi_3) :
@@ -173,16 +151,12 @@ script:
                                            id(my_symbol_wifi_1);
           id(my_status_symbols)[1] =
             id(my_microphone).get_mute_state() ? id(my_symbol_deaf) :
-            id(my_voice_assistant_connected) ? id(my_symbol_va) :
+            id(my_voice_assistant).get_api_connection() != nullptr ? id(my_symbol_va) :
             id(api_id).is_connected() ? id(my_symbol_api) : nullptr;
 
-          id(my_status_symbols)[2] =
-            id(my_va_player).is_muted() ? id(my_symbol_mute) :
-            id(my_va_player).state == media_player::MEDIA_PLAYER_STATE_ANNOUNCING ? id(my_symbol_mp_announce) :
-            id(my_va_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING ? id(my_symbol_mp_play) :
-            id(my_va_player).state == media_player::MEDIA_PLAYER_STATE_PAUSED ? id(my_symbol_mp_pause) :
-            id(my_va_player).state == media_player::MEDIA_PLAYER_STATE_IDLE ? id(my_symbol_mp_idle) :
-            nullptr;
+          // Keep the existing speaker mute indicator until the music player is integrated.
+          id(my_status_symbols)[2] = id(my_va_player).is_muted() ?
+            id(my_symbol_mute) : id(my_symbol_mp_idle);
 
           id(my_status_symbols)[3] = nullptr;
       - component.update: my_display
@@ -261,7 +235,23 @@ script:
                         id(display_message3) = id(my_timer_message3);
                       } else {
                         id(my_display_title) = "INFO";
-                        id(my_info_page_initialized) = false;
+                        id(my_info_page_show_progress) = false;
+
+                        const size_t count = id(my_idle_updater_scripts).size();
+                        if (count > 0) {
+                          id(my_idle_updater_index) %= count;
+                          id(my_idle_updater_scripts)[id(my_idle_updater_index)]();
+                          id(my_info_page_initialized) = true;
+
+                          const uint32_t duration = (uint32_t) id(my_page_info_duration).state;
+                          if (duration > 0) {
+                            id(my_info_page_progress) =
+                                (float) id(my_info_page_elapsed) / (float) duration;
+                            id(my_info_page_show_progress) = true;
+                          }
+                        } else {
+                          id(my_info_page_initialized) = false;
+                        }
                       }
                       break;
 

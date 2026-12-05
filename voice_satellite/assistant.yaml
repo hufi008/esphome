@@ -32,7 +32,6 @@ voice_assistant:
 
   on_client_connected:
     - lambda: |-
-        id(my_voice_assistant_connected) = true;
         id(update_symbols).execute();
         id(play_ui_sound).execute(id(my_snd_connect));
     - delay: 300ms
@@ -46,7 +45,6 @@ voice_assistant:
   on_client_disconnected:
     - micro_wake_word.stop:
     - lambda: |-
-        id(my_voice_assistant_connected) = false;
         id(update_symbols).execute();
         id(play_ui_sound).execute(id(my_snd_disconnect));
 

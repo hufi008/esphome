@@ -1,18 +1,25 @@
-# Voice Satellite 1 – Audiofunktionen
+# Voice Satellite 1 – Audio functions
 #
-# Audio-Hardware, Audio-Dateien und Audio-Pipeline sind in hardware.yaml
-# deklariert. Hier liegen die Funktionen, die diese Komponenten verwenden.
+# Audio hardware, audio files and audio pipeline are declared in hardware.yaml.
+# This file contains the functions that use these components.
 
 media_player:
   - id: !extend my_va_player
     on_volume:
-      - lambda: id(show_overlay).execute(OverlayMode::VOLUME);
+      - lambda: |-
+          ESP_LOGI("media_player", "Volume changed to %.0f%%", x * 100.0f);
+          id(show_overlay).execute(OverlayMode::VOLUME);
+    on_pause:
+      - lambda: |-
+          ESP_LOGE("media_player", "State changed to pause. Not allowed!");
     on_mute:
       - lambda: |-
+          ESP_LOGI("media_player", "Mute enabled");
           id(show_overlay).execute(OverlayMode::VOLUME);
           id(update_symbols).execute();
     on_unmute:
       - lambda: |-
+          ESP_LOGI("media_player", "Mute disabled");
           id(show_overlay).execute(OverlayMode::VOLUME);
           id(update_symbols).execute();
     on_state:
@@ -25,12 +32,12 @@ script:
       sound_file: "std::add_const_t<esphome::audio::AudioFile>*"
     then:
       - lambda: |-
-          std::string file_name = "Unbekannt";
+          std::string file_name = "Unknown";
           for (const auto &nf : esphome::audio_file::get_named_audio_files()) {
             if (nf.file == sound_file) {
               file_name = nf.file_id;
               break;
             }
           }
-          ESP_LOGD("UI-Sound", "play '%s'", file_name.c_str());
+          ESP_LOGD("ui_sound", "Playing sound '%s'", file_name.c_str());
           id(my_va_player).play_file(sound_file, false, true);

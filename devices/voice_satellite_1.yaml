@@ -15,7 +15,7 @@ substitutions:
   htu21_addr: "0x40"
 
   # WS2812 LED-Strip
-  led_din_pin: "GPIO08"
+  led_din_pin: "GPIO42"
   led_count: "10"
 
   # Zwei INMP441 als Stereo-Mikrofon

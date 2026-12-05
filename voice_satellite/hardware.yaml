@@ -3,6 +3,11 @@
 # Sämtliche Hardware- und Infrastruktur-Komponenten werden hier deklariert.
 # Funktionspakete ergänzen diese Komponenten bei Bedarf mit !extend.
 
+# HTU21D Temperatur- und Luftfeuchtigkeitssensor
+packages:
+  htu21: !include ../common/htu21.yaml
+
+
 # I²C-Bus und daran angeschlossene Hardware
 i2c:
   - id: my_i2c_display
@@ -10,10 +15,6 @@ i2c:
     scl: ${i2c_scl_pin}
     scan: true
     frequency: 400kHz
-
-# HTU21D Temperatur- und Luftfeuchtigkeitssensor
-packages:
-  htu21: !include ../common/htu21.yaml
 
 # Zeitquelle als virtuelle Infrastruktur-Komponente
 time:
@@ -192,6 +193,11 @@ audio_file:
 
 # Bildressourcen für Statuszeile und Anzeige
 image:
+  - platform: file
+    file: mdi:wifi-plus
+    id: my_symbol_wifi_ap
+    type: binary
+    resize: 16x16
   - platform: file
     file: mdi:wifi-strength-1
     id: my_symbol_wifi_1

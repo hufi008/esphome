@@ -1,19 +1,55 @@
-# Voice Satellite – zentrale Projektkonfiguration
+# Voice Satellite – central project configuration
 
-# Die erste Zeitanpassung beendet den Bootscreen.
-# Die eigentliche Anzeige wird anschließend vom Info-Seiten-Updater übernommen.
+
+logger:
+  level: DEBUG
+  logs:
+    speaker_media_player: WARN
+    speaker_media_player.pipeline: WARN
+    speaker_mixer: WARN
+    resampler_speaker: WARN
+    i2s_audio.speaker: WARN
+    ring_buffer: WARN
+
+# API-Verbindungsstatus: Symbol und Connect-/Disconnect-Sounds aktualisieren.
+# api_id ist bereits in der gemeinsamen Basis-Konfiguration deklariert.
+api:
+  on_client_connected:
+    - lambda: |-
+        // id(play_ui_sound).execute(id(my_snd_connect));
+    - script.execute: update_symbols
+  on_client_disconnected:
+    - lambda: |-
+        // id(play_ui_sound).execute(id(my_snd_disconnect));
+    - script.execute: update_symbols
+
+# WLAN-Verbindungsstatus: Symbol bei Connect und Disconnect neu bewerten.
+wifi:
+  on_connect:
+    - lambda: |-
+        // id(play_ui_sound).execute(id(my_snd_connect));
+    - script.execute: update_symbols
+  on_disconnect:
+    - lambda: |-
+        // id(play_ui_sound).execute(id(my_snd_disconnect));
+    - script.execute: update_symbols
+
+# The first time synchronization releases the UI boot lock.
+# The normal idle/info display takes over afterwards.
 time:
   - id: !extend my_esptime
     on_time_sync:
       - lambda: |-
           id(my_info_page_initialized) = false;
           id(my_info_page_elapsed) = 0;
+          id(my_boot_blocked) = false;
+          ESP_LOGI("boot", "UI boot lock released");
           id(set_content_mode).execute(ContentMode::IDLE);
 
 esphome:
   project:
     name: "hufi.voice_satellite"
-    version: "1.0.0"
+    version: "1.0.9"
   includes:
     - ../voice_satellite/modes.h
     - "<modes.h>"
@@ -22,9 +58,16 @@ esphome:
   on_boot:
     - priority: 250
       then:
-        - script.execute: update_symbols
-        - script.execute: update_content
-        - script.execute: update_ledstrip
+        # Render the boot page completely before locking all mode changes.
+        - lambda: |-
+            id(set_content_mode).execute(ContentMode::BOOT);
+        - script.wait: set_content_mode
+        - script.wait: update_content
+        - script.wait: update_symbols
+        - script.wait: update_ledstrip
+        - lambda: |-
+            id(my_boot_blocked) = true;
+            ESP_LOGI("boot", "UI boot lock enabled");
     - priority: 250
       then:
         - script.execute: register_info_screens
@@ -33,9 +76,9 @@ esphome:
         - lambda: |-
             id(play_ui_sound).execute(id(my_snd_boot));
 
-# Wird durch die eingebundenen info_*.yaml-Pakete erweitert.
+# Extended by the info_*.yaml packages.
 script:
   - id: register_info_screens
     then:
       - lambda: |-
-          ESP_LOGD("display", "Registriere Info-Seiten");
+          ESP_LOGD("display", "Registering info pages");

@@ -82,3 +82,40 @@ script:
     then:
       - lambda: |-
           ESP_LOGD("display", "Registering info pages");
+
+# Duck only the music media pipeline while the Voice Assistant is listening.
+globals:
+  - id: my_music_ducking
+    type: bool
+    initial_value: "false"
+
+voice_assistant:
+  - id: !extend my_voice_assistant
+    on_listening:
+      - lambda: |-
+          if (!id(my_music_ducking)) {
+            ESP_LOGI("music_player", "Ducking enabled");
+            id(my_music_media_resampler).apply_ducking(30, 300);
+            id(my_music_ducking) = true;
+          }
+    on_stt_vad_end:
+      - lambda: |-
+          if (id(my_music_ducking)) {
+            ESP_LOGI("music_player", "Ducking disabled");
+            id(my_music_media_resampler).apply_ducking(0, 300);
+            id(my_music_ducking) = false;
+          }
+    on_end:
+      - lambda: |-
+          if (id(my_music_ducking)) {
+            ESP_LOGI("music_player", "Ducking disabled after VA end");
+            id(my_music_media_resampler).apply_ducking(0, 300);
+            id(my_music_ducking) = false;
+          }
+    on_error:
+      - lambda: |-
+          if (id(my_music_ducking)) {
+            ESP_LOGI("music_player", "Ducking disabled after VA error");
+            id(my_music_media_resampler).apply_ducking(0, 300);
+            id(my_music_ducking) = false;
+          }

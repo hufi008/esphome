@@ -154,8 +154,9 @@ script:
             id(my_voice_assistant).get_api_connection() != nullptr ? id(my_symbol_va) :
             id(api_id).is_connected() ? id(my_symbol_api) : nullptr;
 
-          // Reserved for the music player. VA playback and UI sounds must not affect it.
-          id(my_status_symbols)[2] = id(my_symbol_mp_idle);
+          // Keep the existing speaker mute indicator until the music player is integrated.
+          id(my_status_symbols)[2] = id(my_va_player).is_muted() ?
+            id(my_symbol_mute) : id(my_symbol_mp_idle);
 
           id(my_status_symbols)[3] = nullptr;
       - component.update: my_display

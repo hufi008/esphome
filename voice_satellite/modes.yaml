@@ -124,17 +124,25 @@ script:
     parameters:
       mode: OverlayMode
     then:
-      - lambda: |-
-          const char *mode_name = overlay_mode_to_string(mode);
-          if (mode_name == nullptr) {
-            ESP_LOGW("modes", "Invalid overlay mode");
-            return;
-          }
-          id(my_overlay_mode) = mode;
-          id(my_overlay_mode_select).publish_state(mode_name);
-          ESP_LOGD("modes", "overlay_mode=%s", mode_name);
-      - script.execute: update_content
-      - script.execute: update_ledstrip
+      - if:
+          condition:
+            lambda: return id(my_boot_complete) || mode == OverlayMode::NONE;
+          then:
+            - lambda: |-
+                const char *mode_name = overlay_mode_to_string(mode);
+                if (mode_name == nullptr) {
+                  ESP_LOGW("modes", "Invalid overlay mode");
+                  return;
+                }
+                id(my_overlay_mode) = mode;
+                id(my_overlay_mode_select).publish_state(mode_name);
+                ESP_LOGD("modes", "overlay_mode=%s", mode_name);
+            - script.execute: update_content
+            - script.execute: update_ledstrip
+          else:
+            - lambda: |-
+                ESP_LOGD("modes", "Ignoring overlay mode '%s' during boot",
+                         overlay_mode_to_string(mode));
 
   # Generisches, zeitlich begrenztes Overlay (z. B. Lautstärke).
   - id: show_overlay

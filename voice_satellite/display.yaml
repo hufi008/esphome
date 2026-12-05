@@ -277,13 +277,17 @@ script:
                     case ContentMode::PLAY:
                       id(display_icon) = id(my_icon_play);
                       id(my_display_title) = "PLAYER";
-                      id(display_message1) = "Wiedergabe";
+                      id(display_message1) = id(my_music_album).state;
+                      id(display_message2) = id(my_music_title).state;
+                      id(display_message3) = id(my_music_artist).state;
                       break;
 
                     case ContentMode::PAUSE:
                       id(display_icon) = id(my_icon_pause);
                       id(my_display_title) = "PLAYER";
-                      id(display_message1) = "Pausiert";
+                      id(display_message1) = id(my_music_album).state;
+                      id(display_message2) = id(my_music_title).state;
+                      id(display_message3) = id(my_music_artist).state;
                       break;
 
                     case ContentMode::SHUTDOWN:

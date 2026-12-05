@@ -129,6 +129,12 @@ script:
       - globals.set:
           id: serial_number_ok
           value: 'false'
+      - globals.set:
+          id: spoolman_weight_known
+          value: 'false'
+      - globals.set:
+          id: spoolman_total_weight
+          value: '0.0'
       - http_request.get:
           url: !lambda |-
             return id(spoolman_url).state + "/api/v1/spool?tag=" + uid;
@@ -162,6 +168,27 @@ script:
                     const std::string vendor = spool["filament"]["vendor"]["name"] | "";
                     const std::string material = spool["filament"]["material"] | "";
                     const std::string name = spool["filament"]["name"] | "";
+
+                    // HUFI: Reconstruct Spoolman's last gross weight from remaining filament + spool tare.
+                    const JsonVariant remaining_weight = spool["remaining_weight"];
+                    const JsonVariant spool_tare = spool["spool_weight"];
+                    const JsonVariant filament_tare = spool["filament"]["spool_weight"];
+                    const bool has_remaining_weight = remaining_weight.is<float>() || remaining_weight.is<int>();
+                    const bool has_spool_tare = spool_tare.is<float>() || spool_tare.is<int>();
+                    const bool has_filament_tare = filament_tare.is<float>() || filament_tare.is<int>();
+                    const float tare_weight_g = has_spool_tare ? spool_tare.as<float>() :
+                                                (has_filament_tare ? filament_tare.as<float>() : 0.0f);
+                    if (has_remaining_weight && (has_spool_tare || has_filament_tare) &&
+                        remaining_weight.as<float>() >= 0.0f && tare_weight_g >= 0.0f) {
+                      id(spoolman_total_weight) = remaining_weight.as<float>() + tare_weight_g;
+                      id(spoolman_weight_known) = true;
+                      ESP_LOGI("spoolman", "Letztes Gesamtgewicht: %.0f g (Restfilament %.0f g + Leergewicht %.0f g, Quelle: %s)",
+                               id(spoolman_total_weight), remaining_weight.as<float>(), tare_weight_g,
+                               has_spool_tare ? "Spule" : "Filament");
+                    } else {
+                      id(spoolman_weight_known) = false;
+                      ESP_LOGW("spoolman", "Bisheriges Gesamtgewicht nicht bestimmbar; Messwert wird übertragen.");
+                    }
 
                     const std::string info = vendor + " " + material;
                     ESP_LOGI("spoolman", "Spule gefunden (#%d): %s", found_id, info.c_str());
@@ -476,59 +503,77 @@ script:
                     return stable && id(weight_present) && id(spool_data_match_ok) && id(tag_present) &&
                            id(current_tag_uid) == uid && id(spool_id).state == spoolman_spool_id;
                 then:
-                  - logger.log:
-                      format: "Messwert stabil: %.0f g"
-                      args: ['id(scale).state']
-                  - http_request.send:
-                      method: PUT
-                      url: !lambda |-
-                        return id(spoolman_url).state + "/api/v1/spool/" + spoolman_spool_id + "/measure";
-                      request_headers:
-                        Content-Type: "application/json"
-                      body: !lambda |-
-                        return "{\"weight\":" + to_string(id(scale).state) + "}";
-                      on_response:
-                        then:
-                          - if:
-                              condition:
-                                lambda: 'return id(current_tag_uid) == uid && id(spool_id).state == spoolman_spool_id && id(tag_present);'
-                              then:
-                                - if:
-                                    condition:
-                                      lambda: 'return response->status_code == 200;'
-                                    then:
-                                      - logger.log:
-                                          format: "Gewicht (%.0f g) erfolgreich an Spoolman gemeldet!"
-                                          args: ['id(scale).state']
-                                      - script.execute:
-                                          id: set_page_finish
-                                          message: "Gewicht gespeichert!"
-                                      - script.execute:
-                                          id: check_spool_serial
-                                          uid: !lambda 'return uid;'
-                                          spoolman_spool_id: !lambda 'return spoolman_spool_id;'
-                                    else:
-                                      - logger.log:
-                                          level: ERROR
-                                          format: "Spoolman-Fehler beim Speichern: HTTP %d"
-                                          args: ['response->status_code']
-                                      - script.execute:
-                                          id: set_page_error
-                                          message: "Spoolman-API-Fehler!"
-                                      - script.stop: measure_and_send
-                      on_error:
-                        then:
-                          - if:
-                              condition:
-                                lambda: 'return id(current_tag_uid) == uid && id(spool_id).state == spoolman_spool_id && id(tag_present);'
-                              then:
-                                - logger.log:
-                                    level: ERROR
-                                    format: "HTTP-Verbindungsfehler beim Senden!"
-                                - script.execute:
-                                    id: set_page_error
-                                    message: "Spoolman offline!"
-                                - script.stop: measure_and_send
+                  - if:
+                      condition:
+                        lambda: |-
+                          return !id(spoolman_weight_known) ||
+                                 std::abs(id(scale).state - id(spoolman_total_weight)) > ${weight_change_threshold}f;
+                      then:
+                      - logger.log:
+                          format: "Messwert stabil: %.0f g"
+                          args: ['id(scale).state']
+                      - http_request.send:
+                          method: PUT
+                          url: !lambda |-
+                            return id(spoolman_url).state + "/api/v1/spool/" + spoolman_spool_id + "/measure";
+                          request_headers:
+                            Content-Type: "application/json"
+                          body: !lambda |-
+                            return "{\"weight\":" + to_string(id(scale).state) + "}";
+                          on_response:
+                            then:
+                              - if:
+                                  condition:
+                                    lambda: 'return id(current_tag_uid) == uid && id(spool_id).state == spoolman_spool_id && id(tag_present);'
+                                  then:
+                                    - if:
+                                        condition:
+                                          lambda: 'return response->status_code == 200;'
+                                        then:
+                                          - logger.log:
+                                              format: "Gewicht (%.0f g) erfolgreich an Spoolman gemeldet!"
+                                              args: ['id(scale).state']
+                                          - script.execute:
+                                              id: set_page_finish
+                                              message: "Gewicht gespeichert!"
+                                          - script.execute:
+                                              id: check_spool_serial
+                                              uid: !lambda 'return uid;'
+                                              spoolman_spool_id: !lambda 'return spoolman_spool_id;'
+                                        else:
+                                          - logger.log:
+                                              level: ERROR
+                                              format: "Spoolman-Fehler beim Speichern: HTTP %d"
+                                              args: ['response->status_code']
+                                          - script.execute:
+                                              id: set_page_error
+                                              message: "Spoolman-API-Fehler!"
+                                          - script.stop: measure_and_send
+                          on_error:
+                            then:
+                              - if:
+                                  condition:
+                                    lambda: 'return id(current_tag_uid) == uid && id(spool_id).state == spoolman_spool_id && id(tag_present);'
+                                  then:
+                                    - logger.log:
+                                        level: ERROR
+                                        format: "HTTP-Verbindungsfehler beim Senden!"
+                                    - script.execute:
+                                        id: set_page_error
+                                        message: "Spoolman offline!"
+                                    - script.stop: measure_and_send
+                      else:
+                        - lambda: |-
+                            const float delta_g = std::abs(id(scale).state - id(spoolman_total_weight));
+                            ESP_LOGI("spoolman", "Gewicht unverändert: Waage %.0f g, Spoolman %.0f g (Abweichung %.0f g, Grenze %.0f g). Kein neuer Messwert übertragen.",
+                                     id(scale).state, id(spoolman_total_weight), delta_g, ${weight_change_threshold}f);
+                        - script.execute:
+                            id: set_page_finish
+                            message: "Gewicht unverändert"
+                        - script.execute:
+                            id: check_spool_serial
+                            uid: !lambda 'return uid;'
+                            spoolman_spool_id: !lambda 'return spoolman_spool_id;'
                   - script.stop: measure_and_send
 
       # 4. Fallback, falls nach 6 Sekunden kein stabiler Wert erreicht wurde

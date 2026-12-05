@@ -179,8 +179,8 @@ script:
           id(my_status_symbols)[2] =
             id(my_va_player).is_muted() ? id(my_symbol_mute) :
             id(my_va_player).state == media_player::MEDIA_PLAYER_STATE_ANNOUNCING ? id(my_symbol_mp_announce) :
-            id(my_va_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING ? id(my_symbol_mp_play) :
-            id(my_va_player).state == media_player::MEDIA_PLAYER_STATE_PAUSED ? id(my_symbol_mp_pause) :
+            id(my_content_mode) == ContentMode::PLAY ? id(my_symbol_mp_play) :
+            id(my_content_mode) == ContentMode::PAUSE ? id(my_symbol_mp_pause) :
             id(my_va_player).state == media_player::MEDIA_PLAYER_STATE_IDLE ? id(my_symbol_mp_idle) :
             nullptr;
 

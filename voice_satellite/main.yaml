@@ -1,7 +1,7 @@
 esphome:
   project:
     name: "hufi.voice_satellite"
-    version: "1.3.1"
+    version: "1.3.2"
   includes:
     - ../voice_satellite/modes.h
     - "<modes.h>"
@@ -30,6 +30,14 @@ esphome:
     - priority: -100
       then:
         - script.execute: disable_ducking
+    - priority: -101
+      then:
+        - lambda: |-
+            ESP_LOGI("volume", "Boot state: Music Player=%.0f%%, VA Player=%.0f%%, Speaker=%.0f%%",
+                     id(music_player).volume * 100.0f,
+                     id(va_player).volume * 100.0f,
+                     id(my_hw_speaker).get_volume() * 100.0f);
+        - script.execute: sync_va_player
 
 logger:
   level: DEBUG

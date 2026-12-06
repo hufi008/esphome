@@ -89,7 +89,7 @@ binary_sensor:
           - lambda: |-
               ESP_LOGI("buttons", "Button 3: short press - volume down");
               id(play_ui_sound).execute(id(snd_single_click));
-          - media_player.volume_down: va_player
+          - media_player.volume_down: music_player
       # Long press: Toggle speaker mute.
       - timing:
           - ON for at least 1.0s
@@ -99,11 +99,11 @@ binary_sensor:
               id(play_ui_sound).execute(id(snd_long_click));
           - if:
               condition:
-                media_player.is_muted: va_player
+                media_player.is_muted: music_player
               then:
-                - media_player.unmute: va_player
+                - media_player.unmute: music_player
               else:
-                - media_player.mute: va_player
+                - media_player.mute: music_player
 
   - id: !extend my_button_4
     on_press:
@@ -116,7 +116,7 @@ binary_sensor:
           - lambda: |-
               ESP_LOGI("buttons", "Button 4: short press - volume up");
               id(play_ui_sound).execute(id(snd_single_click));
-          - media_player.volume_up: va_player
+          - media_player.volume_up: music_player
       # Long press: Toggle microphone mute.
       - timing:
           - ON for at least 1.0s

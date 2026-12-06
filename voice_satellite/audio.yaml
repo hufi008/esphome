@@ -8,7 +8,7 @@ globals:
   - id: my_music_ducking_requests
     type: int
     restore_value: no
-    initial_value: '0'
+    initial_value: '1'
   - id: my_va_ducking_requested
     type: bool
     restore_value: no

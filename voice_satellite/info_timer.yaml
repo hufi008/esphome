@@ -6,7 +6,7 @@ script:
   - id: update_timer
     then:
       - lambda: |-
-          const auto &timers = id(my_voice_assistant).get_timers();
+          const auto &timers = id(voice_assistant).get_timers();
           std::vector<const esphome::voice_assistant::Timer *> active_timers;
 
           for (const auto &timer : timers) {
@@ -18,7 +18,7 @@ script:
                       return a->seconds_left < b->seconds_left;
                     });
 
-          id(my_info_timer_active) = !active_timers.empty();
+          id(info_timer_active) = !active_timers.empty();
           id(my_timer_message1) = " ";
           id(my_timer_message2) = " ";
           id(my_timer_message3) = " ";

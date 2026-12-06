@@ -20,7 +20,7 @@ display:
       }
 
       it.line(0, 15, 127, 15);
-      it.print(0, 0, id(font_medium), id(my_display_title).c_str());
+      it.print(0, 0, id(font_medium), id(display_title).c_str());
 
       int cx = 64;
       int cy = 40;
@@ -61,7 +61,7 @@ globals:
     initial_value: '{nullptr, nullptr, nullptr, nullptr}'
 
   # Gemeinsamer Textpuffer für alle drei Display-Zeilen.
-  - id: my_display_title
+  - id: display_title
     type: std::string
     initial_value: '"BOOT"'
   - id: display_message1
@@ -184,7 +184,7 @@ script:
     mode: restart
     then:
       - lambda: |-
-          id(my_display_title).clear();
+          id(display_title).clear();
           id(display_message1).clear();
           id(display_message2).clear();
           id(display_message3).clear();
@@ -193,20 +193,20 @@ script:
           switch (id(overlay_mode)) {
             case OverlayMode::VOLUME:
               id(display_icon) = id(icon_volume);
-              id(my_display_title) = "VOLUME";
+              id(display_title) = overlay_mode_to_string(id(overlay_mode));
               id(display_message1) = str_sprintf("%.0f %% Vol", id(va_player).volume * 100.0f);
               break;
 
             case OverlayMode::ERROR:
               id(display_icon) = id(icon_error);
-              id(my_display_title) = "ERROR";
+              id(display_title) = overlay_mode_to_string(id(overlay_mode));
               id(display_message1) = "Voice Assistant";
               id(display_message2) = "Fehler";
               break;
 
             case OverlayMode::ALARM:
               id(display_icon) = id(icon_alarm);
-              id(my_display_title) = "ALARM";
+              id(display_title) = overlay_mode_to_string(id(overlay_mode));
               id(display_message1) = "Timer beendet";
               id(display_message2) = " ";
               break;
@@ -215,21 +215,21 @@ script:
               switch (id(assist_mode)) {
                 case AssistMode::LISTEN:
                   id(display_icon) = id(icon_listen);
-                  id(my_display_title) = "ASSIST";
+                  id(display_title) = assist_mode_to_string(id(assist_mode));
                   id(display_message1) = "höre";
                   id(display_message2) = " ";
                   break;
 
                 case AssistMode::THINK:
                   id(display_icon) = id(icon_think);
-                  id(my_display_title) = "ASSIST";
+                  id(display_title) = "ASSIST";
                   id(display_message1) = "denke";
                   id(display_message2) = " ";
                   break;
 
                 case AssistMode::ANNOUNCE:
                   id(display_icon) = id(icon_announce);
-                  id(my_display_title) = "ASSIST";
+                  id(display_title) = "ASSIST";
                   id(display_message1) = "antworte";
                   id(display_message2) = " ";
                   break;
@@ -238,7 +238,7 @@ script:
                   switch (id(content_mode)) {
                     case ContentMode::BOOT:
                       id(display_icon) = id(icon_boot);
-                      id(my_display_title) = "BOOT";
+                      id(display_title) = content_mode_to_string(id(content_mode));
                       id(display_message1) = str_sprintf("PRO: %s", ESPHOME_PROJECT_VERSION);
                       id(display_message2) = str_sprintf("IDF: %s", esp_get_idf_version());
                       id(display_message3) = str_sprintf("ESP: %s", ESPHOME_VERSION);
@@ -247,12 +247,12 @@ script:
                     case ContentMode::IDLE:
                       if (id(info_timer_active)) {
                         id(display_icon) = id(icon_timer);
-                        id(my_display_title) = "TIMER";
+                        id(display_title) = "TIMER";
                         id(display_message1) = id(my_timer_message1);
                         id(display_message2) = id(my_timer_message2);
                         id(display_message3) = id(my_timer_message3);
                       } else {
-                        id(my_display_title) = "INFO";
+                        id(display_title) = "INFO";
                         id(info_page_show_progress) = false;
 
                         const size_t count = id(idle_updater_scripts).size();
@@ -275,7 +275,7 @@ script:
 
                     case ContentMode::PLAY:
                       id(display_icon) = id(icon_play);
-                      id(my_display_title) = "PLAYER";
+                      id(display_title) = content_mode_to_string(id(content_mode));
                       id(display_message1) = id(my_music_album).state;
                       id(display_message2) = id(my_music_title).state;
                       id(display_message3) = id(my_music_artist).state;
@@ -283,7 +283,7 @@ script:
 
                     case ContentMode::PAUSE:
                       id(display_icon) = id(icon_pause);
-                      id(my_display_title) = "PLAYER";
+                      id(display_title) = "PLAYER";
                       id(display_message1) = id(my_music_album).state;
                       id(display_message2) = id(my_music_title).state;
                       id(display_message3) = id(my_music_artist).state;
@@ -291,7 +291,7 @@ script:
 
                     case ContentMode::SHUTDOWN:
                       id(display_icon) = id(icon_unknown);
-                      id(my_display_title) = "SYSTEM";
+                      id(display_title) = content_mode_to_string(id(content_mode));
                       id(display_message1) = "Abschaltung";
                       break;
                   }
@@ -301,7 +301,7 @@ script:
           }
 
           ESP_LOGD("display", "render: %s | %s | %s | %s",
-                   id(my_display_title).c_str(),
+                   id(display_title).c_str(),
                    id(display_message1).c_str(),
                    id(display_message2).c_str(),
                    id(display_message3).c_str());

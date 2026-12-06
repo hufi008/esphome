@@ -4,7 +4,7 @@
 # Die Setter synchronisieren die HA-Debug-Selects und aktualisieren Display und LEDs.
 
 globals:
-  - id: my_boot_blocked
+  - id: boot_blocked
     type: bool
     restore_value: no
     initial_value: 'false'
@@ -93,7 +93,7 @@ script:
     then:
       - if:
           condition:
-            lambda: return !id(my_boot_blocked);
+            lambda: return !id(boot_blocked);
           then:
             - lambda: |-
                 const char *mode_name = content_mode_to_string(mode);
@@ -118,7 +118,7 @@ script:
     then:
       - if:
           condition:
-            lambda: return !id(my_boot_blocked);
+            lambda: return !id(boot_blocked);
           then:
             - lambda: |-
                 const char *mode_name = assist_mode_to_string(mode);
@@ -142,7 +142,7 @@ script:
     then:
       - if:
           condition:
-            lambda: return !id(my_boot_blocked);
+            lambda: return !id(boot_blocked);
           then:
             - lambda: |-
                 const char *mode_name = overlay_mode_to_string(mode);

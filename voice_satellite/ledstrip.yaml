@@ -4,7 +4,7 @@
 # Dieses Paket ergänzt ausschließlich Effekte und deren Mode-Auswahl.
 
 globals:
-  - id: my_idle_color
+  - id: idle_color
     type: esphome::Color
     initial_value: 'Color(127, 0, 255)'
 
@@ -25,7 +25,7 @@ text:
             const uint8_t r = (hex_value >> 16) & 0xFF;
             const uint8_t g = (hex_value >> 8) & 0xFF;
             const uint8_t b = hex_value & 0xFF;
-            id(my_idle_color) = esphome::Color(r, g, b);
+            id(idle_color) = esphome::Color(r, g, b);
             ESP_LOGD("ledstrip", "idle_color RGB: (%u, %u, %u)", r, g, b);
     set_action:
       then:
@@ -65,7 +65,7 @@ light:
           name: "Effect CONTENT_IDLE"
           update_interval: 16ms
           lambda: |-
-            const auto color = id(my_idle_color);
+            const auto color = id(idle_color);
             for (int i = 0; i < it.size(); i++) it[i] = color;
 
       - addressable_lambda:
@@ -145,7 +145,7 @@ light:
           name: "Effect OVERLAY_VOLUME"
           update_interval: 20ms
           lambda: |-
-            if (id(my_va_player).is_muted()) {
+            if (id(va_player).is_muted()) {
               const float t = (millis() % 800) / 800.0f;
               const float fade = (sin(t * 2.0f * 3.14159f) + 1.0f) / 2.0f;
               for (int i = 0; i < it.size(); i++) {
@@ -154,7 +154,7 @@ light:
               return;
             }
 
-            const float index = id(my_va_player).volume * it.size();
+            const float index = id(va_player).volume * it.size();
             for (int i = 0; i < it.size(); i++) {
               const float fade = std::clamp(index - i, 0.0f, 1.0f);
               // Strip ist physisch andersherum montiert.
@@ -185,23 +185,23 @@ script:
     mode: restart
     then:
       - lambda: |-
-          if (id(my_overlay_mode) != OverlayMode::NONE) {
-            const char *mode = overlay_mode_to_string(id(my_overlay_mode));
+          if (id(overlay_mode) != OverlayMode::NONE) {
+            const char *mode = overlay_mode_to_string(id(overlay_mode));
             if (mode == nullptr) return;
             const std::string effect = std::string("Effect OVERLAY_") + mode;
             id(my_ledstrip).turn_on().set_effect(effect).perform();
             return;
           }
 
-          if (id(my_assist_mode) != AssistMode::NONE) {
-            const char *mode = assist_mode_to_string(id(my_assist_mode));
+          if (id(assist_mode) != AssistMode::NONE) {
+            const char *mode = assist_mode_to_string(id(assist_mode));
             if (mode == nullptr) return;
             const std::string effect = std::string("Effect ASSIST_") + mode;
             id(my_ledstrip).turn_on().set_effect(effect).perform();
             return;
           }
 
-          const char *mode = content_mode_to_string(id(my_content_mode));
+          const char *mode = content_mode_to_string(id(content_mode));
           if (mode == nullptr) return;
           const std::string effect = std::string("Effect CONTENT_") + mode;
           id(my_ledstrip).turn_on().set_effect(effect).perform();

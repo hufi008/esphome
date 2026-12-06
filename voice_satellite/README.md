@@ -1,6 +1,6 @@
 # Voice Satellite
 
-**Voice Satellite V1.0** ist ein ESPHome-basierter Sprachassistent für Home Assistant auf einem ESP32-S3 DevKitC-1. Das Gerät kombiniert ein Stereo-Mikrofon, einen Stereo-Lautsprecherausgang, ein OLED-Display, einen WS2812-LED-Strip und vier Tasten.
+**Voice Satellite 1.2.0** ist ein ESPHome-basierter Sprachassistent für Home Assistant auf einem ESP32-S3 DevKitC-1. Das Gerät kombiniert ein Stereo-Mikrofon, einen Stereo-Lautsprecherausgang, ein OLED-Display, einen WS2812-LED-Strip und vier Tasten.
 
 ## Funktionen
 
@@ -12,13 +12,16 @@
 - Akustische Rückmeldungen für Boot, Tastendrücke, Wake Word, Verbindungsereignisse, Fehler und Timeralarme.
 - Mikrofon-Stummschaltung über eine Taste; bei stummgeschaltetem Mikrofon wird Micro Wake Word angehalten.
 
-### Audio
+### Audio und Music Assistant
 
-- I²S-Audioausgang über MAX98357A-Verstärker.
-- Getrennte Pipelines für UI-Sounds, Voice-Assistant-Ansagen, Musik und Home-Assistant-Ansagen. Alle vier Pipelines werden über Resampler und einen Mixer auf den gemeinsamen Lautsprecherausgang geführt.
-- Music Assistant steuert den ESPHome Music Player; Titel, Interpret und Album werden dynamisch über eine Home-Assistant-Automation übergeben.
-- Lautstärkeregelung in 5-%-Schritten.
-- Lautsprecher-Mute und Volume-Anzeige auf dem Display.
+- I²S-Stereo-Audioausgang über zwei MAX98357A-Verstärker.
+- Vier getrennte Audio-Pipelines für UI-Sounds, Voice-Assistant-Audio, Musik und Ansagen. Sie werden über Resampler und einen Mixer auf den gemeinsamen Lautsprecherausgang geführt.
+- Music Assistant steuert die Wiedergabe über die zugehörige Home-Assistant-Media-Player-Entität.
+- Titel, Interpret und Album werden aus den Attributen der Music-Assistant-Entität übernommen und auf dem OLED angezeigt.
+- Play/Pause und Stop werden über Home-Assistant-Aktionen ausgelöst. Ein lokaler ESPHome-Schalter steuert die logische Stromfreigabe des Music Players; beim Ausschalten wird die Wiedergabe zusätzlich gestoppt.
+- Ansagen von Home Assistant verwenden eine eigene Pipeline und können parallel zur Musikwiedergabe ausgegeben werden.
+- Referenzgezähltes Ducking reduziert die Musiklautstärke während Voice-Assistant-Aktivität und Ansagen. Im Normalbetrieb beträgt die Absenkung 6 dB, während aktiver Ducking-Anforderung 18 dB.
+- Lautstärkeregelung in 5-%-Schritten sowie Lautsprecher-Mute.
 
 ### Display und Status
 
@@ -27,6 +30,7 @@
 - Info-Seiten für Uhrzeit, Datum, Wochentag, Temperatur/Luftfeuchtigkeit, Mondphase, Sonnenzeiten und Wetter.
 - Anzeige aktiver Home-Assistant-Timer; bei Timerende erscheint ein Alarm-Overlay.
 - Konfigurierbare Anzeigedauer der Info-Seiten und Fortschrittsanzeige.
+- Während der Musikwiedergabe werden Album, Titel und Interpret angezeigt.
 
 ### LED-Statusanzeige
 
@@ -39,11 +43,11 @@ Die vier Tasten unterscheiden zwischen kurzem und langem Druck.
 | Taste | Kurzer Druck (bis 0,5 s) | Langer Druck (ab 1 s) |
 |---|---|---|
 | 1 | Voice Assistant starten oder laufenden Vorgang stoppen | Music Player ein-/ausschalten |
-| 2 | Music Player Play/Pause | Music Player Stop |
+| 2 | Music Assistant Play/Pause | Music Assistant Stop |
 | 3 | Lautstärke verringern | Lautsprecher stummschalten bzw. Stummschaltung aufheben |
 | 4 | Lautstärke erhöhen | Mikrofon stummschalten bzw. Stummschaltung aufheben |
 
-Taste 2 steuert den Music-Assistant-Player über HA-Scripts. Die Scripts und die Metadaten-Automation liegen gemeinsam im Home-Assistant-Package `voice_satellite/home_assistant_music_metadata.yaml`. Der Power-Schalter ist lokal im ESPHome-Gerät; beim Ausschalten wird zusätzlich der MA-Player gestoppt.
+Die Music-Assistant-Steuerung erfolgt direkt aus ESPHome über Home-Assistant-Aktionen. Dafür ist kein zusätzliches Home-Assistant-Package erforderlich.
 
 ## Hardware
 
@@ -64,7 +68,7 @@ Referenzaufbau:
 | I²C SDA | GPIO17 |
 | I²C SCL | GPIO18 |
 | HTU21D | I²C, Adresse 0x40 |
-| WS2812 DIN | GPIO8 |
+| WS2812 DIN | GPIO42 |
 | INMP441 WS | GPIO6 |
 | INMP441 SCK | GPIO5 |
 | INMP441 SD | GPIO4 |
@@ -82,7 +86,19 @@ Die genaue Verdrahtung der Verstärker, Mikrofone und Tasten muss zum verwendete
 
 Das Gerät benötigt eine funktionierende ESPHome-API-Verbindung zu Home Assistant sowie die dort konfigurierte Voice-Assistant-Integration.
 
-Für Music Assistant muss das Home-Assistant-Package aus `voice_satellite/home_assistant_music_metadata.yaml` eingebunden werden. Es enthält die Metadaten-Automation sowie die Scripts für Play/Pause und Stop. Die MA-Player-Entity wird dynamisch über ihr `active_queue`-Attribut gesucht. Die wechselnde MA-Entity-ID (z. B. mit einem angehängten `_2`) wird nicht fest codiert. Als Zuordnung dient die Entity-ID des ESPHome-Players, auf den die MA-Queue zeigt. Die drei ESPHome-Textentitäten heißen standardmäßig `text.voice_satellite_1_music_album`, `text.voice_satellite_1_music_title` und `text.voice_satellite_1_music_artist`.
+### Music Assistant
+
+In `devices/voice_satellite_1.yaml` wird über die Substitution `media_player_entity_id` die Entity-ID des ESPHome-Music-Players festgelegt, standardmäßig:
+
+```yaml
+media_player_entity_id: "media_player.voice_satellite_1_music_player"
+```
+
+Die aktuelle Konfiguration erwartet die zugehörige Music-Assistant-Wrapper-Entität mit dem Suffix `_2`. Diese Entität wird sowohl für Play/Pause und Stop als auch als Quelle der Metadaten verwendet. Die Metadaten stammen aus den Attributen `media_title`, `media_artist` und `media_album_name`; sie werden in ESPHome-Textentitäten übernommen und vom Display angezeigt.
+
+Die Zuordnung ist damit bewusst an das erwartete Entity-Namensschema gebunden. Wird die Entity-ID in Home Assistant anders erzeugt, muss die Substitution beziehungsweise die daraus gebildete Entity-ID in der Konfiguration angepasst werden.
+
+### Weitere Konfiguration
 
 Die Wetterseite verwendet standardmäßig die Entität:
 
@@ -94,16 +110,18 @@ Diese Substitution kann in `devices/voice_satellite_1.yaml` an die eigene Wetter
 
 Der HTU21D wird über den gemeinsamen Hardware-Baustein eingebunden. Für die Info-Seiten werden außerdem Home-Assistant-Zeit und – für die Wetteranzeige – eine passende Wetter-Entität benötigt.
 
+Die Wake-Word-Erkennung verwendet aktuell `gain_factor: 8`. Die WLAN-Sendeleistung ist in `main.yaml` auf 13 dB eingestellt.
+
 ## Projektstruktur
 
-Die Gerätekonfiguration `devices/voice_satellite_1.yaml` legt Board, Pins und Packages fest.
+Die Gerätekonfiguration `devices/voice_satellite_1.yaml` legt Board, Pins, Substitutionen und Packages fest.
 
 Im Verzeichnis `voice_satellite/` sind die Funktionen aufgeteilt:
 
-- `hardware.yaml` – I²C, Sensor, Tasten, LEDs, I²S, Mikrofon, Lautsprecher, Audio-Dateien und Bildressourcen.
-- `main.yaml` – Projektmetadaten, Bootablauf und Registrierung der Info-Seiten.
+- `hardware.yaml` – I²C, Sensor, Tasten, LEDs, I²S, Mikrofon, Lautsprecher, Audio-Pipelines, Music-Assistant-Metadatenquellen und Ressourcen.
+- `main.yaml` – Projektmetadaten, WLAN-/API-Ereignisse und Bootablauf.
 - `assistant.yaml` – Micro Wake Word, Voice Assistant, Ereignisse und Timer.
-- `audio.yaml` – Audio-Rückmeldungen und Media-Player-Ereignisse.
+- `audio.yaml` – Audio-Rückmeldungen, Media-Player-Ereignisse und Ducking-Steuerung.
 - `buttons.yaml` – Kurz-/Langdruck-Funktionen der vier Tasten.
 - `display.yaml` – Statussymbole, Display-Rendering, Info-Seiten-Taktung und Inhaltsaktualisierung.
 - `modes.yaml` und `modes.h` – priorisierte Content-, Assistant- und Overlay-Modi.

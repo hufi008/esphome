@@ -16,11 +16,11 @@ logger:
 api:
   on_client_connected:
     - lambda: |-
-        // id(play_ui_sound).execute(id(my_snd_connect));
+        // id(play_ui_sound).execute(id(snd_connect));
     - script.execute: update_symbols
   on_client_disconnected:
     - lambda: |-
-        // id(play_ui_sound).execute(id(my_snd_disconnect));
+        // id(play_ui_sound).execute(id(snd_disconnect));
     - script.execute: update_symbols
 
 # WLAN-Verbindungsstatus: Symbol bei Connect und Disconnect neu bewerten.
@@ -28,11 +28,11 @@ wifi:
   output_power: 13dB
   on_connect:
     - lambda: |-
-        // id(play_ui_sound).execute(id(my_snd_connect));
+        // id(play_ui_sound).execute(id(snd_connect));
     - script.execute: update_symbols
   on_disconnect:
     - lambda: |-
-        // id(play_ui_sound).execute(id(my_snd_disconnect));
+        // id(play_ui_sound).execute(id(snd_disconnect));
     - script.execute: update_symbols
 
 # Only the first time synchronization releases an active UI boot lock.
@@ -41,8 +41,8 @@ time:
     on_time_sync:
       - lambda: |-
           if (id(boot_blocked)) {
-            id(my_info_page_initialized) = false;
-            id(my_info_page_elapsed) = 0;
+            id(info_page_initialized) = false;
+            id(info_page_elapsed) = 0;
             id(boot_blocked) = false;
             ESP_LOGI("boot", "UI boot lock released");
             id(set_content_mode).execute(ContentMode::IDLE);
@@ -76,7 +76,7 @@ esphome:
     - priority: 200
       then:
         - lambda: |-
-            id(play_ui_sound).execute(id(my_snd_boot));
+            id(play_ui_sound).execute(id(snd_boot));
     - priority: -100
       then:
         - script.execute: disable_ducking

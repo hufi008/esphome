@@ -49,7 +49,7 @@ time:
 esphome:
   project:
     name: "hufi.voice_satellite"
-    version: "1.1.15"
+    version: "1.1.16"
   includes:
     - ../voice_satellite/modes.h
     - "<modes.h>"
@@ -77,9 +77,7 @@ esphome:
             id(play_ui_sound).execute(id(my_snd_boot));
     - priority: -100
       then:
-        - lambda: |-
-            id(my_music_media_mixer_input).apply_ducking(6, 300);
-            ESP_LOGI("music_player", "Music baseline attenuation enabled: 6 dB");
+        - script.execute: disable_ducking
 
 # Extended by the info_*.yaml packages.
 script:

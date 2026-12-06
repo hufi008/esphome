@@ -28,7 +28,7 @@ font:
       weight: 300
     size: ${font_size_small}
     glyphs:
-      - äöüÄÖÜß°»«
+      - äöüÄÖÜß°»«é
     glyphsets:
       - GF_Latin_Kernel
 
@@ -39,7 +39,7 @@ font:
       weight: 300
     size: ${font_size_medium}
     glyphs:
-      - äöüÄÖÜß°»«
+      - äöüÄÖÜß°»«é
     glyphsets:
       - GF_Latin_Kernel
 
@@ -50,7 +50,7 @@ font:
       weight: 300
     size: ${font_size_large}
     glyphs:
-      - äöüÄÖÜß°»«
+      - äöüÄÖÜß°»«é
     glyphsets:
       - GF_Latin_Kernel
 
@@ -61,7 +61,7 @@ font:
       weight: 300
     size: ${font_size_huge}
     glyphs:
-      - äöüÄÖÜß°»«
+      - äöüÄÖÜß°»«é
     glyphsets:
       - GF_Latin_Kernel
 
@@ -72,6 +72,6 @@ font:
       weight: 300
     size: ${font_size_giant}
     glyphs:
-      - äöüÄÖÜß°»«
+      - äöüÄÖÜß°»«é
     glyphsets:
       - GF_Latin_Kernel

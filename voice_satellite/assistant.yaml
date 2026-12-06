@@ -16,7 +16,7 @@ micro_wake_word:
         wake_word: !lambda return wake_word;
 
 voice_assistant:
-  id: voice_assistant
+  id: va_engine
   microphone:
     - microphone: my_microphone
       channels: 0

@@ -1,5 +1,35 @@
-# Voice Satellite – central project configuration
-
+esphome:
+  project:
+    name: "hufi.voice_satellite"
+    version: "1.2.7"
+  includes:
+    - ../voice_satellite/modes.h
+    - "<modes.h>"
+    - ../voice_satellite/utils.h
+    - "<utils.h>"
+  on_boot:
+    - priority: 250
+      then:
+        # Render the boot page completely before locking all mode changes.
+        - lambda: |-
+            id(set_content_mode).execute(ContentMode::BOOT);
+        - script.wait: set_content_mode
+        - script.wait: update_content
+        - script.wait: update_symbols
+        - script.wait: update_ledstrip
+        - lambda: |-
+            id(boot_blocked) = true;
+            ESP_LOGI("boot", "UI boot lock enabled");
+    - priority: 250
+      then:
+        - script.execute: register_info_screens
+    - priority: 200
+      then:
+        - lambda: |-
+            id(play_ui_sound).execute(id(snd_boot));
+    - priority: -100
+      then:
+        - script.execute: disable_ducking
 
 logger:
   level: DEBUG
@@ -47,39 +77,6 @@ time:
             ESP_LOGI("boot", "UI boot lock released");
             id(set_content_mode).execute(ContentMode::IDLE);
           }
-
-esphome:
-  project:
-    name: "hufi.voice_satellite"
-    version: "1.2.6"
-  includes:
-    - ../voice_satellite/modes.h
-    - "<modes.h>"
-    - ../voice_satellite/utils.h
-    - "<utils.h>"
-  on_boot:
-    - priority: 250
-      then:
-        # Render the boot page completely before locking all mode changes.
-        - lambda: |-
-            id(set_content_mode).execute(ContentMode::BOOT);
-        - script.wait: set_content_mode
-        - script.wait: update_content
-        - script.wait: update_symbols
-        - script.wait: update_ledstrip
-        - lambda: |-
-            id(boot_blocked) = true;
-            ESP_LOGI("boot", "UI boot lock enabled");
-    - priority: 250
-      then:
-        - script.execute: register_info_screens
-    - priority: 200
-      then:
-        - lambda: |-
-            id(play_ui_sound).execute(id(snd_boot));
-    - priority: -100
-      then:
-        - script.execute: disable_ducking
 
 # Extended by the info_*.yaml packages.
 script:

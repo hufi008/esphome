@@ -6,7 +6,7 @@
 binary_sensor:
   - id: !extend my_button_1
     on_press:
-      - lambda: id(play_ui_sound).execute(id(my_snd_click));
+      - lambda: id(play_ui_sound).execute(id(snd_click));
     on_multi_click:
       # Short press: Start or stop the Voice Assistant.
       - timing:
@@ -14,7 +14,7 @@ binary_sensor:
         then:
           - lambda: |-
               ESP_LOGI("buttons", "Button 1: short press");
-              id(play_ui_sound).execute(id(my_snd_single_click));
+              id(play_ui_sound).execute(id(snd_single_click));
           - if:
               condition:
                 voice_assistant.is_running:
@@ -34,18 +34,18 @@ binary_sensor:
         then:
           - lambda: |-
               ESP_LOGI("buttons", "Button 1: long press - toggle music player power");
-              id(play_ui_sound).execute(id(my_snd_long_click));
+              id(play_ui_sound).execute(id(snd_long_click));
           - if:
               condition:
-                switch.is_on: my_music_player_power
+                switch.is_on: music_player_power
               then:
-                - switch.turn_off: my_music_player_power
+                - switch.turn_off: music_player_power
               else:
-                - switch.turn_on: my_music_player_power
+                - switch.turn_on: music_player_power
 
   - id: !extend my_button_2
     on_press:
-      - lambda: id(play_ui_sound).execute(id(my_snd_click));
+      - lambda: id(play_ui_sound).execute(id(snd_click));
     on_multi_click:
       # Short press: Toggle music playback.
       - timing:
@@ -53,7 +53,7 @@ binary_sensor:
         then:
           - lambda: |-
               ESP_LOGI("buttons", "Button 2: short press - play/pause");
-              id(play_ui_sound).execute(id(my_snd_single_click));
+              id(play_ui_sound).execute(id(snd_single_click));
           - homeassistant.action:
               action: media_player.media_play_pause
               data:
@@ -68,7 +68,7 @@ binary_sensor:
         then:
           - lambda: |-
               ESP_LOGI("buttons", "Button 2: long press - stop");
-              id(play_ui_sound).execute(id(my_snd_long_click));
+              id(play_ui_sound).execute(id(snd_long_click));
           - homeassistant.service:
               service: media_player.media_stop
               data:
@@ -80,7 +80,7 @@ binary_sensor:
 
   - id: !extend my_button_3
     on_press:
-      - lambda: id(play_ui_sound).execute(id(my_snd_click));
+      - lambda: id(play_ui_sound).execute(id(snd_click));
     on_multi_click:
       # Short press: Decrease volume.
       - timing:
@@ -88,26 +88,26 @@ binary_sensor:
         then:
           - lambda: |-
               ESP_LOGI("buttons", "Button 3: short press - volume down");
-              id(play_ui_sound).execute(id(my_snd_single_click));
-          - media_player.volume_down: my_va_player
+              id(play_ui_sound).execute(id(snd_single_click));
+          - media_player.volume_down: va_player
       # Long press: Toggle speaker mute.
       - timing:
           - ON for at least 1.0s
         then:
           - lambda: |-
               ESP_LOGI("buttons", "Button 3: long press - toggle speaker mute");
-              id(play_ui_sound).execute(id(my_snd_long_click));
+              id(play_ui_sound).execute(id(snd_long_click));
           - if:
               condition:
-                media_player.is_muted: my_va_player
+                media_player.is_muted: va_player
               then:
-                - media_player.unmute: my_va_player
+                - media_player.unmute: va_player
               else:
-                - media_player.mute: my_va_player
+                - media_player.mute: va_player
 
   - id: !extend my_button_4
     on_press:
-      - lambda: id(play_ui_sound).execute(id(my_snd_click));
+      - lambda: id(play_ui_sound).execute(id(snd_click));
     on_multi_click:
       # Short press: Increase volume.
       - timing:
@@ -115,15 +115,15 @@ binary_sensor:
         then:
           - lambda: |-
               ESP_LOGI("buttons", "Button 4: short press - volume up");
-              id(play_ui_sound).execute(id(my_snd_single_click));
-          - media_player.volume_up: my_va_player
+              id(play_ui_sound).execute(id(snd_single_click));
+          - media_player.volume_up: va_player
       # Long press: Toggle microphone mute.
       - timing:
           - ON for at least 1.0s
         then:
           - lambda: |-
               ESP_LOGI("buttons", "Button 4: long press - toggle microphone mute");
-              id(play_ui_sound).execute(id(my_snd_long_click));
+              id(play_ui_sound).execute(id(snd_long_click));
           - if:
               condition:
                 microphone.is_muted: my_microphone

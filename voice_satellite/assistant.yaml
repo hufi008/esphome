@@ -50,23 +50,18 @@ voice_assistant:
 
   on_listening:
     - lambda: |-
-        ESP_LOGI("music_player", "Ducking enabled: 30 dB");
+        if (!id(my_va_ducking_requested)) {
+          id(my_va_ducking_requested) = true;
+          id(enable_ducking).execute();
+        }
         id(play_ui_sound).execute(id(my_snd_wake));
         id(set_assist_mode).execute(AssistMode::LISTEN);
-    - mixer_speaker.apply_ducking:
-        id: my_music_media_mixer_input
-        decibel_reduction: 30
-        duration: 300ms
 
   on_stt_vad_end:
     - lambda: |-
-        ESP_LOGI("music_player", "Ducking disabled after speech detection");
+        ESP_LOGI("music_player", "Speech detected; keeping ducking active for the response");
         id(play_ui_sound).execute(id(my_snd_thinking));
         id(set_assist_mode).execute(AssistMode::THINK);
-    - mixer_speaker.apply_ducking:
-        id: my_music_media_mixer_input
-        decibel_reduction: 0
-        duration: 300ms
 
   on_stt_end:
     - lambda: |-
@@ -92,22 +87,22 @@ voice_assistant:
                 microphone.is_muted: my_microphone
         then:
           - micro_wake_word.start:
-    - mixer_speaker.apply_ducking:
-        id: my_music_media_mixer_input
-        decibel_reduction: 0
-        duration: 300ms
     - lambda: |-
-        ESP_LOGI("music_player", "Ducking reset after VA end");
+        if (id(my_va_ducking_requested)) {
+          id(my_va_ducking_requested) = false;
+          id(disable_ducking).execute();
+        }
+        ESP_LOGI("music_player", "Voice Assistant finished");
         id(set_assist_mode).execute(AssistMode::NONE);
     - script.execute: update_timer
 
   on_error:
-    - mixer_speaker.apply_ducking:
-        id: my_music_media_mixer_input
-        decibel_reduction: 0
-        duration: 300ms
     - lambda: |-
-        ESP_LOGI("music_player", "Ducking reset after VA error");
+        if (id(my_va_ducking_requested)) {
+          id(my_va_ducking_requested) = false;
+          id(disable_ducking).execute();
+        }
+        ESP_LOGI("music_player", "Voice Assistant released ducking after error");
         id(play_ui_sound).execute(id(my_snd_error));
         id(set_assist_mode).execute(AssistMode::NONE);
         id(show_error).execute();

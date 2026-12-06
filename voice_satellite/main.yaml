@@ -35,22 +35,23 @@ wifi:
         // id(play_ui_sound).execute(id(my_snd_disconnect));
     - script.execute: update_symbols
 
-# The first time synchronization releases the UI boot lock.
-# The normal idle/info display takes over afterwards.
+# Only the first time synchronization releases an active UI boot lock.
 time:
   - id: !extend my_esptime
     on_time_sync:
       - lambda: |-
-          id(my_info_page_initialized) = false;
-          id(my_info_page_elapsed) = 0;
-          id(my_boot_blocked) = false;
-          ESP_LOGI("boot", "UI boot lock released");
-          id(set_content_mode).execute(ContentMode::IDLE);
+          if (id(boot_blocked)) {
+            id(my_info_page_initialized) = false;
+            id(my_info_page_elapsed) = 0;
+            id(boot_blocked) = false;
+            ESP_LOGI("boot", "UI boot lock released");
+            id(set_content_mode).execute(ContentMode::IDLE);
+          }
 
 esphome:
   project:
     name: "hufi.voice_satellite"
-    version: "1.2.1"
+    version: "1.2.2"
   includes:
     - ../voice_satellite/modes.h
     - "<modes.h>"
@@ -67,7 +68,7 @@ esphome:
         - script.wait: update_symbols
         - script.wait: update_ledstrip
         - lambda: |-
-            id(my_boot_blocked) = true;
+            id(boot_blocked) = true;
             ESP_LOGI("boot", "UI boot lock enabled");
     - priority: 250
       then:

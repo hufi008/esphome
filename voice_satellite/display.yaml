@@ -154,9 +154,9 @@ script:
             id(va_engine).get_api_connection() != nullptr ? id(symbol_va) :
             id(api_id).is_connected() ? id(symbol_api) : nullptr;
 
-          // The VA player is the master for the shared mute state.
+          // The Music Player is the master for the shared mute state.
           // Announcements remain visible even while music power is off.
-          if (id(va_player).is_muted()) {
+          if (id(music_player).is_muted()) {
             id(my_status_symbols)[2] = id(symbol_mute);
           } else if (id(music_player).state == media_player::MEDIA_PLAYER_STATE_ANNOUNCING) {
             id(my_status_symbols)[2] = id(symbol_mp_announce);

@@ -20,7 +20,7 @@ display:
       }
 
       it.line(0, 15, 127, 15);
-      it.print(0, 0, id(my_font_medium), id(my_display_title).c_str());
+      it.print(0, 0, id(font_medium), id(my_display_title).c_str());
 
       int cx = 64;
       int cy = 40;
@@ -33,25 +33,25 @@ display:
 
       const uint32_t now_ms = millis();
       if (id(display_message3).empty() && id(display_message2).empty()) {
-        voice_satellite::scroll_marquee(it, cx, cy, width, id(my_font_huge),
+        voice_satellite::scroll_marquee(it, cx, cy, width, id(font_huge),
                                         id(display_message1), TextAlign::CENTER, now_ms);
       } else if (id(display_message3).empty()) {
-        voice_satellite::scroll_marquee(it, cx, cy - 10, width, id(my_font_large),
+        voice_satellite::scroll_marquee(it, cx, cy - 10, width, id(font_large),
                                         id(display_message1), TextAlign::CENTER, now_ms);
-        voice_satellite::scroll_marquee(it, cx, cy + 10, width, id(my_font_large),
+        voice_satellite::scroll_marquee(it, cx, cy + 10, width, id(font_large),
                                         id(display_message2), TextAlign::CENTER, now_ms);
       } else {
-        voice_satellite::scroll_marquee(it, cx, cy - 13, width, id(my_font_medium),
+        voice_satellite::scroll_marquee(it, cx, cy - 13, width, id(font_medium),
                                         id(display_message1), TextAlign::CENTER, now_ms);
-        voice_satellite::scroll_marquee(it, cx, cy, width, id(my_font_medium),
+        voice_satellite::scroll_marquee(it, cx, cy, width, id(font_medium),
                                         id(display_message2), TextAlign::CENTER, now_ms);
-        voice_satellite::scroll_marquee(it, cx, cy + 13, width, id(my_font_medium),
+        voice_satellite::scroll_marquee(it, cx, cy + 13, width, id(font_medium),
                                         id(display_message3), TextAlign::CENTER, now_ms);
       }
 
       // Fortschrittsbalken des aktuellen Info-Slots am unteren Displayrand.
-      if (id(my_info_page_show_progress)) {
-        const int bar_width = (int) (128.0f * id(my_info_page_progress));
+      if (id(info_page_show_progress)) {
+        const int bar_width = (int) (128.0f * id(info_page_progress));
         it.filled_rectangle(0, 62, bar_width, 2);
       }
 
@@ -79,32 +79,32 @@ globals:
     type: 'image::Image*'
     initial_value: 'nullptr'
 
-  - id: my_idle_updater_scripts
+  - id: idle_updater_scripts
     type: 'std::vector<std::function<void()>>'
     initial_value: 'std::vector<std::function<void()>>()'
-  - id: my_idle_updater_index
+  - id: idle_updater_index
     type: size_t
     restore_value: no
     initial_value: '0'
 
   # Fortschritt und Laufzeit des aktuellen Info-Slots.
-  - id: my_info_page_elapsed
+  - id: info_page_elapsed
     type: uint32_t
     restore_value: no
     initial_value: '0'
-  - id: my_info_page_initialized
+  - id: info_page_initialized
     type: bool
     restore_value: no
     initial_value: 'false'
-  - id: my_info_page_progress
+  - id: info_page_progress
     type: float
     restore_value: no
     initial_value: '0.0f'
-  - id: my_info_page_show_progress
+  - id: info_page_show_progress
     type: bool
     restore_value: no
     initial_value: 'false'
-  - id: my_info_timer_active
+  - id: info_timer_active
     type: bool
     restore_value: no
     initial_value: 'false'
@@ -119,7 +119,7 @@ globals:
   - id: my_timer_message3
     type: std::string
     initial_value: '" "'
-  - id: my_info_pages_allowed
+  - id: info_pages_allowed
     type: bool
     restore_value: no
     initial_value: 'false'
@@ -143,35 +143,35 @@ script:
     then:
       - lambda: |-
           id(my_status_symbols)[0] =
-            id(wifi_id).is_ap_active() ? id(my_symbol_wifi_ap) :
+            id(wifi_id).is_ap_active() ? id(symbol_wifi_ap) :
             !id(wifi_id).is_connected() ? nullptr :
-            id(my_wifi_rssi).state > -55 ? id(my_symbol_wifi_4) :
-            id(my_wifi_rssi).state > -65 ? id(my_symbol_wifi_3) :
-            id(my_wifi_rssi).state > -75 ? id(my_symbol_wifi_2) :
-                                           id(my_symbol_wifi_1);
+            id(my_wifi_rssi).state > -55 ? id(symbol_wifi_4) :
+            id(my_wifi_rssi).state > -65 ? id(symbol_wifi_3) :
+            id(my_wifi_rssi).state > -75 ? id(symbol_wifi_2) :
+                                           id(symbol_wifi_1);
           id(my_status_symbols)[1] =
-            id(my_microphone).get_mute_state() ? id(my_symbol_deaf) :
-            id(my_voice_assistant).get_api_connection() != nullptr ? id(my_symbol_va) :
-            id(api_id).is_connected() ? id(my_symbol_api) : nullptr;
+            id(my_microphone).get_mute_state() ? id(symbol_deaf) :
+            id(voice_assistant).get_api_connection() != nullptr ? id(symbol_va) :
+            id(api_id).is_connected() ? id(symbol_api) : nullptr;
 
           // The VA player is the master for the shared mute state.
           // Announcements remain visible even while music power is off.
-          if (id(my_va_player).is_muted()) {
-            id(my_status_symbols)[2] = id(my_symbol_mute);
-          } else if (id(my_music_player).state == media_player::MEDIA_PLAYER_STATE_ANNOUNCING) {
-            id(my_status_symbols)[2] = id(my_symbol_mp_announce);
-          } else if (!id(my_music_player_power).state) {
+          if (id(va_player).is_muted()) {
+            id(my_status_symbols)[2] = id(symbol_mute);
+          } else if (id(music_player).state == media_player::MEDIA_PLAYER_STATE_ANNOUNCING) {
+            id(my_status_symbols)[2] = id(symbol_mp_announce);
+          } else if (!id(music_player_power).state) {
             id(my_status_symbols)[2] = nullptr;
           } else {
-            switch (id(my_music_player).state) {
+            switch (id(music_player).state) {
               case media_player::MEDIA_PLAYER_STATE_PLAYING:
-                id(my_status_symbols)[2] = id(my_symbol_mp_play);
+                id(my_status_symbols)[2] = id(symbol_mp_play);
                 break;
               case media_player::MEDIA_PLAYER_STATE_PAUSED:
-                id(my_status_symbols)[2] = id(my_symbol_mp_pause);
+                id(my_status_symbols)[2] = id(symbol_mp_pause);
                 break;
               default:
-                id(my_status_symbols)[2] = id(my_symbol_mp_idle);
+                id(my_status_symbols)[2] = id(symbol_mp_idle);
                 break;
             }
           }
@@ -190,54 +190,54 @@ script:
           id(display_message3).clear();
           id(display_icon) = nullptr;
 
-          switch (id(my_overlay_mode)) {
+          switch (id(overlay_mode)) {
             case OverlayMode::VOLUME:
-              id(display_icon) = id(my_icon_volume);
+              id(display_icon) = id(icon_volume);
               id(my_display_title) = "VOLUME";
-              id(display_message1) = str_sprintf("%.0f %% Vol", id(my_va_player).volume * 100.0f);
+              id(display_message1) = str_sprintf("%.0f %% Vol", id(va_player).volume * 100.0f);
               break;
 
             case OverlayMode::ERROR:
-              id(display_icon) = id(my_icon_error);
+              id(display_icon) = id(icon_error);
               id(my_display_title) = "ERROR";
               id(display_message1) = "Voice Assistant";
               id(display_message2) = "Fehler";
               break;
 
             case OverlayMode::ALARM:
-              id(display_icon) = id(my_icon_alarm);
+              id(display_icon) = id(icon_alarm);
               id(my_display_title) = "ALARM";
               id(display_message1) = "Timer beendet";
               id(display_message2) = " ";
               break;
 
             case OverlayMode::NONE:
-              switch (id(my_assist_mode)) {
+              switch (id(assist_mode)) {
                 case AssistMode::LISTEN:
-                  id(display_icon) = id(my_icon_listen);
+                  id(display_icon) = id(icon_listen);
                   id(my_display_title) = "ASSIST";
                   id(display_message1) = "höre";
                   id(display_message2) = " ";
                   break;
 
                 case AssistMode::THINK:
-                  id(display_icon) = id(my_icon_think);
+                  id(display_icon) = id(icon_think);
                   id(my_display_title) = "ASSIST";
                   id(display_message1) = "denke";
                   id(display_message2) = " ";
                   break;
 
                 case AssistMode::ANNOUNCE:
-                  id(display_icon) = id(my_icon_announce);
+                  id(display_icon) = id(icon_announce);
                   id(my_display_title) = "ASSIST";
                   id(display_message1) = "antworte";
                   id(display_message2) = " ";
                   break;
 
                 case AssistMode::NONE:
-                  switch (id(my_content_mode)) {
+                  switch (id(content_mode)) {
                     case ContentMode::BOOT:
-                      id(display_icon) = id(my_icon_boot);
+                      id(display_icon) = id(icon_boot);
                       id(my_display_title) = "BOOT";
                       id(display_message1) = str_sprintf("PRO: %s", ESPHOME_PROJECT_VERSION);
                       id(display_message2) = str_sprintf("IDF: %s", esp_get_idf_version());
@@ -245,36 +245,36 @@ script:
                       break;
 
                     case ContentMode::IDLE:
-                      if (id(my_info_timer_active)) {
-                        id(display_icon) = id(my_icon_timer);
+                      if (id(info_timer_active)) {
+                        id(display_icon) = id(icon_timer);
                         id(my_display_title) = "TIMER";
                         id(display_message1) = id(my_timer_message1);
                         id(display_message2) = id(my_timer_message2);
                         id(display_message3) = id(my_timer_message3);
                       } else {
                         id(my_display_title) = "INFO";
-                        id(my_info_page_show_progress) = false;
+                        id(info_page_show_progress) = false;
 
-                        const size_t count = id(my_idle_updater_scripts).size();
+                        const size_t count = id(idle_updater_scripts).size();
                         if (count > 0) {
-                          id(my_idle_updater_index) %= count;
-                          id(my_idle_updater_scripts)[id(my_idle_updater_index)]();
-                          id(my_info_page_initialized) = true;
+                          id(idle_updater_index) %= count;
+                          id(idle_updater_scripts)[id(idle_updater_index)]();
+                          id(info_page_initialized) = true;
 
                           const uint32_t duration = (uint32_t) id(my_page_info_duration).state;
                           if (duration > 0) {
-                            id(my_info_page_progress) =
-                                (float) id(my_info_page_elapsed) / (float) duration;
-                            id(my_info_page_show_progress) = true;
+                            id(info_page_progress) =
+                                (float) id(info_page_elapsed) / (float) duration;
+                            id(info_page_show_progress) = true;
                           }
                         } else {
-                          id(my_info_page_initialized) = false;
+                          id(info_page_initialized) = false;
                         }
                       }
                       break;
 
                     case ContentMode::PLAY:
-                      id(display_icon) = id(my_icon_play);
+                      id(display_icon) = id(icon_play);
                       id(my_display_title) = "PLAYER";
                       id(display_message1) = id(my_music_album).state;
                       id(display_message2) = id(my_music_title).state;
@@ -282,7 +282,7 @@ script:
                       break;
 
                     case ContentMode::PAUSE:
-                      id(display_icon) = id(my_icon_pause);
+                      id(display_icon) = id(icon_pause);
                       id(my_display_title) = "PLAYER";
                       id(display_message1) = id(my_music_album).state;
                       id(display_message2) = id(my_music_title).state;
@@ -290,7 +290,7 @@ script:
                       break;
 
                     case ContentMode::SHUTDOWN:
-                      id(display_icon) = id(my_icon_unknown);
+                      id(display_icon) = id(icon_unknown);
                       id(my_display_title) = "SYSTEM";
                       id(display_message1) = "Abschaltung";
                       break;
@@ -313,51 +313,51 @@ interval:
   - interval: 1s
     then:
       - lambda: |-
-          id(my_info_pages_allowed) = false;
+          id(info_pages_allowed) = false;
 
-          if (id(my_content_mode) != ContentMode::IDLE ||
-              id(my_assist_mode) != AssistMode::NONE ||
-              id(my_overlay_mode) != OverlayMode::NONE) {
-            id(my_info_page_show_progress) = false;
+          if (id(content_mode) != ContentMode::IDLE ||
+              id(assist_mode) != AssistMode::NONE ||
+              id(overlay_mode) != OverlayMode::NONE) {
+            id(info_page_show_progress) = false;
             return;
           }
 
-          if (id(my_info_timer_active)) {
-            id(my_info_page_show_progress) = false;
+          if (id(info_timer_active)) {
+            id(info_page_show_progress) = false;
             return;
           }
 
-          id(my_info_pages_allowed) = true;
+          id(info_pages_allowed) = true;
       - if:
           condition:
-            lambda: return id(my_info_pages_allowed);
+            lambda: return id(info_pages_allowed);
           then:
             - lambda: |-
-                const size_t count = id(my_idle_updater_scripts).size();
+                const size_t count = id(idle_updater_scripts).size();
                 if (count == 0) {
-                  id(my_info_page_show_progress) = false;
+                  id(info_page_show_progress) = false;
                   return;
                 }
 
                 const uint32_t duration = (uint32_t) id(my_page_info_duration).state;
                 if (duration == 0) return;
 
-                if (!id(my_info_page_initialized)) {
-                  id(my_idle_updater_index) %= count;
-                  id(my_idle_updater_scripts)[id(my_idle_updater_index)]();
-                  id(my_info_page_initialized) = true;
-                  id(my_info_page_elapsed) = 0;
+                if (!id(info_page_initialized)) {
+                  id(idle_updater_index) %= count;
+                  id(idle_updater_scripts)[id(idle_updater_index)]();
+                  id(info_page_initialized) = true;
+                  id(info_page_elapsed) = 0;
                 } else {
-                  id(my_info_page_elapsed)++;
-                  if (id(my_info_page_elapsed) >= duration) {
-                    id(my_idle_updater_index) =
-                        (id(my_idle_updater_index) + 1) % count;
-                    id(my_idle_updater_scripts)[id(my_idle_updater_index)]();
-                    id(my_info_page_elapsed) = 0;
+                  id(info_page_elapsed)++;
+                  if (id(info_page_elapsed) >= duration) {
+                    id(idle_updater_index) =
+                        (id(idle_updater_index) + 1) % count;
+                    id(idle_updater_scripts)[id(idle_updater_index)]();
+                    id(info_page_elapsed) = 0;
                   }
                 }
 
-                id(my_info_page_progress) =
-                    (float) id(my_info_page_elapsed) / (float) duration;
-                id(my_info_page_show_progress) = true;
+                id(info_page_progress) =
+                    (float) id(info_page_elapsed) / (float) duration;
+                id(info_page_show_progress) = true;
             - component.update: my_display

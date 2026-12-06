@@ -125,86 +125,86 @@ speaker:
     i2s_mode: primary
 
   - platform: mixer
-    id: my_audio_mixer
+    id: audio_mixer
     output_speaker: my_hw_speaker
     num_channels: 2
     source_speakers:
-      - id: my_va_sounds_mixer_input
+      - id: va_sounds_mixer_input
         timeout: never
-      - id: my_va_announcement_mixer_input
+      - id: va_announcement_mixer_input
         timeout: never
-      - id: my_music_media_mixer_input
+      - id: music_media_mixer_input
         timeout: never
-      - id: my_music_announcement_mixer_input
+      - id: music_announcement_mixer_input
         timeout: never
 
   - platform: resampler
-    id: my_va_sounds_resampler
-    output_speaker: my_va_sounds_mixer_input
+    id: va_sounds_resampler
+    output_speaker: va_sounds_mixer_input
 
   - platform: resampler
-    id: my_va_announcement_resampler
-    output_speaker: my_va_announcement_mixer_input
+    id: va_announcement_resampler
+    output_speaker: va_announcement_mixer_input
 
   - platform: resampler
-    id: my_music_media_resampler
-    output_speaker: my_music_media_mixer_input
+    id: music_media_resampler
+    output_speaker: music_media_mixer_input
 
   - platform: resampler
-    id: my_music_announcement_resampler
-    output_speaker: my_music_announcement_mixer_input
+    id: music_announcement_resampler
+    output_speaker: music_announcement_mixer_input
 
 # HTTP sources for Music Assistant media and Home Assistant announcements.
 # Each source belongs to exactly one speaker_source pipeline.
 media_source:
   - platform: audio_http
-    id: my_music_media_source
+    id: music_media_source
     task_stack_in_psram: true
 
   - platform: audio_http
-    id: my_music_announcement_source
+    id: music_announcement_source
     task_stack_in_psram: true
 
 # Virtueller Voice-Assistant-Audioplayer
 media_player:
   - platform: speaker
-    id: my_va_player
+    id: va_player
     internal: true
     volume_increment: 5%
     buffer_size: 25000
     task_stack_in_psram: true
     media_pipeline:
-      speaker: my_va_sounds_resampler
+      speaker: va_sounds_resampler
       sample_rate: 16000
       num_channels: 1
       format: NONE
     announcement_pipeline:
-      speaker: my_va_announcement_resampler
+      speaker: va_announcement_resampler
       sample_rate: 16000
       num_channels: 1
       format: NONE
 
   # Music Player: media from Music Assistant, announcements from Home Assistant.
   - platform: speaker_source
-    id: my_music_player
+    id: music_player
     name: "Music Player"
     icon: mdi:radio
     volume_initial: 50%
     volume_increment: 5%
     media_pipeline:
-      speaker: my_music_media_resampler
+      speaker: music_media_resampler
       sample_rate: 48000
       num_channels: 2
       format: MP3
       sources:
-        - my_music_media_source
+        - music_media_source
     announcement_pipeline:
-      speaker: my_music_announcement_resampler
+      speaker: music_announcement_resampler
       sample_rate: 16000
       num_channels: 1
       format: WAV
       sources:
-        - my_music_announcement_source
+        - music_announcement_source
 
 # Music Assistant metadata from the predictable MA wrapper entity.
 # The wrapper entity is the ESPHome music player entity with the suffix "_2".
@@ -248,181 +248,181 @@ audio:
     wav:
 
 audio_file:
-  - id: my_snd_boot
+  - id: snd_boot
     file: "../sounds/boot.wav"
-  - id: my_snd_click
+  - id: snd_click
     file: "../sounds/click.wav"
-  - id: my_snd_single_click
+  - id: snd_single_click
     file: "../sounds/single_click.wav"
-  - id: my_snd_long_click
+  - id: snd_long_click
     file: "../sounds/long_click.wav"
-  - id: my_snd_wake
+  - id: snd_wake
     file: "../sounds/wake.wav"
-  - id: my_snd_thinking
+  - id: snd_thinking
     file: "../sounds/thinking.wav"
-  - id: my_snd_error
+  - id: snd_error
     file: "../sounds/error.wav"
-  - id: my_snd_success
+  - id: snd_success
     file: "../sounds/success.wav"
-  - id: my_snd_connect
+  - id: snd_connect
     file: "../sounds/api_connect.wav"
-  - id: my_snd_disconnect
+  - id: snd_disconnect
     file: "../sounds/api_disconnect.wav"
-  - id: my_snd_timer_alarm
+  - id: snd_timer_alarm
     file: "../sounds/timer_alarm.wav"
 
 # Bildressourcen für Statuszeile und Anzeige
 image:
   - platform: file
     file: mdi:wifi-plus
-    id: my_symbol_wifi_ap
+    id: symbol_wifi_ap
     type: binary
     resize: 16x16
   - platform: file
     file: mdi:wifi-strength-1
-    id: my_symbol_wifi_1
+    id: symbol_wifi_1
     type: binary
     resize: 16x16
   - platform: file
     file: mdi:wifi-strength-2
-    id: my_symbol_wifi_2
+    id: symbol_wifi_2
     type: binary
     resize: 16x16
   - platform: file
     file: mdi:wifi-strength-3
-    id: my_symbol_wifi_3
+    id: symbol_wifi_3
     type: binary
     resize: 16x16
   - platform: file
     file: mdi:wifi-strength-4
-    id: my_symbol_wifi_4
+    id: symbol_wifi_4
     type: binary
     resize: 16x16
   - platform: file
     file: mdi:home-assistant
-    id: my_symbol_api
+    id: symbol_api
     type: binary
     resize: 16x16
   - platform: file
     file: mdi:account-voice
-    id: my_symbol_va
+    id: symbol_va
     type: binary
     resize: 16x16
   - platform: file
     file: mdi:speaker
-    id: my_symbol_mp_idle
+    id: symbol_mp_idle
     type: binary
     resize: 16x16
   - platform: file
     file: mdi:play
-    id: my_symbol_mp_play
+    id: symbol_mp_play
     type: binary
     resize: 16x16
   - platform: file
     file: mdi:pause
-    id: my_symbol_mp_pause
+    id: symbol_mp_pause
     type: binary
     resize: 16x16
   - platform: file
     file: mdi:bullhorn
-    id: my_symbol_mp_announce
+    id: symbol_mp_announce
     type: binary
     resize: 16x16
   - platform: file
     file: mdi:speaker-off
-    id: my_symbol_mute
+    id: symbol_mute
     type: binary
     resize: 16x16
   - platform: file
     file: mdi:microphone-off
-    id: my_symbol_deaf
+    id: symbol_deaf
     type: binary
     resize: 16x16
 
 # 32x32-Icons für sämtliche Display-Inhalte
   - platform: file
     file: https://media.esphome.io/logo/vertical/Logo%20Vertical%20-%20Monochrome%20Blue.svg
-    id: my_icon_boot
+    id: icon_boot
     type: binary
     resize: 46x46
     invert_alpha: false
   - platform: file
     file: mdi:play
-    id: my_icon_play
+    id: icon_play
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:pause
-    id: my_icon_pause
+    id: icon_pause
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:ear-hearing
-    id: my_icon_listen
+    id: icon_listen
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:thought-bubble-outline
-    id: my_icon_think
+    id: icon_think
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:bullhorn
-    id: my_icon_announce
+    id: icon_announce
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:timer
-    id: my_icon_timer
+    id: icon_timer
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:knob
-    id: my_icon_volume
+    id: icon_volume
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:alert-circle-outline
-    id: my_icon_error
+    id: icon_error
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:alarm
-    id: my_icon_alarm
+    id: icon_alarm
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:help
-    id: my_icon_unknown
+    id: icon_unknown
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:clock-outline
-    id: my_icon_time
+    id: icon_time
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:calendar
-    id: my_icon_date
+    id: icon_date
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:calendar-week
-    id: my_icon_weekday
+    id: icon_weekday
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:thermometer
-    id: my_icon_temperature
+    id: icon_temperature
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:water-percent
-    id: my_icon_humidity
+    id: icon_humidity
     type: binary
     resize: 32x32
   - platform: file
     file: mdi:moon-waning-crescent
-    id: my_icon_moon
+    id: icon_moon
     type: binary
     resize: 32x32

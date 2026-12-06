@@ -4,7 +4,7 @@ script:
   - id: update_weekday
     then:
       - lambda: |-
-          id(display_icon) = id(my_icon_weekday);
+          id(display_icon) = id(icon_weekday);
           id(display_message3).clear();
 
           auto now = id(my_esptime).now();
@@ -24,4 +24,4 @@ script:
     then:
       - lambda: |-
           voice_satellite::register_info_screen(
-              id(my_idle_updater_scripts), []() { id(update_weekday).execute(); });
+              id(idle_updater_scripts), []() { id(update_weekday).execute(); });

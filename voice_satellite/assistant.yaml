@@ -8,7 +8,7 @@ micro_wake_word:
     microphone: my_microphone
     bits_per_sample: 16
     channels: 0
-    gain_factor: 8
+    gain_factor: 12
   models:
     - model: okay_nabu
       id: wake_word_model

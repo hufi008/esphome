@@ -114,7 +114,10 @@ media_player:
             - lambda: |-
                 ESP_LOGW("music_player", "Playback rejected while player is powered off");
             - media_player.stop: my_music_player
-    # on_pause temporarily disabled to isolate a suspected callback feedback loop.
+    on_pause:
+      - lambda: |-
+          ESP_LOGI("music_player", "Playback paused");
+          id(set_content_mode).execute(ContentMode::PAUSE);
     on_idle:
       - lambda: |-
           ESP_LOGI("music_player", "Playback idle");

@@ -25,7 +25,7 @@ text_sensor:
 image:
   - platform: file
     file: mdi:weather-sunset
-    id: my_icon_sun
+    id: icon_sun
     type: binary
     resize: 32x32
 
@@ -48,6 +48,6 @@ script:
               ? id(my_sunrise).state : "--:--";
           id(my_sunset_time) = id(my_sunset).has_state() && !id(my_sunset).state.empty()
               ? id(my_sunset).state : "--:--";
-          id(my_sun_icon) = id(my_icon_sun);
+          id(my_sun_icon) = id(icon_sun);
           ESP_LOGD("sun", "Sonnenaufgang: %s | Sonnenuntergang: %s",
                    id(my_sunrise_time).c_str(), id(my_sunset_time).c_str());

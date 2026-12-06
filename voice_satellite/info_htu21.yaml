@@ -5,7 +5,7 @@ script:
   - id: update_temp
     then:
       - lambda: |-
-          id(display_icon) = id(my_icon_temperature);
+          id(display_icon) = id(icon_temperature);
           id(display_message2).clear();
           id(display_message3).clear();
 
@@ -17,7 +17,7 @@ script:
   - id: update_hum
     then:
       - lambda: |-
-          id(display_icon) = id(my_icon_humidity);
+          id(display_icon) = id(icon_humidity);
           id(display_message2).clear();
           id(display_message3).clear();
 
@@ -30,7 +30,7 @@ script:
     then:
       - lambda: |-
           voice_satellite::register_info_screen(
-              id(my_idle_updater_scripts), []() { id(update_temp).execute(); });
+              id(idle_updater_scripts), []() { id(update_temp).execute(); });
       - lambda: |-
           voice_satellite::register_info_screen(
-              id(my_idle_updater_scripts), []() { id(update_hum).execute(); });
+              id(idle_updater_scripts), []() { id(update_hum).execute(); });

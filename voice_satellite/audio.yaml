@@ -3,6 +3,21 @@
 # Audio hardware, audio files and audio pipeline are declared in hardware.yaml.
 # This file contains the functions that use these components.
 
+# Shared ducking reference counter. Each independent requester owns one reference.
+globals:
+  - id: my_music_ducking_requests
+    type: int
+    restore_value: no
+    initial_value: '0'
+  - id: my_va_ducking_requested
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: my_announcement_ducking_requested
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+
 # Music Assistant metadata is read from the predictable MA wrapper entity
 # in hardware.yaml and copied into these existing text entities.
 text:
@@ -101,7 +116,21 @@ media_player:
 
   - id: !extend my_music_player
     on_state:
-      - script.execute: update_symbols
+      - lambda: |-
+          const bool announcing =
+              id(my_music_player).state == esphome::media_player::MEDIA_PLAYER_STATE_ANNOUNCING;
+
+          if (announcing && !id(my_announcement_ducking_requested)) {
+            id(my_announcement_ducking_requested) = true;
+            id(enable_ducking).execute();
+            ESP_LOGI("music_player", "Announcement requested ducking");
+          } else if (!announcing && id(my_announcement_ducking_requested)) {
+            id(my_announcement_ducking_requested) = false;
+            id(disable_ducking).execute();
+            ESP_LOGI("music_player", "Announcement released ducking");
+          }
+
+          id(update_symbols).execute();
     on_play:
       - if:
           condition:
@@ -128,6 +157,32 @@ media_player:
           id(update_symbols).execute();
 
 script:
+  - id: enable_ducking
+    then:
+      - lambda: |-
+          if (id(my_music_ducking_requests) == 0) {
+            id(my_music_media_mixer_input).apply_ducking(15, 300);
+            ESP_LOGI("music_player", "Ducking enabled: 15 dB");
+          }
+          id(my_music_ducking_requests)++;
+          ESP_LOGD("music_player", "Ducking requests: %d", id(my_music_ducking_requests));
+
+  - id: disable_ducking
+    then:
+      - lambda: |-
+          if (id(my_music_ducking_requests) <= 0) {
+            id(my_music_ducking_requests) = 0;
+            ESP_LOGW("music_player", "Ignoring unmatched ducking release");
+            return;
+          }
+
+          id(my_music_ducking_requests)--;
+          ESP_LOGD("music_player", "Ducking requests: %d", id(my_music_ducking_requests));
+          if (id(my_music_ducking_requests) == 0) {
+            id(my_music_media_mixer_input).apply_ducking(0, 300);
+            ESP_LOGI("music_player", "Ducking disabled");
+          }
+
   - id: play_ui_sound
     mode: parallel
     parameters:

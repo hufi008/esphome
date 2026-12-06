@@ -3,6 +3,7 @@
 
 micro_wake_word:
   id: wake_word_engine
+  task_core: 0
   microphone:
     microphone: my_microphone
     bits_per_sample: 16

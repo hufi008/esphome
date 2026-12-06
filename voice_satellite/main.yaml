@@ -37,7 +37,6 @@ esphome:
                      id(music_player).volume * 100.0f,
                      id(va_player).volume * 100.0f,
                      id(my_hw_speaker).get_volume() * 100.0f);
-        - script.execute: sync_va_player
 
 logger:
   level: DEBUG

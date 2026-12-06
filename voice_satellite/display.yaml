@@ -194,7 +194,7 @@ script:
             case OverlayMode::VOLUME:
               id(display_icon) = id(icon_volume);
               id(display_title) = overlay_mode_to_string(id(overlay_mode));
-              id(display_message1) = str_sprintf("%.0f %% Vol", id(va_player).volume * 100.0f);
+              id(display_message1) = str_sprintf("%.0f %% Vol", id(music_player).volume * 100.0f);
               break;
 
             case OverlayMode::ERROR:

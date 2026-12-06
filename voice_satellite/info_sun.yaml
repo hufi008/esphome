@@ -18,4 +18,4 @@ script:
     then:
       - lambda: |-
           voice_satellite::register_info_screen(
-              id(my_idle_updater_scripts), []() { id(update_sunrise_sunset).execute(); });
+              id(idle_updater_scripts), []() { id(update_sunrise_sunset).execute(); });

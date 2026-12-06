@@ -7,7 +7,7 @@ script:
   - id: update_time
     then:
       - lambda: |-
-          id(display_icon) = id(my_icon_time);
+          id(display_icon) = id(icon_time);
           id(display_message2).clear();
           id(display_message3).clear();
 
@@ -25,4 +25,4 @@ script:
     then:
       - lambda: |-
           voice_satellite::register_info_screen(
-              id(my_idle_updater_scripts), []() { id(update_time).execute(); });
+              id(idle_updater_scripts), []() { id(update_time).execute(); });

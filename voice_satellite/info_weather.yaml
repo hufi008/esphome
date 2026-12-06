@@ -4,7 +4,7 @@ packages:
   weather: !include ../common/weather.yaml
 
 globals:
-  - id: my_current_hourly_index
+  - id: current_hourly_index
     type: int
     initial_value: '0'
 
@@ -13,7 +13,7 @@ script:
     then:
       - script.execute:
           id: update_weather_data
-          forecast_index: !lambda "return id(my_current_hourly_index);"
+          forecast_index: !lambda "return id(current_hourly_index);"
       - script.wait: update_weather_data
       - lambda: |-
           id(display_icon) = id(my_weather_icon);
@@ -47,11 +47,11 @@ script:
 
           const size_t forecast_size =
               id(my_forecast_repository).as<JsonArrayConst>().size();
-          id(my_current_hourly_index) = forecast_size > 0
-              ? (id(my_current_hourly_index) + 1) % forecast_size : 0;
+          id(current_hourly_index) = forecast_size > 0
+              ? (id(current_hourly_index) + 1) % forecast_size : 0;
 
   - id: !extend register_info_screens
     then:
       - lambda: |-
           voice_satellite::register_info_screen(
-              id(my_idle_updater_scripts), []() { id(update_weather_hourly).execute(); });
+              id(idle_updater_scripts), []() { id(update_weather_hourly).execute(); });

@@ -169,6 +169,10 @@ media_player:
 script:
   - id: sync_va_player
     then:
+      - lambda: |-
+          ESP_LOGD("volume", "Syncing VA Player: target volume=%.0f%%, muted=%s",
+                   id(music_player).volume * 100.0f,
+                   id(music_player).is_muted() ? "true" : "false");
       - media_player.volume_set:
           id: va_player
           volume: !lambda 'return id(music_player).volume;'
@@ -179,10 +183,6 @@ script:
             - media_player.mute: va_player
           else:
             - media_player.unmute: va_player
-      - lambda: |-
-          ESP_LOGD("volume", "VA Player synchronized: %.0f%%, muted=%s",
-                   id(va_player).volume * 100.0f,
-                   id(va_player).is_muted() ? "true" : "false");
 
   - id: enable_ducking
     then:

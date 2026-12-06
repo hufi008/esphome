@@ -101,13 +101,22 @@ media_player:
     on_pause:
       - lambda: |-
           ESP_LOGE("media_player", "State changed to pause. Not allowed!");
+    on_volume:
+      - lambda: |-
+          ESP_LOGI("volume", "VA Player volume event: VA=%.0f%%, Music Player=%.0f%%, Speaker=%.0f%%",
+                   x * 100.0f,
+                   id(music_player).volume * 100.0f,
+                   id(my_hw_speaker).get_volume() * 100.0f);
     on_state:
       - script.execute: update_symbols
 
   - id: !extend music_player
     on_volume:
       - lambda: |-
-          ESP_LOGI("volume", "Music Player volume: %.0f%%", x * 100.0f);
+          ESP_LOGI("volume", "Music Player volume event: Music=%.0f%%, VA=%.0f%%, Speaker=%.0f%%",
+                   x * 100.0f,
+                   id(va_player).volume * 100.0f,
+                   id(my_hw_speaker).get_volume() * 100.0f);
           id(sync_va_player).execute();
           if (id(music_volume_initialized)) {
             id(show_overlay).execute(OverlayMode::VOLUME);
@@ -170,12 +179,19 @@ script:
   - id: sync_va_player
     then:
       - lambda: |-
-          ESP_LOGD("volume", "Syncing VA Player: target volume=%.0f%%, muted=%s",
+          ESP_LOGI("volume", "Sync start: Music=%.0f%%, VA=%.0f%%, Speaker=%.0f%%; target=%.0f%%",
                    id(music_player).volume * 100.0f,
-                   id(music_player).is_muted() ? "true" : "false");
+                   id(va_player).volume * 100.0f,
+                   id(my_hw_speaker).get_volume() * 100.0f,
+                   id(music_player).volume * 100.0f);
       - media_player.volume_set:
           id: va_player
           volume: !lambda 'return id(music_player).volume;'
+      - lambda: |-
+          ESP_LOGI("volume", "Sync complete: Music=%.0f%%, VA=%.0f%%, Speaker=%.0f%%",
+                   id(music_player).volume * 100.0f,
+                   id(va_player).volume * 100.0f,
+                   id(my_hw_speaker).get_volume() * 100.0f);
       - if:
           condition:
             media_player.is_muted: music_player

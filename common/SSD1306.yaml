@@ -21,7 +21,7 @@ display:
     update_interval: 50ms
 
 font:
-  - id: my_font_small
+  - id: font_small
     file:
       type: gfonts
       family: Roboto Condensed
@@ -32,7 +32,7 @@ font:
     glyphsets:
       - GF_Latin_Kernel
 
-  - id: my_font_medium
+  - id: font_medium
     file:
       type: gfonts
       family: Roboto Condensed
@@ -43,7 +43,7 @@ font:
     glyphsets:
       - GF_Latin_Kernel
 
-  - id: my_font_large
+  - id: font_large
     file:
       type: gfonts
       family: Roboto Condensed
@@ -54,7 +54,7 @@ font:
     glyphsets:
       - GF_Latin_Kernel
 
-  - id: my_font_huge
+  - id: font_huge
     file:
       type: gfonts
       family: Roboto Condensed
@@ -65,7 +65,7 @@ font:
     glyphsets:
       - GF_Latin_Kernel
 
-  - id: my_font_giant
+  - id: font_giant
     file:
       type: gfonts
       family: Roboto Condensed

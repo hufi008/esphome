@@ -151,7 +151,7 @@ script:
                                            id(symbol_wifi_1);
           id(my_status_symbols)[1] =
             id(my_microphone).get_mute_state() ? id(symbol_deaf) :
-            id(voice_assistant).get_api_connection() != nullptr ? id(symbol_va) :
+            id(va_engine).get_api_connection() != nullptr ? id(symbol_va) :
             id(api_id).is_connected() ? id(symbol_api) : nullptr;
 
           // The VA player is the master for the shared mute state.

@@ -161,8 +161,8 @@ script:
     then:
       - lambda: |-
           if (id(my_music_ducking_requests) == 0) {
-            id(my_music_media_mixer_input).apply_ducking(15, 300);
-            ESP_LOGI("music_player", "Ducking enabled: 15 dB");
+            id(my_music_media_mixer_input).apply_ducking(18, 300);
+            ESP_LOGI("music_player", "Ducking enabled: 18 dB");
           }
           id(my_music_ducking_requests)++;
           ESP_LOGD("music_player", "Ducking requests: %d", id(my_music_ducking_requests));

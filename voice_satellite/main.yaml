@@ -25,6 +25,7 @@ api:
 
 # WLAN-Verbindungsstatus: Symbol bei Connect und Disconnect neu bewerten.
 wifi:
+  output_power: 13dB
   on_connect:
     - lambda: |-
         // id(play_ui_sound).execute(id(my_snd_connect));

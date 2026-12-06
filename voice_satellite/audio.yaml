@@ -17,6 +17,10 @@ globals:
     type: bool
     restore_value: no
     initial_value: 'false'
+  - id: music_volume_initialized
+    type: bool
+    restore_value: no
+    initial_value: 'false'
 
 # Music Assistant metadata is read from the predictable MA wrapper entity
 # in hardware.yaml and copied into these existing text entities.
@@ -94,27 +98,33 @@ switch:
 
 media_player:
   - id: !extend va_player
-    on_volume:
-      - lambda: |-
-          ESP_LOGI("media_player", "Volume changed to %.0f%%", x * 100.0f);
-          id(show_overlay).execute(OverlayMode::VOLUME);
     on_pause:
       - lambda: |-
           ESP_LOGE("media_player", "State changed to pause. Not allowed!");
-    on_mute:
-      - lambda: |-
-          ESP_LOGI("media_player", "Mute enabled");
-          id(show_overlay).execute(OverlayMode::VOLUME);
-          id(update_symbols).execute();
-    on_unmute:
-      - lambda: |-
-          ESP_LOGI("media_player", "Mute disabled");
-          id(show_overlay).execute(OverlayMode::VOLUME);
-          id(update_symbols).execute();
     on_state:
       - script.execute: update_symbols
 
   - id: !extend music_player
+    on_volume:
+      - lambda: |-
+          ESP_LOGI("volume", "Music Player volume: %.0f%%", x * 100.0f);
+          id(sync_va_player).execute();
+          if (id(music_volume_initialized)) {
+            id(show_overlay).execute(OverlayMode::VOLUME);
+          } else {
+            id(music_volume_initialized) = true;
+            ESP_LOGI("volume", "Initial volume restored; VA Player synchronized");
+          }
+    on_mute:
+      - lambda: |-
+          ESP_LOGI("volume", "Music Player muted");
+      - script.execute: sync_va_player
+      - script.execute: update_symbols
+    on_unmute:
+      - lambda: |-
+          ESP_LOGI("volume", "Music Player unmuted");
+      - script.execute: sync_va_player
+      - script.execute: update_symbols
     on_state:
       - lambda: |-
           const bool announcing =
@@ -157,6 +167,23 @@ media_player:
           id(update_symbols).execute();
 
 script:
+  - id: sync_va_player
+    then:
+      - media_player.volume_set:
+          id: va_player
+          volume: !lambda 'return id(music_player).volume;'
+      - if:
+          condition:
+            media_player.is_muted: music_player
+          then:
+            - media_player.mute: va_player
+          else:
+            - media_player.unmute: va_player
+      - lambda: |-
+          ESP_LOGD("volume", "VA Player synchronized: %.0f%%, muted=%s",
+                   id(va_player).volume * 100.0f,
+                   id(va_player).is_muted() ? "true" : "false");
+
   - id: enable_ducking
     then:
       - lambda: |-

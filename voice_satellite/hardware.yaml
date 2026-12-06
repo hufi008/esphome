@@ -133,6 +133,10 @@ speaker:
         timeout: never
       - id: my_va_announcement_mixer_input
         timeout: never
+      - id: my_music_media_mixer_input
+        timeout: never
+      - id: my_music_announcement_mixer_input
+        timeout: never
 
   - platform: resampler
     id: my_va_sounds_resampler
@@ -141,6 +145,25 @@ speaker:
   - platform: resampler
     id: my_va_announcement_resampler
     output_speaker: my_va_announcement_mixer_input
+
+  - platform: resampler
+    id: my_music_media_resampler
+    output_speaker: my_music_media_mixer_input
+
+  - platform: resampler
+    id: my_music_announcement_resampler
+    output_speaker: my_music_announcement_mixer_input
+
+# HTTP sources for Music Assistant media and Home Assistant announcements.
+# Each source belongs to exactly one speaker_source pipeline.
+media_source:
+  - platform: audio_http
+    id: my_music_media_source
+    task_stack_in_psram: true
+
+  - platform: audio_http
+    id: my_music_announcement_source
+    task_stack_in_psram: true
 
 # Virtueller Voice-Assistant-Audioplayer
 media_player:
@@ -160,6 +183,63 @@ media_player:
       sample_rate: 16000
       num_channels: 1
       format: NONE
+
+  # Music Player: media from Music Assistant, announcements from Home Assistant.
+  - platform: speaker_source
+    id: my_music_player
+    name: "Music Player"
+    icon: mdi:radio
+    volume_initial: 50%
+    volume_increment: 5%
+    media_pipeline:
+      speaker: my_music_media_resampler
+      sample_rate: 48000
+      num_channels: 2
+      format: MP3
+      sources:
+        - my_music_media_source
+    announcement_pipeline:
+      speaker: my_music_announcement_resampler
+      sample_rate: 16000
+      num_channels: 1
+      format: WAV
+      sources:
+        - my_music_announcement_source
+
+# Music Assistant metadata from the predictable MA wrapper entity.
+# The wrapper entity is the ESPHome music player entity with the suffix "_2".
+text_sensor:
+  - platform: homeassistant
+    id: my_music_content_id_source
+    entity_id: ${media_player_entity_id}_2
+    attribute: media_content_id
+  - platform: homeassistant
+    id: my_music_title_source
+    entity_id: ${media_player_entity_id}_2
+    attribute: media_title
+    on_value:
+      then:
+        - text.set:
+            id: my_music_title
+            value: !lambda 'return x;'
+  - platform: homeassistant
+    id: my_music_artist_source
+    entity_id: ${media_player_entity_id}_2
+    attribute: media_artist
+    on_value:
+      then:
+        - text.set:
+            id: my_music_artist
+            value: !lambda 'return x;'
+  - platform: homeassistant
+    id: my_music_album_source
+    entity_id: ${media_player_entity_id}_2
+    attribute: media_album_name
+    on_value:
+      then:
+        - text.set:
+            id: my_music_album
+            value: !lambda 'return x;'
 
 # Unterstützte Audioformate und fest eingebundene Sounddateien
 audio:

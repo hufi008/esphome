@@ -28,32 +28,55 @@ binary_sensor:
                 - micro_wake_word.stop:
                 - delay: 100ms
                 - voice_assistant.start:
-      # Long press: Media player power (not implemented yet).
+      # Long press: Toggle music player power.
       - timing:
           - ON for at least 1.0s
         then:
           - lambda: |-
-              ESP_LOGI("buttons", "Button 1: long press");
+              ESP_LOGI("buttons", "Button 1: long press - toggle music player power");
               id(play_ui_sound).execute(id(my_snd_long_click));
+          - if:
+              condition:
+                switch.is_on: my_music_player_power
+              then:
+                - switch.turn_off: my_music_player_power
+              else:
+                - switch.turn_on: my_music_player_power
 
   - id: !extend my_button_2
     on_press:
       - lambda: id(play_ui_sound).execute(id(my_snd_click));
     on_multi_click:
-      # Short press: Play/Pause (media player control not implemented yet).
+      # Short press: Toggle music playback.
       - timing:
           - ON for at most 0.5s
         then:
           - lambda: |-
-              ESP_LOGI("buttons", "Button 2: short press (no action assigned)");
+              ESP_LOGI("buttons", "Button 2: short press - play/pause");
               id(play_ui_sound).execute(id(my_snd_single_click));
-      # Long press: Stop (media player control not implemented yet).
+          - homeassistant.action:
+              action: media_player.media_play_pause
+              data:
+                entity_id: ${media_player_entity_id}_2
+              on_success:
+                - lambda: 'ESP_LOGI("buttons", "Music Assistant play/pause OK");'
+              on_error:
+                - lambda: 'ESP_LOGW("buttons", "Music Assistant play/pause ERROR");'
+      # Long press: Stop music playback.
       - timing:
           - ON for at least 1.0s
         then:
           - lambda: |-
-              ESP_LOGI("buttons", "Button 2: long press (no action assigned)");
+              ESP_LOGI("buttons", "Button 2: long press - stop");
               id(play_ui_sound).execute(id(my_snd_long_click));
+          - homeassistant.service:
+              service: media_player.media_stop
+              data:
+                entity_id: ${media_player_entity_id}_2
+              on_success:
+                - lambda: 'ESP_LOGI("buttons", "Music Assistant stop OK");'
+              on_error:
+                - lambda: 'ESP_LOGW("buttons", "Music Assistant stop ERROR");'
 
   - id: !extend my_button_3
     on_press:

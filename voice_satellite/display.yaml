@@ -154,9 +154,27 @@ script:
             id(my_voice_assistant).get_api_connection() != nullptr ? id(my_symbol_va) :
             id(api_id).is_connected() ? id(my_symbol_api) : nullptr;
 
-          // Keep the existing speaker mute indicator until the music player is integrated.
-          id(my_status_symbols)[2] = id(my_va_player).is_muted() ?
-            id(my_symbol_mute) : id(my_symbol_mp_idle);
+          // The VA player is the master for the shared mute state.
+          // Announcements remain visible even while music power is off.
+          if (id(my_va_player).is_muted()) {
+            id(my_status_symbols)[2] = id(my_symbol_mute);
+          } else if (id(my_music_player).state == media_player::MEDIA_PLAYER_STATE_ANNOUNCING) {
+            id(my_status_symbols)[2] = id(my_symbol_mp_announce);
+          } else if (!id(my_music_player_power).state) {
+            id(my_status_symbols)[2] = nullptr;
+          } else {
+            switch (id(my_music_player).state) {
+              case media_player::MEDIA_PLAYER_STATE_PLAYING:
+                id(my_status_symbols)[2] = id(my_symbol_mp_play);
+                break;
+              case media_player::MEDIA_PLAYER_STATE_PAUSED:
+                id(my_status_symbols)[2] = id(my_symbol_mp_pause);
+                break;
+              default:
+                id(my_status_symbols)[2] = id(my_symbol_mp_idle);
+                break;
+            }
+          }
 
           id(my_status_symbols)[3] = nullptr;
       - component.update: my_display
@@ -258,13 +276,17 @@ script:
                     case ContentMode::PLAY:
                       id(display_icon) = id(my_icon_play);
                       id(my_display_title) = "PLAYER";
-                      id(display_message1) = "Wiedergabe";
+                      id(display_message1) = id(my_music_album).state;
+                      id(display_message2) = id(my_music_title).state;
+                      id(display_message3) = id(my_music_artist).state;
                       break;
 
                     case ContentMode::PAUSE:
                       id(display_icon) = id(my_icon_pause);
                       id(my_display_title) = "PLAYER";
-                      id(display_message1) = "Pausiert";
+                      id(display_message1) = id(my_music_album).state;
+                      id(display_message2) = id(my_music_title).state;
+                      id(display_message3) = id(my_music_artist).state;
                       break;
 
                     case ContentMode::SHUTDOWN:

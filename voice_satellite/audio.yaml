@@ -3,6 +3,95 @@
 # Audio hardware, audio files and audio pipeline are declared in hardware.yaml.
 # This file contains the functions that use these components.
 
+# Shared ducking reference counter. Each independent requester owns one reference.
+globals:
+  - id: my_music_ducking_requests
+    type: int
+    restore_value: no
+    initial_value: '1'
+  - id: my_va_ducking_requested
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+  - id: my_announcement_ducking_requested
+    type: bool
+    restore_value: no
+    initial_value: 'false'
+
+# Music Assistant metadata is read from the predictable MA wrapper entity
+# in hardware.yaml and copied into these existing text entities.
+text:
+  - platform: template
+    id: my_music_album
+    name: "Music Album"
+    entity_category: diagnostic
+    icon: mdi:album
+    mode: text
+    min_length: 0
+    max_length: 128
+    optimistic: true
+    set_action:
+      - lambda: |-
+          ESP_LOGD("music_metadata", "Album metadata received");
+      - script.execute: update_content
+
+  - platform: template
+    id: my_music_title
+    name: "Music Title"
+    entity_category: diagnostic
+    icon: mdi:music
+    mode: text
+    min_length: 0
+    max_length: 128
+    optimistic: true
+    set_action:
+      - lambda: |-
+          ESP_LOGD("music_metadata", "Title metadata received");
+      - script.execute: update_content
+
+  - platform: template
+    id: my_music_artist
+    name: "Music Artist"
+    entity_category: diagnostic
+    icon: mdi:account-music
+    mode: text
+    min_length: 0
+    max_length: 128
+    optimistic: true
+    set_action:
+      - lambda: |-
+          ESP_LOGD("music_metadata", "Artist metadata received");
+      - script.execute: update_content
+
+switch:
+  # speaker_source has no native power state. This switch provides the
+  # logical player power control and keeps announcements on their own path.
+  - platform: template
+    id: my_music_player_power
+    name: "Music Player Power"
+    icon: mdi:power
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    turn_on_action:
+      - lambda: |-
+          ESP_LOGI("music_player", "Power on requested");
+    turn_off_action:
+      - lambda: |-
+          ESP_LOGI("music_player", "Power off requested");
+      - homeassistant.service:
+          service: media_player.media_stop
+          data:
+            entity_id: ${media_player_entity_id}_2
+      - media_player.stop: my_music_player
+    on_turn_on:
+      - lambda: |-
+          ESP_LOGI("music_player", "Player powered on");
+      - script.execute: update_symbols
+    on_turn_off:
+      - lambda: |-
+          ESP_LOGI("music_player", "Player powered off");
+      - script.execute: update_symbols
+
 media_player:
   - id: !extend my_va_player
     on_volume:
@@ -25,7 +114,75 @@ media_player:
     on_state:
       - script.execute: update_symbols
 
+  - id: !extend my_music_player
+    on_state:
+      - lambda: |-
+          const bool announcing =
+              id(my_music_player).state == esphome::media_player::MEDIA_PLAYER_STATE_ANNOUNCING;
+
+          if (announcing && !id(my_announcement_ducking_requested)) {
+            id(my_announcement_ducking_requested) = true;
+            id(enable_ducking).execute();
+            ESP_LOGI("music_player", "Announcement requested ducking");
+          } else if (!announcing && id(my_announcement_ducking_requested)) {
+            id(my_announcement_ducking_requested) = false;
+            id(disable_ducking).execute();
+            ESP_LOGI("music_player", "Announcement released ducking");
+          }
+
+          id(update_symbols).execute();
+    on_play:
+      - if:
+          condition:
+            switch.is_on: my_music_player_power
+          then:
+            - lambda: |-
+                ESP_LOGI("music_player", "Playback started");
+                id(set_content_mode).execute(ContentMode::PLAY);
+          else:
+            - lambda: |-
+                ESP_LOGW("music_player", "Playback rejected while player is powered off");
+            - media_player.stop: my_music_player
+    on_pause:
+      - lambda: |-
+          ESP_LOGI("music_player", "Playback paused");
+          id(set_content_mode).execute(ContentMode::PAUSE);
+    on_idle:
+      - lambda: |-
+          ESP_LOGI("music_player", "Playback idle");
+          id(set_content_mode).execute(ContentMode::IDLE);
+    on_announcement:
+      - lambda: |-
+          ESP_LOGI("music_player", "Announcement started");
+          id(update_symbols).execute();
+
 script:
+  - id: enable_ducking
+    then:
+      - lambda: |-
+          if (id(my_music_ducking_requests) == 0) {
+            id(my_music_media_mixer_input).apply_ducking(18, 300);
+            ESP_LOGI("music_player", "Ducking enabled: 18 dB");
+          }
+          id(my_music_ducking_requests)++;
+          ESP_LOGD("music_player", "Ducking requests: %d", id(my_music_ducking_requests));
+
+  - id: disable_ducking
+    then:
+      - lambda: |-
+          if (id(my_music_ducking_requests) <= 0) {
+            id(my_music_ducking_requests) = 0;
+            ESP_LOGW("music_player", "Ignoring unmatched ducking release");
+            return;
+          }
+
+          id(my_music_ducking_requests)--;
+          ESP_LOGD("music_player", "Ducking requests: %d", id(my_music_ducking_requests));
+          if (id(my_music_ducking_requests) == 0) {
+            id(my_music_media_mixer_input).apply_ducking(6, 300);
+            ESP_LOGI("music_player", "Ducking disabled; music baseline: 6 dB");
+          }
+
   - id: play_ui_sound
     mode: parallel
     parameters:

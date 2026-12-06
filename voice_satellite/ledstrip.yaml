@@ -68,10 +68,29 @@ light:
             const auto color = id(my_idle_color);
             for (int i = 0; i < it.size(); i++) it[i] = color;
 
-      - addressable_rainbow:
+      - addressable_lambda:
           name: "Effect CONTENT_PLAY"
-          speed: 16
-          width: 12
+          update_interval: 16ms
+          lambda: |-
+            const uint32_t speed = 16;
+            const uint16_t width = 12;
+            // Wegen Gamma-Korrektur (2.8) entspricht 140 optisch ca. 20-30% Helligkeit!
+            // Werte unter 100 zerstören bei Gamma 2.8 die Zwischentöne.
+            const uint8_t brightness = 150; 
+
+            ESPHSVColor hsv;
+            hsv.value = 255;
+            hsv.saturation = 240;
+            
+            uint16_t hue = (millis() * speed) % 0xFFFF;
+            const uint16_t add = 0xFFFF / width;
+            
+            for (auto led : it) {
+              hsv.hue = hue >> 8;
+              // Erst volle Farbe berechnen, dann multiplizieren:
+              led = hsv.to_rgb() * brightness;
+              hue += add;
+            }
 
       - addressable_lambda:
           name: "Effect CONTENT_PAUSE"
@@ -137,7 +156,7 @@ light:
 
             const float index = id(my_va_player).volume * it.size();
             for (int i = 0; i < it.size(); i++) {
-              const float fade = std::clamp(index - i, 0.2f, 1.0f);
+              const float fade = std::clamp(index - i, 0.0f, 1.0f);
               // Strip ist physisch andersherum montiert.
               it[i] = Color(0, static_cast<int>(127 * fade), static_cast<int>(255 * fade));
             }

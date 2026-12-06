@@ -25,6 +25,7 @@ api:
 
 # WLAN-Verbindungsstatus: Symbol bei Connect und Disconnect neu bewerten.
 wifi:
+  output_power: 13dB
   on_connect:
     - lambda: |-
         // id(play_ui_sound).execute(id(my_snd_connect));
@@ -49,7 +50,7 @@ time:
 esphome:
   project:
     name: "hufi.voice_satellite"
-    version: "1.1.0"
+    version: "1.2.0"
   includes:
     - ../voice_satellite/modes.h
     - "<modes.h>"
@@ -75,6 +76,9 @@ esphome:
       then:
         - lambda: |-
             id(play_ui_sound).execute(id(my_snd_boot));
+    - priority: -100
+      then:
+        - script.execute: disable_ducking
 
 # Extended by the info_*.yaml packages.
 script:

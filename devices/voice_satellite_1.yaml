@@ -5,6 +5,7 @@ substitutions:
   device_name: "esphome-web-f407a0"
   friendly_name: "Voice Satellite 1"
   weather_entity: "weather.forecast_home"
+  media_player_entity_id: "media_player.voice_satellite_1_music_player"
 
   # OLED SSD1306 am I2C-Bus
   i2c_sda_pin: "GPIO17"

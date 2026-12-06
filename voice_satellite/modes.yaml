@@ -9,24 +9,24 @@ globals:
     restore_value: no
     initial_value: 'false'
 
-  - id: my_content_mode
+  - id: content_mode
     type: ContentMode
     restore_value: no
     initial_value: 'ContentMode::BOOT'
 
-  - id: my_assist_mode
+  - id: assist_mode
     type: AssistMode
     restore_value: no
     initial_value: 'AssistMode::NONE'
 
-  - id: my_overlay_mode
+  - id: overlay_mode
     type: OverlayMode
     restore_value: no
     initial_value: 'OverlayMode::NONE'
 
 select:
   - platform: template
-    id: my_content_mode_select
+    id: content_mode_select
     name: "Content Mode"
     entity_category: diagnostic
     options:
@@ -47,7 +47,7 @@ select:
           }
 
   - platform: template
-    id: my_assist_mode_select
+    id: assist_mode_select
     name: "Assist Mode"
     entity_category: diagnostic
     options:
@@ -67,7 +67,7 @@ select:
           }
 
   - platform: template
-    id: my_overlay_mode_select
+    id: overlay_mode_select
     name: "Overlay Mode"
     entity_category: diagnostic
     options:
@@ -101,8 +101,8 @@ script:
                   ESP_LOGW("modes", "Invalid content mode");
                   return;
                 }
-                id(my_content_mode) = mode;
-                id(my_content_mode_select).publish_state(mode_name);
+                id(content_mode) = mode;
+                id(content_mode_select).publish_state(mode_name);
                 ESP_LOGD("modes", "content_mode=%s", mode_name);
             - script.execute: update_content
             - script.execute: update_symbols
@@ -126,8 +126,8 @@ script:
                   ESP_LOGW("modes", "Invalid assist mode");
                   return;
                 }
-                id(my_assist_mode) = mode;
-                id(my_assist_mode_select).publish_state(mode_name);
+                id(assist_mode) = mode;
+                id(assist_mode_select).publish_state(mode_name);
                 ESP_LOGD("modes", "assist_mode=%s", mode_name);
             - script.execute: update_content
             - script.execute: update_ledstrip
@@ -150,8 +150,8 @@ script:
                   ESP_LOGW("modes", "Invalid overlay mode");
                   return;
                 }
-                id(my_overlay_mode) = mode;
-                id(my_overlay_mode_select).publish_state(mode_name);
+                id(overlay_mode) = mode;
+                id(overlay_mode_select).publish_state(mode_name);
                 ESP_LOGD("modes", "overlay_mode=%s", mode_name);
             - script.execute: update_content
             - script.execute: update_ledstrip
@@ -170,7 +170,7 @@ script:
           id(set_overlay_mode).execute(mode);
       - delay: 5s
       - lambda: |-
-          if (id(my_overlay_mode) == mode) {
+          if (id(overlay_mode) == mode) {
             id(set_overlay_mode).execute(OverlayMode::NONE);
           }
 
@@ -185,13 +185,13 @@ script:
     then:
       - lambda: |-
           id(set_overlay_mode).execute(OverlayMode::ALARM);
-          id(play_ui_sound).execute(id(my_snd_timer_alarm));
+          id(play_ui_sound).execute(id(snd_timer_alarm));
       - delay: 3s
       - lambda: |-
-          id(play_ui_sound).execute(id(my_snd_timer_alarm));
+          id(play_ui_sound).execute(id(snd_timer_alarm));
       - delay: 3s
       - lambda: |-
-          if (id(my_overlay_mode) == OverlayMode::ALARM) {
+          if (id(overlay_mode) == OverlayMode::ALARM) {
             id(set_overlay_mode).execute(OverlayMode::NONE);
             id(update_timer).execute();
           }

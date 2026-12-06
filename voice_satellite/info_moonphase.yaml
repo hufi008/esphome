@@ -21,4 +21,4 @@ script:
     then:
       - lambda: |-
           voice_satellite::register_info_screen(
-              id(my_idle_updater_scripts), []() { id(update_moonphase_display).execute(); });
+              id(idle_updater_scripts), []() { id(update_moonphase_display).execute(); });

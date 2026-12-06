@@ -179,8 +179,8 @@ script:
           id(my_music_ducking_requests)--;
           ESP_LOGD("music_player", "Ducking requests: %d", id(my_music_ducking_requests));
           if (id(my_music_ducking_requests) == 0) {
-            id(my_music_media_mixer_input).apply_ducking(0, 300);
-            ESP_LOGI("music_player", "Ducking disabled");
+            id(my_music_media_mixer_input).apply_ducking(6, 300);
+            ESP_LOGI("music_player", "Ducking disabled; music baseline: 6 dB");
           }
 
   - id: play_ui_sound

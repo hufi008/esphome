@@ -222,14 +222,14 @@ script:
 
                 case AssistMode::THINK:
                   id(display_icon) = id(icon_think);
-                  id(display_title) = "ASSIST";
+                  id(display_title) = assist_mode_to_string(id(assist_mode));
                   id(display_message1) = "denke";
                   id(display_message2) = " ";
                   break;
 
                 case AssistMode::ANNOUNCE:
                   id(display_icon) = id(icon_announce);
-                  id(display_title) = "ASSIST";
+                  id(display_title) = assist_mode_to_string(id(assist_mode));
                   id(display_message1) = "antworte";
                   id(display_message2) = " ";
                   break;
@@ -283,7 +283,7 @@ script:
 
                     case ContentMode::PAUSE:
                       id(display_icon) = id(icon_pause);
-                      id(display_title) = "PLAYER";
+                      id(display_title) = content_mode_to_string(id(content_mode));
                       id(display_message1) = id(my_music_album).state;
                       id(display_message2) = id(my_music_title).state;
                       id(display_message3) = id(my_music_artist).state;

@@ -11,7 +11,7 @@ esphome:
         - output.set_level:
             id: backlight_pwm
             level: 80%
-            
+
 sendspin:
   task_stack_in_psram: true
   manufacturer: "HUFI"
@@ -83,15 +83,31 @@ font:
   - file: "gfonts://Roboto"
     id: font_title
     size: 20
+    glyphs:
+      - äöüÄÖÜß°»«
+    glyphsets:
+      - GF_Latin_Kernel
   - file: "gfonts://Roboto"
     id: font_artist
     size: 16
+    glyphs:
+      - äöüÄÖÜß°»«
+    glyphsets:
+      - GF_Latin_Kernel
   - file: "gfonts://Roboto"
     id: font_small
     size: 13
+    glyphs:
+      - äöüÄÖÜß°»«
+    glyphsets:
+      - GF_Latin_Kernel
   - file: "gfonts://Roboto"
     id: font_button
     size: 22
+    glyphs:
+      - äöüÄÖÜß°»«
+    glyphsets:
+      - GF_Latin_Kernel
 
 # The existing hardware components are extended by their functional behavior here.
 

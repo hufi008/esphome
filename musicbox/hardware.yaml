@@ -1,153 +1,22 @@
 # musicbox/hardware.yaml
 
-# -------------------------------------------------------------------
-# Virtual
-# -------------------------------------------------------------------
+i2s_audio:
+  - id: i2s_out
+    i2s_lrclk_pin: ${pin_max98357_lrc}
+    i2s_bclk_pin: ${pin_max98357_bclk}
 
-time:
-  - platform: sntp
-    id: my_time
-    timezone: "Europe/Berlin"
-
-button:
-  - platform: restart
-    name: "Restart"
-    icon: mdi:restart
-    on_press:
-      then:
-        - safe_mode.mark_successful
-  - platform: factory_reset
-    name: "Factory Reset NVS"
-
-number:
-  - platform: lvgl
-    id: ha_volume_man
-    name: "Lautstärke"
-    widget: lvgl_slider_volume    
-    restore_value: true
-  - platform: lvgl
-    id: ha_backlight_man
-    name: "Display Helligkeit"
-    widget: lvgl_slider_backlight
-    restore_value: true
-
-switch:
-  - platform: lvgl
-    id: ha_switch_power
-    name: "Eingeschaltet"
-    icon: mdi:power
-    widget: lvgl_button_power
-    restore_mode: RESTORE_DEFAULT_OFF
-  - platform: lvgl
-    id: ha_backlight_auto
-    name: "Display Automatik"
-    icon: mdi:brightness-auto    
-    widget: lvgl_checkbox_backlight_auto
-    restore_mode: RESTORE_DEFAULT_OFF
-
-sun:
-  latitude: !secret latitude
-  longitude: !secret longitude
-
-external_components:
-  - source:
-      type: local
-      path: ../my_components
-    components: 
-      - my_moon
-      - sendspin
-      - color_sensor
-      - visualizer
-
-color_sensor:
-- platform: sendspin
-  id: sendspin_color_primary
-  type: primary
-- platform: sendspin
-  id: sendspin_color_bg_dark
-  type: background_dark
-- platform: sendspin
-  id: sendspin_color_on_dark
-  type: on_dark
-
-visualizer:
-  - platform: sendspin
-    id: sendspin_visualizer
-    rate_max: 20Hz
-    n_disp_bins: 8
-    scale: mel
-    f_min: 40
-    f_max: 16000
-
-# -------------------------------------------------------------------
-# Sensoren
-# -------------------------------------------------------------------
-text_sensor:
-  # 📡 Spiegelt die Wetter- und Umweltdaten aus deinem Home Assistant
-  - platform: homeassistant
-    id: ha_weather
-    name: "WetterH"
-    entity_id: weather.home
-  - platform: sun
-    id: my_sunrise
-    name: "Aufgang"
-    type: sunrise
-    format: "%H:%M"
-  - platform: sun
-    id: my_sunset
-    name: "Untergang"
-    type: sunset
-    format: "%H:%M"
-  - platform: my_moon
-    id: my_moonphase
-    name: "MondphaseY"
-    update_interval: 10min
-
-  - platform: wifi_info
-    ip_address:
-      name: "IP Address"
-    ssid:
-      name: "SSID"
-    # scan_results:
-    #   name: Latest Scan Results
-    power_save_mode:
-      name: Wifi Power Save Mode
+speaker:
+  - platform: i2s_audio
+    id: my_speaker
+    dac_type: external
+    i2s_dout_pin: ${pin_max98357_din}
+    i2s_audio_id: i2s_out
+    sample_rate: 48000
+    channel: stereo
+    timeout: never
+    buffer_duration: 500ms
 
 sensor:
-  - platform: homeassistant
-    id: weather_temperature
-    entity_id: ${weather_forecast_id}
-    attribute: temperature
-    unit_of_measurement: "°C"
-  - platform: homeassistant
-    id: weather_humidity
-    entity_id: ${weather_forecast_id}
-    attribute: humidity
-    unit_of_measurement: "%"
-  - platform: homeassistant
-    id: weather_pressure
-    entity_id: ${weather_forecast_id}
-    attribute: pressure
-    unit_of_measurement: "hPa"
-  - platform: homeassistant
-    id: weather_wind_speed
-    entity_id: ${weather_forecast_id}
-    attribute: wind_speed
-    unit_of_measurement: "km/h"
-  - platform: homeassistant
-    id: weather_wind_bearing
-    entity_id: ${weather_forecast_id}
-    attribute: wind_bearing
-    unit_of_measurement: "°"
-  - platform: homeassistant
-    id: weather_wind_gust_speed
-    entity_id: ${weather_forecast_id}
-    attribute: wind_gust_speed
-  - platform: homeassistant
-    id: weather_uv_index
-    entity_id: ${weather_forecast_id}
-    attribute: uv_index
-
   - platform: rotary_encoder
     id: my_encoder_pulse
     pin_a:
@@ -178,7 +47,4 @@ output:
     id: backlight_pwm
     min_power: 5%
     max_power: 95%
-    frequency: 20000Hz # Angenehme Frequenz, um kein hörbares Spulenfiepen zu erzeugen
-
-
-
+    frequency: 20000Hz

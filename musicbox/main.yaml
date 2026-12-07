@@ -129,10 +129,15 @@ display:
                 progress_s / 60, progress_s % 60,
                 duration_s / 60, duration_s % 60);
 
-      // Simple play/pause touch target
+      // Group volume and play/pause touch target
+      it.printf(154, 145, id(font_small), Color(190, 190, 190),
+                TextAlign::TOP_LEFT, "Lautstärke: %.0f%%",
+                id(sendspin_player).volume * 100.0f);
       it.filled_circle(220, 188, 31, Color(35, 115, 175));
+      const bool playing =
+          id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING;
       it.printf(220, 188, id(font_button), Color(255, 255, 255),
-                TextAlign::CENTER, ">");
+                TextAlign::CENTER, playing ? "||" : ">");
       it.printf(12, 216, id(font_small), Color(130, 130, 130),
                 TextAlign::BOTTOM_LEFT, "Drehgeber: Lautstärke");
 

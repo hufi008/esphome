@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.2"
+    version: "0.1.3"
   on_boot:
     - priority: -100
       then:
@@ -180,6 +180,7 @@ lvgl:
           border_width: 0
           clickable: true
           scrollable: false
+          gesture_bubble: false
           on_swipe_left:
             - logger.log: "SWIPE-TOP: nach links erkannt"
             - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
@@ -203,18 +204,6 @@ lvgl:
                 y: 0
                 clickable: true
                 scrollable: false
-                on_swipe_left:
-                  - logger.log: "SWIPE-TITLE: nach links erkannt"
-                  - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-                  - lvgl.page.next:
-                      animation: OUT_LEFT
-                      time: 300ms
-                on_swipe_right:
-                  - logger.log: "SWIPE-TITLE: nach rechts erkannt"
-                  - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-                  - lvgl.page.previous:
-                      animation: OUT_RIGHT
-                      time: 300ms
             - label:
                 id: lvgl_label_status_connection
                 text: "SENDSPIN"
@@ -230,18 +219,6 @@ lvgl:
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "MUSICBOX"
-      on_swipe_left:
-        - logger.log: "SWIPE-PAGE: nach links erkannt"
-        - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-        - lvgl.page.next:
-            animation: OUT_LEFT
-            time: 300ms
-      on_swipe_right:
-        - logger.log: "SWIPE-PAGE: nach rechts erkannt"
-        - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-        - lvgl.page.previous:
-            animation: OUT_RIGHT
-            time: 300ms
       widgets:
         - obj:
             x: 0
@@ -261,18 +238,6 @@ lvgl:
                   clickable: true
                   scrollable: false
                   gesture_bubble: false
-                  on_swipe_left:
-                    - logger.log: "SWIPE-IMAGE: nach links erkannt"
-                    - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-                    - lvgl.page.next:
-                        animation: OUT_LEFT
-                        time: 300ms
-                  on_swipe_right:
-                    - logger.log: "SWIPE-IMAGE: nach rechts erkannt"
-                    - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-                    - lvgl.page.previous:
-                        animation: OUT_RIGHT
-                        time: 300ms
               - label:
                   id: lvgl_label_track_title
                   text: "Warte auf Titel ..."
@@ -304,18 +269,6 @@ lvgl:
                   y: 65%
                   width: 42%
                   height: 22%
-                  on_swipe_left:
-                    - logger.log: "SWIPE-BUTTON: nach links erkannt"
-                    - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-                    - lvgl.page.next:
-                        animation: OUT_LEFT
-                        time: 300ms
-                  on_swipe_right:
-                    - logger.log: "SWIPE-BUTTON: nach rechts erkannt"
-                    - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-                    - lvgl.page.previous:
-                        animation: OUT_RIGHT
-                        time: 300ms
                   on_click:
                     then:
                       - logger.log: "BUTTON: play/Pause pressed"
@@ -325,68 +278,14 @@ lvgl:
                     - label:
                         text: "Play / Pause"
                         align: CENTER
-        - obj:
-            x: 0
-            y: 0
-            width: 100%
-            height: ${statusbar_height}
-            bg_opa: TRANSP
-            border_width: 0
-            clickable: true
-            scrollable: false
-            on_swipe_left:
-              - logger.log: "SWIPE-AREA: nach links erkannt"
-              - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-              - lvgl.page.next:
-                  animation: OUT_LEFT
-                  time: 300ms
-            on_swipe_right:
-              - logger.log: "SWIPE-AREA: nach rechts erkannt"
-              - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-              - lvgl.page.previous:
-                  animation: OUT_RIGHT
-                  time: 300ms
     - id: lvgl_page_info
       on_load:
         then:
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "INFO"
-      on_swipe_left:
-        - logger.log: "SWIPE-PAGE: nach links erkannt"
-        - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-        - lvgl.page.next:
-            animation: OUT_LEFT
-            time: 300ms
-      on_swipe_right:
-        - logger.log: "SWIPE-PAGE: nach rechts erkannt"
-        - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-        - lvgl.page.previous:
-            animation: OUT_RIGHT
-            time: 300ms
       widgets:
         - label:
             text: "Weitere Funktionen folgen"
             align: CENTER
             text_font: roboto_medium
-        - obj:
-            x: 0
-            y: 0
-            width: 100%
-            height: ${statusbar_height}
-            bg_opa: TRANSP
-            border_width: 0
-            clickable: true
-            scrollable: false
-            on_swipe_left:
-              - logger.log: "SWIPE-AREA: nach links erkannt"
-              - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-              - lvgl.page.next:
-                  animation: OUT_LEFT
-                  time: 300ms
-            on_swipe_right:
-              - logger.log: "SWIPE-AREA: nach rechts erkannt"
-              - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-              - lvgl.page.previous:
-                  animation: OUT_RIGHT
-                  time: 300ms

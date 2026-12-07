@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.0"
+    version: "0.1.1"
   on_boot:
     - priority: -100
       then:
@@ -143,6 +143,11 @@ lvgl:
     - my_display
   touchscreens:
     - my_touch
+  on_all_events:
+    - lambda: |-
+        ESP_LOGI(__FILE__, "LVGL event=%d target=%p",
+                 static_cast<int>(lv_event_get_code(event)),
+                 lv_event_get_target(event));
   theme:
     dark_mode: true
     obj:
@@ -264,11 +269,13 @@ lvgl:
             clickable: true
             scrollable: false
             on_swipe_left:
+              - logger.log: "SWIPE-AREA: nach links erkannt"
               - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
               - lvgl.page.next:
                   animation: OUT_LEFT
                   time: 300ms
             on_swipe_right:
+              - logger.log: "SWIPE-AREA: nach rechts erkannt"
               - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
               - lvgl.page.previous:
                   animation: OUT_RIGHT
@@ -294,11 +301,13 @@ lvgl:
             clickable: true
             scrollable: false
             on_swipe_left:
+              - logger.log: "SWIPE-AREA: nach links erkannt"
               - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
               - lvgl.page.next:
                   animation: OUT_LEFT
                   time: 300ms
             on_swipe_right:
+              - logger.log: "SWIPE-AREA: nach rechts erkannt"
               - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
               - lvgl.page.previous:
                   animation: OUT_RIGHT

@@ -5,7 +5,13 @@ esphome:
   project:
     name: "hufi.musicbox"
     version: "0.1.0"
-
+  on_boot:
+    - priority: -100
+      then:
+        - output.set_level:
+            id: backlight_pwm
+            level: 80%
+            
 sendspin:
   task_stack_in_psram: true
   manufacturer: "HUFI"

@@ -49,19 +49,19 @@ output:
     max_power: 95%
     frequency: 20000Hz
 
-touchscreen:
-  - id: !extend my_touch
-    on_touch:
-      - lambda: |-
-          ESP_LOGI("TOUCH", "Touch start id=%d x=%d y=%d",
-                   touch.id, touch.x, touch.y);
-    on_update:
-      - lambda: |-
-          for (auto touch : touches) {
-            if (touch.state <= 2) {
-              ESP_LOGI("TOUCH", "Touch update id=%d x=%d y=%d state=%d",
-                       touch.id, touch.x, touch.y, touch.state);
-            }
-          }
-    on_release:
-      - logger.log: "TOUCH: Release"
+# touchscreen:
+#   - id: !extend my_touch
+#     on_touch:
+#       - lambda: |-
+#           ESP_LOGI("TOUCH", "Touch start id=%d x=%d y=%d",
+#                    touch.id, touch.x, touch.y);
+#     on_update:
+#       - lambda: |-
+#           for (auto touch : touches) {
+#             if (touch.state <= 2) {
+#               ESP_LOGI("TOUCH", "Touch update id=%d x=%d y=%d state=%d",
+#                        touch.id, touch.x, touch.y, touch.state);
+#             }
+#           }
+#     on_release:
+#       - logger.log: "TOUCH: Release"

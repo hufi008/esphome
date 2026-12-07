@@ -178,8 +178,20 @@ lvgl:
           bg_color: 0x404B55
           bg_opa: COVER
           border_width: 0
-          clickable: false
+          clickable: true
           scrollable: false
+          on_swipe_left:
+            - logger.log: "SWIPE-TOP: nach links erkannt"
+            - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
+            - lvgl.page.next:
+                animation: OUT_LEFT
+                time: 300ms
+          on_swipe_right:
+            - logger.log: "SWIPE-TOP: nach rechts erkannt"
+            - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
+            - lvgl.page.previous:
+                animation: OUT_RIGHT
+                time: 300ms
           widgets:
             - label:
                 id: lvgl_label_status_title
@@ -189,6 +201,20 @@ lvgl:
                 align: LEFT_MID
                 x: 8
                 y: 0
+                clickable: true
+                scrollable: false
+                on_swipe_left:
+                  - logger.log: "SWIPE-TITLE: nach links erkannt"
+                  - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
+                  - lvgl.page.next:
+                      animation: OUT_LEFT
+                      time: 300ms
+                on_swipe_right:
+                  - logger.log: "SWIPE-TITLE: nach rechts erkannt"
+                  - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
+                  - lvgl.page.previous:
+                      animation: OUT_RIGHT
+                      time: 300ms
             - label:
                 id: lvgl_label_status_connection
                 text: "SENDSPIN"
@@ -218,12 +244,26 @@ lvgl:
                   id: lvgl_img_album_art
                   src: album_art
                   align: LEFT_MID
-                  x: 8
+                  x: 0
                   y: 0
+                  clickable: true
+                  scrollable: false
+                  on_swipe_left:
+                    - logger.log: "SWIPE-IMAGE: nach links erkannt"
+                    - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
+                    - lvgl.page.next:
+                        animation: OUT_LEFT
+                        time: 300ms
+                  on_swipe_right:
+                    - logger.log: "SWIPE-IMAGE: nach rechts erkannt"
+                    - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
+                    - lvgl.page.previous:
+                        animation: OUT_RIGHT
+                        time: 300ms
               - label:
                   id: lvgl_label_track_title
                   text: "Warte auf Titel ..."
-                  x: 51%
+                  x: 52%
                   y: 18%
                   width: 47%
                   long_mode: DOT
@@ -231,7 +271,7 @@ lvgl:
               - label:
                   id: lvgl_label_track_artist
                   text: ""
-                  x: 51%
+                  x: 52%
                   y: 33%
                   width: 47%
                   long_mode: DOT
@@ -240,7 +280,7 @@ lvgl:
               - label:
                   id: lvgl_label_playback_hint
                   text: "Lautstärke: Drehgeber"
-                  x: 51%
+                  x: 52%
                   y: 49%
                   width: 47%
                   text_font: roboto_small
@@ -253,6 +293,7 @@ lvgl:
                   height: 22%
                   on_click:
                     then:
+                      - logger.log: "BUTTON: play/Pause pressed"
                       - media_player.toggle:
                           id: sendspin_player
                   widgets:

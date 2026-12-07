@@ -214,12 +214,12 @@ lvgl:
                   src: album_art
                   align: LEFT_MID
                   x: 8
-                  y: 15
+                  y: 0
               - label:
                   id: lvgl_label_track_title
                   text: "Warte auf Titel ..."
                   x: 51%
-                  y: 43
+                  y: 18%
                   width: 47%
                   long_mode: DOT
                   text_font: roboto_medium
@@ -227,7 +227,7 @@ lvgl:
                   id: lvgl_label_track_artist
                   text: ""
                   x: 51%
-                  y: 76
+                  y: 33%
                   width: 47%
                   long_mode: DOT
                   text_font: roboto_small
@@ -236,16 +236,16 @@ lvgl:
                   id: lvgl_label_playback_hint
                   text: "Lautstärke: Drehgeber"
                   x: 51%
-                  y: 115
+                  y: 49%
                   width: 47%
                   text_font: roboto_small
                   text_color: 0xB0B0B0
               - button:
                   id: lvgl_button_play_pause
                   x: 51%
-                  y: 155
+                  y: 65%
                   width: 42%
-                  height: 52
+                  height: 22%
                   on_click:
                     then:
                       - media_player.toggle:

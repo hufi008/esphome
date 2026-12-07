@@ -261,6 +261,7 @@ lvgl:
             height: ${statusbar_height}
             bg_opa: TRANSP
             border_width: 0
+            clickable: true
             scrollable: false
             on_swipe_left:
               - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
@@ -290,6 +291,7 @@ lvgl:
             height: ${statusbar_height}
             bg_opa: TRANSP
             border_width: 0
+            clickable: true
             scrollable: false
             on_swipe_left:
               - lambda: 'lv_indev_wait_release(lv_indev_get_act());'

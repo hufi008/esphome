@@ -260,12 +260,12 @@ lvgl:
             on_swipe_left:
               - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
               - lvgl.page.next:
-                  animation: out_left
+                  animation: OUT_LEFT
                   time: 300ms
             on_swipe_right:
               - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
               - lvgl.page.previous:
-                  animation: out_right
+                  animation: OUT_RIGHT
                   time: 300ms
     - id: lvgl_page_info
       on_load:
@@ -289,10 +289,10 @@ lvgl:
             on_swipe_left:
               - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
               - lvgl.page.next:
-                  animation: out_left
+                  animation: OUT_LEFT
                   time: 300ms
             on_swipe_right:
               - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
               - lvgl.page.previous:
-                  animation: out_right
+                  animation: OUT_RIGHT
                   time: 300ms

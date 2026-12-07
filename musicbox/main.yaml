@@ -56,6 +56,13 @@ sensor:
     id: track_duration
     type: track_duration
     internal: true
+  - id: !extend my_encoder_pulse
+    on_clockwise:
+      - media_player.volume_up:
+          id: sendspin_player
+    on_anticlockwise:
+      - media_player.volume_down:
+          id: sendspin_player
 
 image:
   - platform: sendspin
@@ -81,14 +88,6 @@ font:
     size: 22
 
 # The existing hardware components are extended by their functional behavior here.
-sensor:
-  - id: !extend my_encoder_pulse
-    on_clockwise:
-      - media_player.volume_up:
-          id: sendspin_player
-    on_anticlockwise:
-      - media_player.volume_down:
-          id: sendspin_player
 
 binary_sensor:
   - id: !extend my_encoder_button

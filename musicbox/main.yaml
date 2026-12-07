@@ -88,6 +88,10 @@ image:
     resize: ${cover_image_dimension}
     current_image:
       id: album_art
+    on_image_display:
+      - lvgl.image.update:
+          id: lvgl_img_album_art
+          src: album_art
 
 font:
   - file: "gfonts://Roboto"
@@ -206,6 +210,7 @@ lvgl:
             scrollable: false
             widgets:
               - image:
+                  id: lvgl_img_album_art
                   src: album_art
                   align: LEFT_MID
                   x: 8

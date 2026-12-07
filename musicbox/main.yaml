@@ -47,10 +47,20 @@ text_sensor:
     id: track_title
     type: title
     internal: true
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_track_title
+            text: !lambda return x.c_str();
   - platform: sendspin
     id: track_artist
     type: artist
     internal: true
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_track_artist
+            text: !lambda return x.c_str();
 
 sensor:
   - platform: sendspin
@@ -81,35 +91,40 @@ image:
 
 font:
   - file: "gfonts://Roboto"
-    id: font_title
-    size: 20
+    id: roboto_small
+    size: ${font_size_small}
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
       - GF_Latin_Kernel
   - file: "gfonts://Roboto"
-    id: font_artist
-    size: 16
+    id: roboto_medium
+    size: ${font_size_medium}
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
       - GF_Latin_Kernel
   - file: "gfonts://Roboto"
-    id: font_small
-    size: 13
+    id: roboto_large
+    size: ${font_size_large}
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
       - GF_Latin_Kernel
   - file: "gfonts://Roboto"
-    id: font_button
-    size: 22
+    id: roboto_huge
+    size: ${font_size_huge}
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
       - GF_Latin_Kernel
-
-# The existing hardware components are extended by their functional behavior here.
+  - file: "gfonts://Roboto"
+    id: roboto_giant
+    size: ${font_size_giant}
+    glyphs:
+      - äöüÄÖÜß°»«
+    glyphsets:
+      - GF_Latin_Kernel
 
 binary_sensor:
   - id: !extend my_encoder_button
@@ -117,53 +132,167 @@ binary_sensor:
       - media_player.toggle:
           id: sendspin_player
 
-touchscreen:
-  - id: !extend my_touch
-    on_touch:
-      - if:
-          condition:
-            lambda: return touch.x >= 175 && touch.x <= 265 && touch.y >= 155 && touch.y <= 225;
-          then:
-            - media_player.toggle:
-                id: sendspin_player
-
-display:
-  - id: !extend my_display
-    lambda: |-
-      it.fill(Color::BLACK);
-
-      // Album artwork
-      it.image(12, 28, id(album_art));
-
-      // Track information
-      it.printf(154, 38, id(font_title), Color(255, 255, 255),
-                TextAlign::TOP_LEFT, "%s", id(track_title).state.c_str());
-      it.printf(154, 70, id(font_artist), Color(180, 180, 180),
-                TextAlign::TOP_LEFT, "%s", id(track_artist).state.c_str());
-
-      // Playback progress
-      const int progress_s = isnan(id(track_progress).state)
-          ? 0 : (int)(id(track_progress).state / 1000.0f);
-      const int duration_s = isnan(id(track_duration).state)
-          ? 0 : (int)(id(track_duration).state / 1000.0f);
-      it.printf(154, 112, id(font_small), Color(190, 190, 190),
-                TextAlign::TOP_LEFT, "%02d:%02d / %02d:%02d",
-                progress_s / 60, progress_s % 60,
-                duration_s / 60, duration_s % 60);
-
-      // Group volume and play/pause touch target
-      it.printf(154, 145, id(font_small), Color(190, 190, 190),
-                TextAlign::TOP_LEFT, "Lautstärke: %.0f%%",
-                id(sendspin_player).volume * 100.0f);
-      it.filled_circle(220, 188, 31, Color(35, 115, 175));
-      const bool playing =
-          id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING;
-      it.printf(220, 188, id(font_button), Color(255, 255, 255),
-                TextAlign::CENTER, playing ? "||" : ">");
-      it.printf(12, 216, id(font_small), Color(130, 130, 130),
-                TextAlign::BOTTOM_LEFT, "Drehgeber: Lautstärke");
-
-interval:
-  - interval: 1s
-    then:
-      - component.update: my_display
+lvgl:
+  id: my_lvgl
+  buffer_size: 100%
+  displays:
+    - my_display
+  touchscreens:
+    - my_touch
+  theme:
+    dark_mode: true
+    obj:
+      bg_color: 0x101820
+      bg_opa: COVER
+      border_width: 0
+      radius: 6
+      scrollable: false
+    label:
+      text_color: 0xFFFFFF
+      text_font: roboto_medium
+    button:
+      bg_color: 0x23384A
+      bg_opa: COVER
+      radius: 8
+      border_width: 0
+      text_color: 0xFFFFFF
+      text_font: roboto_medium
+      pressed:
+        bg_color: 0x315A78
+  top_layer:
+    widgets:
+      - obj:
+          x: 0
+          y: 0
+          width: ${display_width}
+          height: 30
+          bg_color: 0x404B55
+          bg_opa: COVER
+          border_width: 0
+          clickable: false
+          scrollable: false
+          widgets:
+            - label:
+                id: lvgl_label_status_title
+                text: "MUSICBOX"
+                text_color: 0xFFFFFF
+                text_font: roboto_small
+                align: LEFT_MID
+                x: 8
+                y: 0
+            - label:
+                id: lvgl_label_status_connection
+                text: "SENDSPIN"
+                text_color: 0xAFC8D8
+                text_font: roboto_small
+                align: RIGHT_MID
+                x: -8
+                y: 0
+  pages:
+    - id: lvgl_page_media
+      on_load:
+        then:
+          - lvgl.label.update:
+              id: lvgl_label_status_title
+              text: "MUSICBOX"
+      widgets:
+        - obj:
+            x: 0
+            y: 0
+            width: 100%
+            height: 100%
+            bg_opa: TRANSP
+            border_width: 0
+            scrollable: false
+            widgets:
+              - image:
+                  src: album_art
+                  align: LEFT_MID
+                  x: 8
+                  y: 15
+              - label:
+                  id: lvgl_label_track_title
+                  text: "Warte auf Titel ..."
+                  x: 51%
+                  y: 43
+                  width: 47%
+                  long_mode: DOT
+                  text_font: roboto_medium
+              - label:
+                  id: lvgl_label_track_artist
+                  text: ""
+                  x: 51%
+                  y: 76
+                  width: 47%
+                  long_mode: DOT
+                  text_font: roboto_small
+                  text_color: 0xB0B0B0
+              - label:
+                  id: lvgl_label_playback_hint
+                  text: "Lautstärke: Drehgeber"
+                  x: 51%
+                  y: 115
+                  width: 47%
+                  text_font: roboto_small
+                  text_color: 0xB0B0B0
+              - button:
+                  id: lvgl_button_play_pause
+                  x: 51%
+                  y: 155
+                  width: 42%
+                  height: 52
+                  on_click:
+                    then:
+                      - media_player.toggle:
+                          id: sendspin_player
+                  widgets:
+                    - label:
+                        text: "Play / Pause"
+                        align: CENTER
+        - obj:
+            x: 0
+            y: 0
+            width: 100%
+            height: 30
+            bg_opa: TRANSP
+            border_width: 0
+            scrollable: false
+            on_swipe_left:
+              - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
+              - lvgl.page.next:
+                  animation: OUT_LEFT
+                  time: 300ms
+            on_swipe_right:
+              - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
+              - lvgl.page.previous:
+                  animation: OUT_RIGHT
+                  time: 300ms
+    - id: lvgl_page_info
+      on_load:
+        then:
+          - lvgl.label.update:
+              id: lvgl_label_status_title
+              text: "INFO"
+      widgets:
+        - label:
+            text: "Weitere Funktionen folgen"
+            align: CENTER
+            text_font: roboto_medium
+        - obj:
+            x: 0
+            y: 0
+            width: 100%
+            height: 30
+            bg_opa: TRANSP
+            border_width: 0
+            scrollable: false
+            on_swipe_left:
+              - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
+              - lvgl.page.next:
+                  animation: OUT_LEFT
+                  time: 300ms
+            on_swipe_right:
+              - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
+              - lvgl.page.previous:
+                  animation: OUT_RIGHT
+                  time: 300ms

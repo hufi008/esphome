@@ -1,0 +1,143 @@
+# musicbox/main.yaml
+# Native ESPHome Sendspin player with a minimal local touchscreen UI.
+
+esphome:
+  project:
+    name: "hufi.musicbox"
+    version: "0.1.0"
+
+sendspin:
+  task_stack_in_psram: true
+  manufacturer: "HUFI"
+  model: "MusicBox"
+
+media_source:
+  - platform: sendspin
+    id: sendspin_media_source
+    task_stack_in_psram: true
+    buffer_size: 262144
+    decode_memory: internal
+
+media_player:
+  - platform: sendspin
+    id: sendspin_player
+    name: "MusicBox Group"
+
+  - platform: speaker_source
+    id: audio_player
+    name: "MusicBox Audio"
+    disabled_by_default: true
+    volume_initial: 100%
+    media_pipeline:
+      speaker: my_speaker
+      sources:
+        - sendspin_media_source
+      format: FLAC
+      sample_rate: 48000
+      num_channels: 2
+
+text_sensor:
+  - platform: sendspin
+    id: track_title
+    type: title
+    internal: true
+  - platform: sendspin
+    id: track_artist
+    type: artist
+    internal: true
+
+sensor:
+  - platform: sendspin
+    id: track_progress
+    type: track_progress
+    internal: true
+    update_interval: 1s
+  - platform: sendspin
+    id: track_duration
+    type: track_duration
+    internal: true
+
+image:
+  - platform: sendspin
+    id: sendspin_artwork
+    format: JPEG
+    type: RGB565
+    resize: 128x128
+    current_image:
+      id: album_art
+
+font:
+  - file: "gfonts://Roboto"
+    id: font_title
+    size: 20
+  - file: "gfonts://Roboto"
+    id: font_artist
+    size: 16
+  - file: "gfonts://Roboto"
+    id: font_small
+    size: 13
+  - file: "gfonts://Roboto"
+    id: font_button
+    size: 22
+
+# The existing hardware components are extended by their functional behavior here.
+sensor:
+  - id: !extend my_encoder_pulse
+    on_clockwise:
+      - media_player.volume_up:
+          id: sendspin_player
+    on_anticlockwise:
+      - media_player.volume_down:
+          id: sendspin_player
+
+binary_sensor:
+  - id: !extend my_encoder_button
+    on_press:
+      - media_player.toggle:
+          id: sendspin_player
+
+touchscreen:
+  - id: !extend my_touch
+    on_touch:
+      - if:
+          condition:
+            lambda: return touch.x >= 175 && touch.x <= 265 && touch.y >= 155 && touch.y <= 225;
+          then:
+            - media_player.toggle:
+                id: sendspin_player
+
+display:
+  - id: !extend my_display
+    lambda: |-
+      it.fill(Color::BLACK);
+
+      // Album artwork
+      it.image(12, 28, id(album_art));
+
+      // Track information
+      it.printf(154, 38, id(font_title), Color(255, 255, 255),
+                TextAlign::TOP_LEFT, "%s", id(track_title).state.c_str());
+      it.printf(154, 70, id(font_artist), Color(180, 180, 180),
+                TextAlign::TOP_LEFT, "%s", id(track_artist).state.c_str());
+
+      // Playback progress
+      const int progress_s = isnan(id(track_progress).state)
+          ? 0 : (int)(id(track_progress).state / 1000.0f);
+      const int duration_s = isnan(id(track_duration).state)
+          ? 0 : (int)(id(track_duration).state / 1000.0f);
+      it.printf(154, 112, id(font_small), Color(190, 190, 190),
+                TextAlign::TOP_LEFT, "%02d:%02d / %02d:%02d",
+                progress_s / 60, progress_s % 60,
+                duration_s / 60, duration_s % 60);
+
+      // Simple play/pause touch target
+      it.filled_circle(220, 188, 31, Color(35, 115, 175));
+      it.printf(220, 188, id(font_button), Color(255, 255, 255),
+                TextAlign::CENTER, ">");
+      it.printf(12, 216, id(font_small), Color(130, 130, 130),
+                TextAlign::BOTTOM_LEFT, "Drehgeber: Lautstärke");
+
+interval:
+  - interval: 1s
+    then:
+      - component.update: my_display

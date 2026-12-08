@@ -56,12 +56,6 @@ lvgl:
                  lv_event_get_target(event));
   theme:
     dark_mode: true
-    obj:
-      bg_color: 0x101820
-      bg_opa: COVER
-      border_width: 0
-      radius: 6
-      scrollable: false
     label:
       text_color: 0xFFFFFF
       text_font: roboto_medium
@@ -132,63 +126,231 @@ lvgl:
             width: ${display_width}
             height: ${display_height - statusbar_height}
             bg_opa: TRANSP
-            border_width: 2
-            border_color: 0xFF0000
+            border_width: 0
             radius: 0
+            pad_all: 0
             scrollable: false
+            layout:
+              type: GRID
+              grid_rows:
+                - 34px
+                - FR(1)
+                - 32px
+                - 38px
+                - 40px
+              grid_columns:
+                - 60%
+                - 40%
+              pad_row: 4
+              pad_column: 6
             widgets:
-              - image:
-                  id: lvgl_img_album_art
-                  src: album_art
-                  align: LEFT_MID
-                  x: 0
-                  y: 0
-                  clickable: true
-                  scrollable: false
-                  gesture_bubble: false
+              # Track title across the complete display width.
               - label:
                   id: lvgl_label_track_title
                   text: "Warte auf Titel ..."
-                  x: 52%
-                  y: 18%
-                  width: 47%
-                  long_mode: DOT
-                  text_font: roboto_medium
-              - label:
-                  id: lvgl_label_track_artist
-                  text: ""
-                  x: 52%
-                  y: 33%
-                  width: 47%
-                  long_mode: DOT
-                  text_font: roboto_small
-                  text_color: 0xB0B0B0
-              - label:
-                  id: lvgl_label_volume
-                  text: "VOL --%"
-                  x: 52%
-                  y: 53%
-                  width: 47%
-                  text_font: roboto_medium
-                  text_color: 0xFFFFFF
+                  text_font: roboto_large
                   text_align: CENTER
-              - button:
-                  id: lvgl_button_play_pause
-                  x: 51%
-                  y: 75%
-                  width: 42%
-                  height: 22%
-                  on_click:
-                    then:
-                      - logger.log: "BUTTON: play/Pause pressed"
-                      - media_player.toggle:
-                          id: sendspin_player
+                  long_mode: DOT
+                  grid_cell_row_pos: 0
+                  grid_cell_column_pos: 0
+                  grid_cell_column_span: 2
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: CENTER
+
+              # Album artwork fills the complete left-hand content area.
+              - obj:
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  grid_cell_row_pos: 1
+                  grid_cell_column_pos: 0
+                  grid_cell_row_span: 4
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: STRETCH
+                  widgets:
+                    - image:
+                        id: lvgl_img_album_art
+                        src: album_art
+                        align: CENTER
+                        clickable: true
+                        scrollable: false
+                        gesture_bubble: false
+
+              # Artist and album/station information use the remaining space.
+              - obj:
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 2
+                  scrollable: false
+                  layout:
+                    type: FLEX
+                    flex_flow: COLUMN
+                    flex_align_main: CENTER
+                    flex_align_cross: CENTER
+                  grid_cell_row_pos: 1
+                  grid_cell_column_pos: 1
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: STRETCH
                   widgets:
                     - label:
-                        id: lvgl_label_play_pause_icon
-                        text: "\uF04B"
-                        align: CENTER
-                        text_font: montserrat_32
+                        id: lvgl_label_track_artist
+                        text: ""
+                        width: 100%
+                        text_align: CENTER
+                        long_mode: DOT
+                        text_font: roboto_medium
+                    - label:
+                        id: lvgl_label_media_album
+                        text: ""
+                        width: 100%
+                        text_align: CENTER
+                        long_mode: DOT
+                        text_font: roboto_small
+                        text_color: 0xB0B0B0
+
+              # Sleep timer and volume readout.
+              - obj:
+                  width: 100%
+                  height: 32
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: SPACE_BETWEEN
+                    flex_align_cross: CENTER
+                  grid_cell_row_pos: 2
+                  grid_cell_column_pos: 1
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: CENTER
+                  widgets:
+                    - label:
+                        id: lvgl_label_sleep_timer
+                        text: "Sleep: Off"
+                        text_font: roboto_small
+                        text_color: 0xAFC8D8
+                    - label:
+                        id: lvgl_label_volume
+                        text: "VOL --%"
+                        text_font: roboto_small
+                        text_color: 0xFFFFFF
+
+              # Elapsed time, duration and progress bar.
+              - obj:
+                  width: 100%
+                  height: 38
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  layout:
+                    type: FLEX
+                    flex_flow: COLUMN
+                    flex_align_main: CENTER
+                    flex_align_cross: CENTER
+                  grid_cell_row_pos: 3
+                  grid_cell_column_pos: 1
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: CENTER
+                  widgets:
+                    - obj:
+                        width: 100%
+                        height: 20
+                        bg_opa: TRANSP
+                        border_width: 0
+                        pad_all: 0
+                        scrollable: false
+                        layout:
+                          type: FLEX
+                          flex_flow: ROW
+                          flex_align_main: SPACE_BETWEEN
+                          flex_align_cross: CENTER
+                        widgets:
+                          - label:
+                              id: lvgl_label_progress
+                              text: "--:--"
+                              text_font: roboto_small
+                              text_color: 0xAFC8D8
+                          - label:
+                              id: lvgl_label_duration
+                              text: "--:--"
+                              text_font: roboto_small
+                              text_color: 0xAFC8D8
+                    - bar:
+                        id: track_progress_bar
+                        width: 100%
+                        height: 6
+                        min_value: 0
+                        max_value: 100
+                        value: 0
+                        bg_color: 0x40505C
+                        indicator:
+                          bg_color: 0x35A7D8
+
+              # Playback controls anchored to the bottom.
+              - obj:
+                  width: 100%
+                  height: 40
+                  bg_color: 0x182630
+                  bg_opa: COVER
+                  border_width: 0
+                  radius: 6
+                  pad_all: 3
+                  scrollable: false
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: SPACE_EVENLY
+                    flex_align_cross: CENTER
+                  grid_cell_row_pos: 4
+                  grid_cell_column_pos: 1
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: CENTER
+                  widgets:
+                    - button:
+                        id: lvgl_button_prev
+                        width: 28%
+                        height: 32
+                        on_click:
+                          then:
+                            - media_player.previous:
+                                id: sendspin_player
+                        widgets:
+                          - label:
+                              text: "PREV"
+                              align: CENTER
+                              text_font: roboto_small
+                    - button:
+                        id: lvgl_button_play_pause
+                        width: 36%
+                        height: 32
+                        on_click:
+                          then:
+                            - media_player.toggle:
+                                id: sendspin_player
+                        widgets:
+                          - label:
+                              id: lvgl_label_play_pause_icon
+                              text: "\uF04B"
+                              align: CENTER
+                              text_font: montserrat_32
+                    - button:
+                        id: lvgl_button_next
+                        width: 28%
+                        height: 32
+                        on_click:
+                          then:
+                            - media_player.next:
+                                id: sendspin_player
+                        widgets:
+                          - label:
+                              text: "NEXT"
+                              align: CENTER
+                              text_font: roboto_small
+
     - id: lvgl_page_info
       on_load:
         then:

@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.7"
+    version: "0.1.8"
   on_boot:
     - priority: -100
       then:
@@ -76,6 +76,15 @@ text_sensor:
         - lvgl.label.update:
             id: lvgl_label_track_artist
             text: !lambda return x.c_str();
+  - platform: sendspin
+    id: track_album
+    type: album
+    internal: true
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_media_album
+            text: !lambda return x.c_str();
 
 sensor:
   - platform: sendspin
@@ -83,10 +92,36 @@ sensor:
     type: track_progress
     internal: true
     update_interval: 1s
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_progress
+            text: !lambda |-
+              if (isnan(x) || x < 0) return std::string("--:--");
+              const int seconds = static_cast<int>(x / 1000.0f);
+              char buffer[8];
+              snprintf(buffer, sizeof(buffer), "%d:%02d", seconds / 60, seconds % 60);
+              return std::string(buffer);
+        - lvgl.bar.update:
+            id: track_progress_bar
+            value: !lambda |-
+              const float duration = id(track_duration).state;
+              if (isnan(x) || isnan(duration) || duration <= 0) return 0;
+              return static_cast<int>(100.0f * x / duration);
   - platform: sendspin
     id: track_duration
     type: track_duration
     internal: true
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_duration
+            text: !lambda |-
+              if (isnan(x) || x <= 0) return std::string("--:--");
+              const int seconds = static_cast<int>(x / 1000.0f);
+              char buffer[8];
+              snprintf(buffer, sizeof(buffer), "%d:%02d", seconds / 60, seconds % 60);
+              return std::string(buffer);
   - id: !extend my_encoder_pulse
     on_clockwise:
       - media_player.volume_up:
@@ -113,4 +148,3 @@ binary_sensor:
     on_press:
       - media_player.toggle:
           id: sendspin_player
-

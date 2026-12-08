@@ -430,7 +430,8 @@ lvgl:
               text: "HELLIGKEIT"
           - lvgl.label.update:
               id: lvgl_label_brightness_mode
-              text: !lambda return id(ha_backlight_auto).state ? std::string("Automatik") : std::string("Manuell");
+              text: !lambda |-
+                return id(ha_backlight_auto).state ? std::string("Automatik") : std::string("Manuell");
           - lvgl.label.update:
               id: lvgl_label_illuminance
               text: !lambda |-

@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.23"
+    version: "0.1.24"
   on_boot:
     - priority: -100
       then:
@@ -18,6 +18,10 @@ esphome:
 
 globals:
   - id: rotary_gesture_consumed
+    type: bool
+    restore_value: no
+    initial_value: "false"
+  - id: rotary_turned_while_pressed
     type: bool
     restore_value: no
     initial_value: "false"
@@ -213,6 +217,9 @@ sensor:
             - globals.set:
                 id: rotary_gesture_consumed
                 value: "true"
+            - globals.set:
+                id: rotary_turned_while_pressed
+                value: "true"
             - if:
                 condition:
                   lvgl.page.is_showing: lvgl_page_idle
@@ -238,6 +245,9 @@ sensor:
           then:
             - globals.set:
                 id: rotary_gesture_consumed
+                value: "true"
+            - globals.set:
+                id: rotary_turned_while_pressed
                 value: "true"
             - if:
                 condition:
@@ -323,6 +333,9 @@ binary_sensor:
   - id: !extend my_encoder_button
     on_press:
       then:
+        - globals.set:
+            id: rotary_turned_while_pressed
+            value: "false"
         - script.execute: lvgl_encoder_disable
     on_release:
       then:
@@ -368,20 +381,24 @@ binary_sensor:
         then:
           - if:
               condition:
-                lvgl.page.is_showing: lvgl_page_media
+                lambda: return !id(rotary_turned_while_pressed);
               then:
-                - lvgl.page.show: lvgl_page_idle
-                - output.set_level:
-                    id: backlight_pwm
-                    level: 5%
-              else:
                 - if:
                     condition:
-                      not:
-                        lvgl.page.is_showing: lvgl_page_idle
+                      lvgl.page.is_showing: lvgl_page_media
                     then:
+                      - lvgl.page.show: lvgl_page_idle
                       - output.set_level:
                           id: backlight_pwm
-                          level: 80%
-                      - lvgl.page.show: lvgl_page_media
-                      - script.execute: update_backlight
+                          level: 5%
+                    else:
+                      - if:
+                          condition:
+                            not:
+                              lvgl.page.is_showing: lvgl_page_idle
+                          then:
+                            - output.set_level:
+                                id: backlight_pwm
+                                level: 80%
+                            - lvgl.page.show: lvgl_page_media
+                            - script.execute: update_backlight

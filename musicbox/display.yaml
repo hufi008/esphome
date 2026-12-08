@@ -150,9 +150,6 @@ lvgl:
       on_load:
         then:
           - script.execute: lvgl_encoder_disable
-          - globals.set:
-              id: rotary_page_index
-              value: "0"
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "MUSICBOX"
@@ -406,9 +403,6 @@ lvgl:
       on_load:
         then:
           - script.execute: lvgl_encoder_disable
-          - globals.set:
-              id: rotary_page_index
-              value: "1"
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "SLEEPTIMER"
@@ -422,9 +416,6 @@ lvgl:
     - id: lvgl_page_brightness
       on_load:
         then:
-          - globals.set:
-              id: rotary_page_index
-              value: "2"
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "HELLIGKEIT"
@@ -506,9 +497,6 @@ lvgl:
       on_load:
         then:
           - script.execute: lvgl_encoder_disable
-          - globals.set:
-              id: rotary_page_index
-              value: "3"
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "LIBRARY"
@@ -523,9 +511,6 @@ lvgl:
       on_load:
         then:
           - script.execute: lvgl_encoder_disable
-          - globals.set:
-              id: rotary_page_index
-              value: "4"
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "EINSTELLUNGEN"
@@ -540,9 +525,6 @@ lvgl:
       on_load:
         then:
           - script.execute: lvgl_encoder_disable
-          - globals.set:
-              id: rotary_page_index
-              value: "5"
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "INFO"

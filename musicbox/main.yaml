@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.18"
+    version: "0.1.19"
   on_boot:
     - priority: -100
       then:
@@ -316,6 +316,7 @@ sensor:
                       id: backlight_pwm
                       level: 80%
                   - lvgl.page.show: lvgl_page_media
+                  - script.execute: update_backlight
                 else:
                   - script.execute: rotary_page_previous
           else:
@@ -389,6 +390,7 @@ binary_sensor:
     internal: true
     update_interval: 100ms
     lambda: return false;
+
   - id: !extend my_encoder_button
     on_press:
       then:
@@ -429,7 +431,6 @@ binary_sensor:
                               id: rotary_page_index
                               value: "0"
                           - lvgl.page.show: lvgl_page_media
-                      - script.execute: update_backlight
                           - script.execute: update_backlight
     on_multi_click:
       - timing:
@@ -456,3 +457,4 @@ binary_sensor:
                           id: backlight_pwm
                           level: 80%
                       - lvgl.page.show: lvgl_page_media
+                      - script.execute: update_backlight

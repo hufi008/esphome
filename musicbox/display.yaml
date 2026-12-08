@@ -52,7 +52,7 @@ lvgl:
   on_all_events:
     - lambda: |-
         ESP_LOGI(__FILE__, "LVGL event=%d target=%p",
-                 static_cast<int>(lv_event_get_code(event)),
+                 lv_event_get_code(event),
                  lv_event_get_target(event));
   theme:
     dark_mode: true

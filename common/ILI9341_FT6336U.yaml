@@ -5,6 +5,7 @@ substitutions:
   display_width: 320
   display_height: 240
   statusbar_height: 30
+  display_content_height: 210  # display_height - statusbar_height
   font_size_small: 16
   font_size_medium: 20
   font_size_large: 24

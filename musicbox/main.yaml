@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.16"
+    version: "0.1.17"
   on_boot:
     - priority: -100
       then:
@@ -14,6 +14,7 @@ esphome:
         - lvgl.page.show: lvgl_page_boot
         - delay: 1500ms
         - lvgl.page.show: lvgl_page_media
+        - script.execute: update_backlight
 
 globals:
   - id: rotary_page_index
@@ -151,6 +152,44 @@ script:
                                   else:
                                     - lvgl.page.show: lvgl_page_info
 
+
+  - id: lvgl_encoder_enable
+    then:
+      - lambda: lv_indev_enable(id(my_lvgl_encoder).get_drv(), true);
+
+  - id: lvgl_encoder_disable
+    then:
+      - lambda: lv_indev_enable(id(my_lvgl_encoder).get_drv(), false);
+
+  - id: update_backlight
+    then:
+      - if:
+          condition:
+            lvgl.page.is_showing: lvgl_page_idle
+          then:
+            - lambda: id(backlight_pwm).set_level(0.0f);
+          else:
+            - lambda: |-
+                float brightness;
+
+                if (id(ha_backlight_auto).state) {
+                  if (isnan(id(illuminance_id).state)) {
+                    brightness = 0.75f;
+                    ESP_LOGD(__FILE__, "Backlight AUTO: sensor NaN => 75%%");
+                  } else {
+                    const float lux = clamp(id(illuminance_id).state, 2.0f, 1000.0f);
+                    brightness = log10f(lux) / log10f(1000.0f);
+                    ESP_LOGD(__FILE__, "Backlight AUTO: %.1f lx => %.0f%%",
+                             lux, brightness * 100.0f);
+                  }
+                } else {
+                  brightness = id(ha_backlight_man).state / 20.0f;
+                  ESP_LOGD(__FILE__, "Backlight MANUAL: %.0f%%",
+                           id(ha_backlight_man).state * 5.0f);
+                }
+
+                id(backlight_pwm).set_level(brightness);
+
 text_sensor:
   - platform: sendspin
     id: track_title
@@ -212,6 +251,22 @@ sensor:
                        floorf(x / 60000.0f), fmodf(x / 1000.0f, 60.0f));
               return std::string(buffer);
         - script.execute: update_track_progress_bar
+  - id: !extend illuminance_id
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_illuminance
+            text: !lambda |-
+              if (isnan(x)) return std::string("Umgebung: -- lx");
+              char buffer[32];
+              snprintf(buffer, sizeof(buffer), "Umgebung: %.0f lx", x);
+              return std::string(buffer);
+        - if:
+            condition:
+              switch.is_on: ha_backlight_auto
+            then:
+              - script.execute: update_backlight
+
   - id: !extend my_encoder_pulse
     on_clockwise:
       - if:
@@ -270,6 +325,50 @@ sensor:
                   - media_player.volume_down:
                       id: sendspin_player
 
+
+number:
+  - platform: lvgl
+    id: ha_backlight_man
+    name: "Display Helligkeit"
+    widget: lvgl_slider_backlight
+    restore_value: true
+    trigger: on_change
+    on_value:
+      then:
+        - if:
+            condition:
+              switch.is_on: ha_backlight_auto
+            then:
+              - switch.turn_off: ha_backlight_auto
+            else:
+              - script.execute: update_backlight
+        - lvgl.label.update:
+            id: lvgl_label_brightness_value
+            text: !lambda |-
+              char buffer[32];
+              snprintf(buffer, sizeof(buffer), "Display: %.0f%%", x * 5.0f);
+              return std::string(buffer);
+
+switch:
+  - platform: lvgl
+    id: ha_backlight_auto
+    name: "Display Automatik"
+    icon: mdi:brightness-auto
+    widget: lvgl_checkbox_backlight_auto
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_brightness_mode
+            text: "Automatik"
+        - script.execute: update_backlight
+    on_turn_off:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_brightness_mode
+            text: "Manuell"
+        - script.execute: update_backlight
+
 image:
   - platform: sendspin
     id: sendspin_artwork
@@ -285,6 +384,18 @@ image:
 
 binary_sensor:
   - id: !extend my_encoder_button
+    on_press:
+      then:
+        - script.execute: lvgl_encoder_disable
+    on_release:
+      then:
+        - if:
+            condition:
+              lvgl.page.is_showing: lvgl_page_brightness
+            then:
+              - script.execute: lvgl_encoder_enable
+            else:
+              - script.execute: lvgl_encoder_disable
     on_click:
       then:
         - if:
@@ -302,10 +413,17 @@ binary_sensor:
                     - media_player.toggle:
                         id: sendspin_player
                   else:
-                    - globals.set:
-                        id: rotary_page_index
-                        value: "0"
-                    - lvgl.page.show: lvgl_page_media
+                    - if:
+                        condition:
+                          lvgl.page.is_showing: lvgl_page_brightness
+                        then:
+                          - switch.toggle: ha_backlight_auto
+                        else:
+                          - globals.set:
+                              id: rotary_page_index
+                              value: "0"
+                          - lvgl.page.show: lvgl_page_media
+                          - script.execute: update_backlight
     on_multi_click:
       - timing:
           - ON for at least 2s

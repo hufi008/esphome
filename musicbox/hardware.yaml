@@ -1,5 +1,10 @@
 # musicbox/hardware.yaml
 
+time:
+  - platform: sntp
+    id: my_time
+    timezone: "Europe/Berlin"
+
 i2s_audio:
   - id: i2s_out
     i2s_lrclk_pin: ${pin_max98357_lrc}

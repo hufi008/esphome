@@ -49,6 +49,12 @@ lvgl:
     - my_display
   touchscreens:
     - my_touch
+  encoders:
+    - id: my_lvgl_encoder
+      sensor: my_encoder_pulse
+      enter_button: my_encoder_button
+      group: rotary_group
+  rotary_sensitivity: 128
   on_all_events:
     - lambda: |-
         ESP_LOGI(__FILE__, "LVGL event=%d target=%p",
@@ -115,6 +121,9 @@ lvgl:
   pages:
     - id: lvgl_page_boot
       skip: true
+      on_load:
+        then:
+          - script.execute: lvgl_encoder_disable
       widgets:
         - label:
             text: "MUSICBOX\nSTARTING..."
@@ -126,6 +135,7 @@ lvgl:
       skip: true
       on_load:
         then:
+          - script.execute: lvgl_encoder_disable
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "AUS"
@@ -139,6 +149,7 @@ lvgl:
     - id: lvgl_page_media
       on_load:
         then:
+          - script.execute: lvgl_encoder_disable
           - globals.set:
               id: rotary_page_index
               value: "0"
@@ -394,6 +405,7 @@ lvgl:
     - id: lvgl_page_sleeptimer
       on_load:
         then:
+          - script.execute: lvgl_encoder_disable
           - globals.set:
               id: rotary_page_index
               value: "1"
@@ -416,16 +428,83 @@ lvgl:
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "HELLIGKEIT"
+          - lvgl.label.update:
+              id: lvgl_label_brightness_mode
+              text: !lambda return id(ha_backlight_auto).state ? std::string("Automatik") : std::string("Manuell");
+          - lvgl.label.update:
+              id: lvgl_label_illuminance
+              text: !lambda |-
+                if (isnan(id(illuminance_id).state)) return std::string("Umgebung: -- lx");
+                char buffer[32];
+                snprintf(buffer, sizeof(buffer), "Umgebung: %.0f lx", id(illuminance_id).state);
+                return std::string(buffer);
+          - lvgl.label.update:
+              id: lvgl_label_brightness_value
+              text: !lambda |-
+                char buffer[32];
+                snprintf(buffer, sizeof(buffer), "Display: %.0f%%", id(ha_backlight_man).state * 5.0f);
+                return std::string(buffer);
+          - lvgl.widget.focus:
+              id: lvgl_slider_backlight
+              editing: true
+          - if:
+              condition:
+                binary_sensor.is_off: my_encoder_button
+              then:
+                - script.execute: lvgl_encoder_enable
+              else:
+                - script.execute: lvgl_encoder_disable
       widgets:
-        - label:
-            text: "HELLIGKEIT\n\nFunktion folgt"
-            align: CENTER
-            text_align: CENTER
-            text_font: roboto_large
+        - obj:
+            width: 100%
+            height: 100%
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 8
+            scrollable: false
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              pad_row: 8
+            widgets:
+              - label:
+                  id: lvgl_label_brightness_mode
+                  text: "Manuell"
+                  text_font: roboto_large
+                  text_color: 0xFFFFFF
+              - label:
+                  id: lvgl_label_illuminance
+                  text: "Umgebung: -- lx"
+                  text_font: roboto_medium
+                  text_color: 0xAFC8D8
+              - label:
+                  id: lvgl_label_brightness_value
+                  text: "Display: 75%"
+                  text_font: roboto_large
+                  text_color: 0x35A7D8
+              - slider:
+                  id: lvgl_slider_backlight
+                  width: 85%
+                  height: 24
+                  min_value: 2
+                  max_value: 20
+                  value: 15
+                  group: rotary_group
+              - checkbox:
+                  id: lvgl_checkbox_backlight_auto
+                  text: "Automatik"
+                  text_font: roboto_medium
+              - label:
+                  text: "Drehen: Helligkeit  |  Drücken: Auto"
+                  text_font: roboto_small
+                  text_color: 0xAFC8D8
 
     - id: lvgl_page_library
       on_load:
         then:
+          - script.execute: lvgl_encoder_disable
           - globals.set:
               id: rotary_page_index
               value: "3"
@@ -442,6 +521,7 @@ lvgl:
     - id: lvgl_page_settings
       on_load:
         then:
+          - script.execute: lvgl_encoder_disable
           - globals.set:
               id: rotary_page_index
               value: "4"
@@ -458,6 +538,7 @@ lvgl:
     - id: lvgl_page_info
       on_load:
         then:
+          - script.execute: lvgl_encoder_disable
           - globals.set:
               id: rotary_page_index
               value: "5"

@@ -52,7 +52,7 @@ lvgl:
   encoders:
     - id: my_lvgl_encoder
       sensor: my_encoder_pulse
-      enter_button: my_encoder_button
+      enter_button: lvgl_encoder_enter
       group: rotary_group
   rotary_sensitivity: 128
   on_all_events:

@@ -430,18 +430,18 @@ lvgl:
               text: "HELLIGKEIT"
           - lvgl.label.update:
               id: lvgl_label_brightness_mode
-              text: !lambda |-
+              text: !lambda |
                 return id(ha_backlight_auto).state ? std::string("Automatik") : std::string("Manuell");
           - lvgl.label.update:
               id: lvgl_label_illuminance
-              text: !lambda |-
+              text: !lambda |
                 if (isnan(id(illuminance_id).state)) return std::string("Umgebung: -- lx");
                 char buffer[32];
                 snprintf(buffer, sizeof(buffer), "Umgebung: %.0f lx", id(illuminance_id).state);
                 return std::string(buffer);
           - lvgl.label.update:
               id: lvgl_label_brightness_value
-              text: !lambda |-
+              text: !lambda |
                 char buffer[32];
                 snprintf(buffer, sizeof(buffer), "Display: %.0f%%", id(ha_backlight_man).state * 5.0f);
                 return std::string(buffer);

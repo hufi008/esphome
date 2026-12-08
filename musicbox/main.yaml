@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.19"
+    version: "0.1.20"
   on_boot:
     - priority: -100
       then:
@@ -45,14 +45,14 @@ media_player:
     on_state:
       - lvgl.label.update:
           id: lvgl_label_volume
-          text: !lambda |-
+          text: !lambda |
             char buffer[16];
             snprintf(buffer, sizeof(buffer), "VOL %.0f%%",
                      id(sendspin_player).volume * 100.0f);
             return std::string(buffer);
       - lvgl.label.update:
           id: lvgl_label_play_pause_icon
-          text: !lambda |-
+          text: !lambda |
             if (id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING) {
               return std::string("\xEF\x81\x8C");
             }
@@ -76,7 +76,7 @@ script:
     then:
       - lvgl.bar.update:
           id: track_progress_bar
-          value: !lambda |-
+          value: !lambda |
             const float progress = id(track_progress).state;
             const float duration = id(track_duration).state;
             if (isnan(progress) || isnan(duration) || progress < 0 || duration <= 0) return 0;
@@ -229,7 +229,7 @@ sensor:
       then:
         - lvgl.label.update:
             id: lvgl_label_progress
-            text: !lambda |-
+            text: !lambda |
               if (isnan(x) || x < 0) return std::string("--:--");
               char buffer[8];
               snprintf(buffer, sizeof(buffer), "%.0f:%02.0f",
@@ -244,7 +244,7 @@ sensor:
       then:
         - lvgl.label.update:
             id: lvgl_label_duration
-            text: !lambda |-
+            text: !lambda |
               if (isnan(x) || x <= 0) return std::string("--:--");
               char buffer[8];
               snprintf(buffer, sizeof(buffer), "%.0f:%02.0f",
@@ -256,7 +256,7 @@ sensor:
       then:
         - lvgl.label.update:
             id: lvgl_label_illuminance
-            text: !lambda |-
+            text: !lambda |
               if (isnan(x)) return std::string("Umgebung: -- lx");
               char buffer[32];
               snprintf(buffer, sizeof(buffer), "Umgebung: %.0f lx", x);
@@ -346,7 +346,7 @@ number:
               - script.execute: update_backlight
         - lvgl.label.update:
             id: lvgl_label_brightness_value
-            text: !lambda |-
+            text: !lambda |
               char buffer[32];
               snprintf(buffer, sizeof(buffer), "Display: %.0f%%", x * 5.0f);
               return std::string(buffer);

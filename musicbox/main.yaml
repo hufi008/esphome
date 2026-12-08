@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.20"
+    version: "0.1.21"
   on_boot:
     - priority: -100
       then:
@@ -388,8 +388,6 @@ binary_sensor:
   - platform: template
     id: lvgl_encoder_enter
     internal: true
-    update_interval: 100ms
-    lambda: return false;
 
   - id: !extend my_encoder_button
     on_press:

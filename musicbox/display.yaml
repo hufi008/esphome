@@ -113,6 +113,29 @@ lvgl:
                 x: -8
                 y: 0
   pages:
+    - id: lvgl_page_boot
+      skip: true
+      widgets:
+        - label:
+            text: "MUSICBOX\nSTARTING..."
+            align: CENTER
+            text_align: CENTER
+            text_font: roboto_large
+
+    - id: lvgl_page_idle
+      skip: true
+      on_load:
+        then:
+          - lvgl.label.update:
+              id: lvgl_label_status_title
+              text: "AUS"
+      widgets:
+        - label:
+            text: "MUSICBOX\nAUSGESCHALTET\n\nDrücken + Drehen zum Einschalten"
+            align: CENTER
+            text_align: CENTER
+            text_font: roboto_medium
+
     - id: lvgl_page_media
       on_load:
         then:
@@ -364,6 +387,91 @@ lvgl:
                               text: "\uF051"
                               align: CENTER
                               text_font: montserrat_32
+
+    - id: lvgl_page_menu
+      on_load:
+        then:
+          - lvgl.label.update:
+              id: lvgl_label_status_title
+              text: "FUNKTIONEN"
+      widgets:
+        - obj:
+            width: 100%
+            height: 100%
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 0
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+            widgets:
+              - label:
+                  text: "FUNKTION AUSWÄHLEN"
+                  text_font: roboto_large
+                  text_color: 0xAFC8D8
+              - label:
+                  id: lvgl_label_menu_selection
+                  text: "SLEEPTIMER"
+                  text_font: roboto_giant
+                  text_color: 0xFFFFFF
+              - label:
+                  text: "Drehen: Auswahl   |   Drücken: Öffnen"
+                  text_font: roboto_small
+                  text_color: 0xAFC8D8
+
+    - id: lvgl_page_sleeptimer
+      on_load:
+        then:
+          - lvgl.label.update:
+              id: lvgl_label_status_title
+              text: "SLEEPTIMER"
+      widgets:
+        - label:
+            text: "SLEEPTIMER\n\nFunktion folgt"
+            align: CENTER
+            text_align: CENTER
+            text_font: roboto_large
+
+    - id: lvgl_page_brightness
+      on_load:
+        then:
+          - lvgl.label.update:
+              id: lvgl_label_status_title
+              text: "HELLIGKEIT"
+      widgets:
+        - label:
+            text: "HELLIGKEIT\n\nFunktion folgt"
+            align: CENTER
+            text_align: CENTER
+            text_font: roboto_large
+
+    - id: lvgl_page_library
+      on_load:
+        then:
+          - lvgl.label.update:
+              id: lvgl_label_status_title
+              text: "LIBRARY"
+      widgets:
+        - label:
+            text: "LIBRARY\n\nFunktion folgt"
+            align: CENTER
+            text_align: CENTER
+            text_font: roboto_large
+
+    - id: lvgl_page_settings
+      on_load:
+        then:
+          - lvgl.label.update:
+              id: lvgl_label_status_title
+              text: "EINSTELLUNGEN"
+      widgets:
+        - label:
+            text: "EINSTELLUNGEN\n\nFunktion folgt"
+            align: CENTER
+            text_align: CENTER
+            text_font: roboto_large
 
     - id: lvgl_page_info
       on_load:

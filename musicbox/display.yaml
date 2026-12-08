@@ -127,7 +127,7 @@ lvgl:
             x: 0
             y: ${statusbar_height}
             width: ${display_width}
-            height: ${display_content_height}
+            height: ${display_height - statusbar_height}
             bg_opa: TRANSP
             border_width: 2
             border_color: 0xFF0000

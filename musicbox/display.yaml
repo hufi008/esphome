@@ -1,6 +1,9 @@
 # musicbox/display.yaml
 # Fonts and LVGL user interface.
 
+substitutions:
+  statusbar_height: 30
+
 font:
   - file: "gfonts://Roboto"
     id: roboto_small

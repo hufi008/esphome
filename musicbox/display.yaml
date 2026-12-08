@@ -258,6 +258,7 @@ lvgl:
                     flex_flow: COLUMN
                     flex_align_main: CENTER
                     flex_align_cross: CENTER
+                    pad_row: 0
                   grid_cell_row_pos: 3
                   grid_cell_column_pos: 1
                   grid_cell_x_align: STRETCH
@@ -265,7 +266,7 @@ lvgl:
                   widgets:
                     - obj:
                         width: 100%
-                        height: 18
+                        height: 14
                         bg_opa: TRANSP
                         border_width: 0
                         pad_all: 0

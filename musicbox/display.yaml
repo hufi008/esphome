@@ -336,7 +336,7 @@ lvgl:
                           - label:
                               text: "\uF048"
                               align: CENTER
-                              text_font: roboto_small
+                              text_font: montserrat_32
                     - button:
                         id: lvgl_button_play_pause
                         width: 36%
@@ -363,7 +363,7 @@ lvgl:
                           - label:
                               text: "\uF051"
                               align: CENTER
-                              text_font: roboto_small
+                              text_font: montserrat_32
 
     - id: lvgl_page_info
       on_load:

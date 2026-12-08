@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.15"
+    version: "0.1.16"
   on_boot:
     - priority: -100
       then:
@@ -16,7 +16,7 @@ esphome:
         - lvgl.page.show: lvgl_page_media
 
 globals:
-  - id: rotary_menu_index
+  - id: rotary_page_index
     type: int
     restore_value: no
     initial_value: "0"
@@ -81,46 +81,75 @@ script:
             if (isnan(progress) || isnan(duration) || progress < 0 || duration <= 0) return 0;
             return lroundf(100.0f * progress / duration);
 
-  - id: rotary_menu_refresh
+  - id: rotary_page_next
     then:
-      - lvgl.label.update:
-          id: lvgl_label_menu_selection
-          text: !lambda |-
-            switch (id(rotary_menu_index)) {
-              case 0: return std::string("SLEEPTIMER");
-              case 1: return std::string("HELLIGKEIT");
-              case 2: return std::string("LIBRARY");
-              case 3: return std::string("EINSTELLUNGEN");
-              default: return std::string("INFO");
-            }
-
-  - id: rotary_menu_select
-    then:
+      - lambda: id(rotary_page_index) = (id(rotary_page_index) + 1) % 6;
       - if:
           condition:
-            lambda: return id(rotary_menu_index) == 0;
+            lambda: return id(rotary_page_index) == 0;
           then:
-            - lvgl.page.show: lvgl_page_sleeptimer
+            - lvgl.page.show: lvgl_page_media
           else:
             - if:
                 condition:
-                  lambda: return id(rotary_menu_index) == 1;
+                  lambda: return id(rotary_page_index) == 1;
                 then:
-                  - lvgl.page.show: lvgl_page_brightness
+                  - lvgl.page.show: lvgl_page_sleeptimer
                 else:
                   - if:
                       condition:
-                        lambda: return id(rotary_menu_index) == 2;
+                        lambda: return id(rotary_page_index) == 2;
                       then:
-                        - lvgl.page.show: lvgl_page_library
+                        - lvgl.page.show: lvgl_page_brightness
                       else:
                         - if:
                             condition:
-                              lambda: return id(rotary_menu_index) == 3;
+                              lambda: return id(rotary_page_index) == 3;
                             then:
-                              - lvgl.page.show: lvgl_page_settings
+                              - lvgl.page.show: lvgl_page_library
                             else:
-                              - lvgl.page.show: lvgl_page_info
+                              - if:
+                                  condition:
+                                    lambda: return id(rotary_page_index) == 4;
+                                  then:
+                                    - lvgl.page.show: lvgl_page_settings
+                                  else:
+                                    - lvgl.page.show: lvgl_page_info
+
+  - id: rotary_page_previous
+    then:
+      - lambda: id(rotary_page_index) = (id(rotary_page_index) + 5) % 6;
+      - if:
+          condition:
+            lambda: return id(rotary_page_index) == 0;
+          then:
+            - lvgl.page.show: lvgl_page_media
+          else:
+            - if:
+                condition:
+                  lambda: return id(rotary_page_index) == 1;
+                then:
+                  - lvgl.page.show: lvgl_page_sleeptimer
+                else:
+                  - if:
+                      condition:
+                        lambda: return id(rotary_page_index) == 2;
+                      then:
+                        - lvgl.page.show: lvgl_page_brightness
+                      else:
+                        - if:
+                            condition:
+                              lambda: return id(rotary_page_index) == 3;
+                            then:
+                              - lvgl.page.show: lvgl_page_library
+                            else:
+                              - if:
+                                  condition:
+                                    lambda: return id(rotary_page_index) == 4;
+                                  then:
+                                    - lvgl.page.show: lvgl_page_settings
+                                  else:
+                                    - lvgl.page.show: lvgl_page_info
 
 text_sensor:
   - platform: sendspin
@@ -189,87 +218,57 @@ sensor:
           condition:
             binary_sensor.is_on: my_encoder_button
           then:
+            - globals.set:
+                id: rotary_gesture_consumed
+                value: "true"
             - if:
                 condition:
                   lvgl.page.is_showing: lvgl_page_idle
                 then:
                   - globals.set:
-                      id: rotary_gesture_consumed
-                      value: "true"
+                      id: rotary_page_index
+                      value: "0"
                   - output.set_level:
                       id: backlight_pwm
                       level: 80%
                   - lvgl.page.show: lvgl_page_media
                 else:
-                  - if:
-                      condition:
-                        lvgl.page.is_showing: lvgl_page_media
-                      then:
-                        - globals.set:
-                            id: rotary_gesture_consumed
-                            value: "true"
-                        - globals.set:
-                            id: rotary_menu_index
-                            value: "0"
-                        - script.execute: rotary_menu_refresh
-                        - lvgl.page.show: lvgl_page_menu
+                  - script.execute: rotary_page_next
           else:
             - if:
                 condition:
-                  lvgl.page.is_showing: lvgl_page_menu
+                  lvgl.page.is_showing: lvgl_page_media
                 then:
-                  - lambda: id(rotary_menu_index) = (id(rotary_menu_index) + 1) % 5;
-                  - script.execute: rotary_menu_refresh
-                else:
-                  - if:
-                      condition:
-                        lvgl.page.is_showing: lvgl_page_media
-                      then:
-                        - media_player.volume_up:
-                            id: sendspin_player
+                  - media_player.volume_up:
+                      id: sendspin_player
     on_anticlockwise:
       - if:
           condition:
             binary_sensor.is_on: my_encoder_button
           then:
+            - globals.set:
+                id: rotary_gesture_consumed
+                value: "true"
             - if:
                 condition:
                   lvgl.page.is_showing: lvgl_page_idle
                 then:
                   - globals.set:
-                      id: rotary_gesture_consumed
-                      value: "true"
+                      id: rotary_page_index
+                      value: "0"
                   - output.set_level:
                       id: backlight_pwm
                       level: 80%
                   - lvgl.page.show: lvgl_page_media
                 else:
-                  - if:
-                      condition:
-                        lvgl.page.is_showing: lvgl_page_media
-                      then:
-                        - globals.set:
-                            id: rotary_gesture_consumed
-                            value: "true"
-                        - globals.set:
-                            id: rotary_menu_index
-                            value: "0"
-                        - script.execute: rotary_menu_refresh
-                        - lvgl.page.show: lvgl_page_menu
+                  - script.execute: rotary_page_previous
           else:
             - if:
                 condition:
-                  lvgl.page.is_showing: lvgl_page_menu
+                  lvgl.page.is_showing: lvgl_page_media
                 then:
-                  - lambda: id(rotary_menu_index) = (id(rotary_menu_index) + 4) % 5;
-                  - script.execute: rotary_menu_refresh
-                else:
-                  - if:
-                      condition:
-                        lvgl.page.is_showing: lvgl_page_media
-                      then:
-                        - media_player.volume_down:
-                            id: sendspin_player
+                  - media_player.volume_down:
+                      id: sendspin_player
 
 image:
   - platform: sendspin
@@ -303,22 +302,10 @@ binary_sensor:
                     - media_player.toggle:
                         id: sendspin_player
                   else:
-                    - if:
-                        condition:
-                          lvgl.page.is_showing: lvgl_page_menu
-                        then:
-                          - script.execute: rotary_menu_select
-                        else:
-                          - if:
-                              condition:
-                                or:
-                                  - lvgl.page.is_showing: lvgl_page_sleeptimer
-                                  - lvgl.page.is_showing: lvgl_page_brightness
-                                  - lvgl.page.is_showing: lvgl_page_library
-                                  - lvgl.page.is_showing: lvgl_page_settings
-                                  - lvgl.page.is_showing: lvgl_page_info
-                              then:
-                                - lvgl.page.show: lvgl_page_media
+                    - globals.set:
+                        id: rotary_page_index
+                        value: "0"
+                    - lvgl.page.show: lvgl_page_media
     on_multi_click:
       - timing:
           - ON for at least 2s
@@ -327,6 +314,9 @@ binary_sensor:
               condition:
                 lvgl.page.is_showing: lvgl_page_media
               then:
+                - globals.set:
+                    id: rotary_page_index
+                    value: "0"
                 - lvgl.page.show: lvgl_page_idle
                 - output.set_level:
                     id: backlight_pwm

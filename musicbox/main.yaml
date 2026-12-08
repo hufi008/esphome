@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.8"
+    version: "0.1.9"
   on_boot:
     - priority: -100
       then:
@@ -33,8 +33,8 @@ media_player:
           id: lvgl_label_volume
           text: !lambda |-
             char buffer[16];
-            snprintf(buffer, sizeof(buffer), "VOL %d%%",
-                     static_cast<int>(lroundf(id(sendspin_player).volume * 100.0f)));
+            snprintf(buffer, sizeof(buffer), "VOL %.0f%%",
+                     id(sendspin_player).volume * 100.0f);
             return std::string(buffer);
       - lvgl.label.update:
           id: lvgl_label_play_pause_icon
@@ -56,6 +56,17 @@ media_player:
       format: FLAC
       sample_rate: 48000
       num_channels: 2
+
+script:
+  - id: update_track_progress_bar
+    then:
+      - lvgl.bar.update:
+          id: track_progress_bar
+          value: !lambda |-
+            const float progress = id(track_progress).state;
+            const float duration = id(track_duration).state;
+            if (isnan(progress) || isnan(duration) || progress < 0 || duration <= 0) return 0;
+            return lroundf(100.0f * progress / duration);
 
 text_sensor:
   - platform: sendspin
@@ -98,16 +109,11 @@ sensor:
             id: lvgl_label_progress
             text: !lambda |-
               if (isnan(x) || x < 0) return std::string("--:--");
-              const int seconds = static_cast<int>(x / 1000.0f);
               char buffer[8];
-              snprintf(buffer, sizeof(buffer), "%d:%02d", seconds / 60, seconds % 60);
+              snprintf(buffer, sizeof(buffer), "%.0f:%02.0f",
+                       floorf(x / 60000.0f), fmodf(x / 1000.0f, 60.0f));
               return std::string(buffer);
-        - lvgl.bar.update:
-            id: track_progress_bar
-            value: !lambda |-
-              const float duration = id(track_duration).state;
-              if (isnan(x) || isnan(duration) || duration <= 0) return 0;
-              return static_cast<int>(100.0f * x / duration);
+        - script.execute: update_track_progress_bar
   - platform: sendspin
     id: track_duration
     type: track_duration
@@ -118,10 +124,11 @@ sensor:
             id: lvgl_label_duration
             text: !lambda |-
               if (isnan(x) || x <= 0) return std::string("--:--");
-              const int seconds = static_cast<int>(x / 1000.0f);
               char buffer[8];
-              snprintf(buffer, sizeof(buffer), "%d:%02d", seconds / 60, seconds % 60);
+              snprintf(buffer, sizeof(buffer), "%.0f:%02.0f",
+                       floorf(x / 60000.0f), fmodf(x / 1000.0f, 60.0f));
               return std::string(buffer);
+        - script.execute: update_track_progress_bar
   - id: !extend my_encoder_pulse
     on_clockwise:
       - media_player.volume_up:

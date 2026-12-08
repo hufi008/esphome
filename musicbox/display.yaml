@@ -159,17 +159,18 @@ lvgl:
                   text_font: roboto_small
                   text_color: 0xB0B0B0
               - label:
-                  id: lvgl_label_playback_hint
-                  text: "Lautstärke: Drehgeber"
+                  id: lvgl_label_volume
+                  text: "VOL --%"
                   x: 52%
-                  y: 49%
+                  y: 53%
                   width: 47%
-                  text_font: roboto_small
-                  text_color: 0xB0B0B0
+                  text_font: roboto_medium
+                  text_color: 0xFFFFFF
+                  text_align: CENTER
               - button:
                   id: lvgl_button_play_pause
                   x: 51%
-                  y: 65%
+                  y: 75%
                   width: 42%
                   height: 22%
                   on_click:
@@ -179,8 +180,10 @@ lvgl:
                           id: sendspin_player
                   widgets:
                     - label:
-                        text: "Play / Pause"
+                        id: lvgl_label_play_pause_icon
+                        text: "\uF04B"
                         align: CENTER
+                        text_font: montserrat_32
     - id: lvgl_page_info
       on_load:
         then:

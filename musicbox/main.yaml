@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.4"
+    version: "0.1.5"
   on_boot:
     - priority: -100
       then:
@@ -28,6 +28,21 @@ media_player:
   - platform: sendspin
     id: sendspin_player
     name: "MusicBox Group"
+    on_state:
+      - lvgl.label.update:
+          id: lvgl_label_volume
+          text: !lambda |-
+            char buffer[16];
+            snprintf(buffer, sizeof(buffer), "VOL %d%%",
+                     static_cast<int>(lroundf(id(sendspin_player).volume * 100.0f)));
+            return std::string(buffer);
+      - lvgl.label.update:
+          id: lvgl_label_play_pause_icon
+          text: !lambda |-
+            if (id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING) {
+              return std::string("\xEF\x81\x8C");
+            }
+            return std::string("\xEF\x81\x8B");
 
   - platform: speaker_source
     id: audio_player

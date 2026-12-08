@@ -134,11 +134,11 @@ lvgl:
             layout:
               type: GRID
               grid_rows:
-                - 34px
+                - 30px
                 - FR(1)
-                - 32px
-                - 38px
-                - 40px
+                - 24px
+                - 30px
+                - 34px
               grid_columns:
                 - 60%
                 - 40%

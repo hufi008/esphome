@@ -144,7 +144,7 @@ lvgl:
           - script.execute: rotary_encoder_block
       widgets:
         - label:
-            text: "MUSICBOX\\nSTARTING..."
+            text: "MUSICBOX\nSTARTING..."
             align: CENTER
             text_align: CENTER
             text_font: roboto_large
@@ -170,7 +170,7 @@ lvgl:
                 - script.execute: update_backlight
             widgets:
               - label:
-                  text: "MUSICBOX\\nAUSGESCHALTET\\n\\nDrücken + Drehen zum Einschalten"
+                  text: "MUSICBOX\nAUSGESCHALTET\n\nDrücken + Drehen zum Einschalten"
                   align: CENTER
                   text_align: CENTER
                   text_font: roboto_medium
@@ -401,7 +401,7 @@ lvgl:
                                 id: sendspin_player
                         widgets:
                           - label:
-                              text: "\\uF048"
+                              text: "\uF048"
                               align: CENTER
                               text_font: montserrat_32
                     - button:
@@ -415,7 +415,7 @@ lvgl:
                         widgets:
                           - label:
                               id: lvgl_label_play_pause_icon
-                              text: "\\uF04B"
+                              text: "\uF04B"
                               align: CENTER
                               text_font: montserrat_32
                     - button:
@@ -428,7 +428,7 @@ lvgl:
                                 id: sendspin_player
                         widgets:
                           - label:
-                              text: "\\uF051"
+                              text: "\uF051"
                               align: CENTER
                               text_font: montserrat_32
 
@@ -596,7 +596,7 @@ lvgl:
                 - script.execute: update_backlight
             widgets:
               - label:
-                  text: "LIBRARY\\n\\nFunktion folgt"
+                  text: "LIBRARY\n\nFunktion folgt"
                   align: CENTER
                   text_align: CENTER
                   text_font: roboto_large
@@ -618,7 +618,7 @@ lvgl:
                 - script.execute: update_backlight
             widgets:
               - label:
-                  text: "EINSTELLUNGEN\\n\\nFunktion folgt"
+                  text: "EINSTELLUNGEN\n\nFunktion folgt"
                   align: CENTER
                   text_align: CENTER
                   text_font: roboto_large

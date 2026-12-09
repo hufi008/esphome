@@ -123,7 +123,7 @@ lvgl:
       skip: true
       on_load:
         then:
-          - script.execute: lvgl_encoder_disable
+          - script.execute: rotary_encoder_block
       widgets:
         - label:
             text: "MUSICBOX\nSTARTING..."
@@ -135,7 +135,7 @@ lvgl:
       skip: true
       on_load:
         then:
-          - script.execute: lvgl_encoder_disable
+          - script.execute: rotary_encoder_block
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "AUS"
@@ -149,7 +149,7 @@ lvgl:
     - id: lvgl_page_media
       on_load:
         then:
-          - script.execute: lvgl_encoder_disable
+          - script.execute: rotary_encoder_block
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "MUSICBOX"
@@ -402,7 +402,7 @@ lvgl:
     - id: lvgl_page_sleeptimer
       on_load:
         then:
-          - script.execute: lvgl_encoder_disable
+          - script.execute: rotary_encoder_block
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "SLEEPTIMER"
@@ -439,13 +439,7 @@ lvgl:
           - lvgl.widget.focus:
               id: lvgl_slider_backlight
               editing: true
-          - if:
-              condition:
-                binary_sensor.is_off: my_encoder_button
-              then:
-                - script.execute: lvgl_encoder_enable
-              else:
-                - script.execute: lvgl_encoder_disable
+          - script.execute: rotary_encoder_allow
       widgets:
         - obj:
             width: 100%
@@ -496,7 +490,7 @@ lvgl:
     - id: lvgl_page_library
       on_load:
         then:
-          - script.execute: lvgl_encoder_disable
+          - script.execute: rotary_encoder_block
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "LIBRARY"
@@ -510,7 +504,7 @@ lvgl:
     - id: lvgl_page_settings
       on_load:
         then:
-          - script.execute: lvgl_encoder_disable
+          - script.execute: rotary_encoder_block
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "EINSTELLUNGEN"
@@ -524,7 +518,7 @@ lvgl:
     - id: lvgl_page_info
       on_load:
         then:
-          - script.execute: lvgl_encoder_disable
+          - script.execute: rotary_encoder_block
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "INFO"

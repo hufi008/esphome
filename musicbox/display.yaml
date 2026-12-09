@@ -17,7 +17,6 @@ font:
     size: ${font_size_medium}
     glyphs:
       - äöüÄÖÜß°»«
-      - ↓
     glyphsets:
       - GF_Latin_Kernel
   - file: "gfonts://Roboto"

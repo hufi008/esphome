@@ -95,11 +95,7 @@ lvgl:
                   lvgl.page.is_showing: lvgl_page_idle
                 then:
                   - script.execute: rotary_wake
-            - if:
-                condition:
-                  not:
-                    lvgl.page.is_showing: lvgl_page_idle
-                then:
+                else:
                   - script.execute: rotary_page_next
           on_swipe_right:
             - logger.log: "SWIPE-TOP: nach rechts erkannt"
@@ -109,11 +105,7 @@ lvgl:
                   lvgl.page.is_showing: lvgl_page_idle
                 then:
                   - script.execute: rotary_wake
-            - if:
-                condition:
-                  not:
-                    lvgl.page.is_showing: lvgl_page_idle
-                then:
+                else:
                   - script.execute: rotary_page_previous
           on_swipe_down:
             - logger.log: "SWIPE-TOP: nach unten erkannt"

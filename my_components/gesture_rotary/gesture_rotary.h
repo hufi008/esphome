@@ -21,6 +21,22 @@ class GestureRotary : public Component, public Parented<lvgl::LvglComponent> {
   void set_long_press_time(uint32_t time) { this->long_press_time_ = time; }
   void set_gesture_distance(uint16_t distance) { this->gesture_distance_ = distance; }
 
+  template<typename F> void add_on_clockwise_callback(F &&callback) {
+    this->on_clockwise_callback_.add(std::forward<F>(callback));
+  }
+  template<typename F> void add_on_anticlockwise_callback(F &&callback) {
+    this->on_anticlockwise_callback_.add(std::forward<F>(callback));
+  }
+  template<typename F> void add_on_press_callback(F &&callback) {
+    this->on_press_callback_.add(std::forward<F>(callback));
+  }
+  template<typename F> void add_on_release_callback(F &&callback) {
+    this->on_release_callback_.add(std::forward<F>(callback));
+  }
+  template<typename F> void add_on_click_callback(F &&callback) {
+    this->on_click_callback_.add(std::forward<F>(callback));
+  }
+
   void setup() override;
   void dump_config() override;
   float get_setup_priority() const override { return setup_priority::PROCESSOR - 5; }

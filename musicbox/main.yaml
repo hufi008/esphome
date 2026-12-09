@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.28"
+    version: "0.1.29
   on_boot:
     - priority: -100
       then:
@@ -21,14 +21,18 @@ globals:
     type: bool
     restore_value: no
     initial_value: "false"
-  - id: rotary_turned_while_pressed
-    type: bool
-    restore_value: no
-    initial_value: "false"
   - id: rotary_page_encoder_enabled
     type: bool
     restore_value: no
     initial_value: "false"
+
+gesture_rotary:
+  id: my_gesture_rotary
+  lvgl_id: my_lvgl
+  pulse: my_encoder_pulse
+  button: my_encoder_button
+  long_press_time: 2s
+  gesture_distance: 80
 
 sendspin:
   task_stack_in_psram: true
@@ -97,6 +101,34 @@ script:
       - lvgl.page.previous:
           animation: OUT_RIGHT
           time: 300ms
+
+  - id: rotary_wake
+    then:
+      - output.set_level:
+          id: backlight_pwm
+          level: 80%
+      - lvgl.page.show: lvgl_page_media
+      - script.execute: update_backlight
+
+  - id: rotary_long_press
+    then:
+      - if:
+          condition:
+            lvgl.page.is_showing: lvgl_page_media
+          then:
+            - lvgl.page.show: lvgl_page_idle
+            - output.set_level:
+                id: backlight_pwm
+                level: 5%
+      - if:
+          condition:
+            and:
+              - not:
+                  lvgl.page.is_showing: lvgl_page_media
+              - not:
+                  lvgl.page.is_showing: lvgl_page_idle
+          then:
+            - script.execute: rotary_wake
 
   - id: lvgl_encoder_enable
     then:
@@ -253,27 +285,14 @@ sensor:
             - globals.set:
                 id: rotary_gesture_consumed
                 value: "true"
-            - globals.set:
-                id: rotary_turned_while_pressed
-                value: "true"
-            - if:
-                condition:
-                  lvgl.page.is_showing: lvgl_page_idle
-                then:
-                  - output.set_level:
-                      id: backlight_pwm
-                      level: 80%
-                  - lvgl.page.show: lvgl_page_media
-                  - script.execute: update_backlight
-                else:
-                  - script.execute: rotary_page_next
-          else:
-            - if:
-                condition:
-                  lvgl.page.is_showing: lvgl_page_media
-                then:
-                  - media_player.volume_up:
-                      id: sendspin_player
+      - if:
+          condition:
+            and:
+              - binary_sensor.is_off: my_encoder_button
+              - lvgl.page.is_showing: lvgl_page_media
+          then:
+            - media_player.volume_up:
+                id: sendspin_player
     on_anticlockwise:
       - if:
           condition:
@@ -282,27 +301,14 @@ sensor:
             - globals.set:
                 id: rotary_gesture_consumed
                 value: "true"
-            - globals.set:
-                id: rotary_turned_while_pressed
-                value: "true"
-            - if:
-                condition:
-                  lvgl.page.is_showing: lvgl_page_idle
-                then:
-                  - output.set_level:
-                      id: backlight_pwm
-                      level: 80%
-                  - lvgl.page.show: lvgl_page_media
-                  - script.execute: update_backlight
-                else:
-                  - script.execute: rotary_page_previous
-          else:
-            - if:
-                condition:
-                  lvgl.page.is_showing: lvgl_page_media
-                then:
-                  - media_player.volume_down:
-                      id: sendspin_player
+      - if:
+          condition:
+            and:
+              - binary_sensor.is_off: my_encoder_button
+              - lvgl.page.is_showing: lvgl_page_media
+          then:
+            - media_player.volume_down:
+                id: sendspin_player
 
 
 number:
@@ -370,9 +376,6 @@ binary_sensor:
     on_press:
       then:
         - script.stop: rotary_encoder_release
-        - globals.set:
-            id: rotary_turned_while_pressed
-            value: "false"
         - script.execute: lvgl_encoder_disable
     on_release:
       then:
@@ -383,7 +386,7 @@ binary_sensor:
             value: "false"
     on_click:
       then:
-        - lvgl_event.click: my_lvgl
+        - gesture_rotary.click: my_gesture_rotary
         - if:
             condition:
               lambda: return id(rotary_gesture_consumed);
@@ -407,30 +410,3 @@ binary_sensor:
                         else:
                           - lvgl.page.show: lvgl_page_media
                           - script.execute: update_backlight
-    on_multi_click:
-      - timing:
-          - ON for at least 2s
-        then:
-          - if:
-              condition:
-                lambda: return !id(rotary_turned_while_pressed);
-              then:
-                - if:
-                    condition:
-                      lvgl.page.is_showing: lvgl_page_media
-                    then:
-                      - lvgl.page.show: lvgl_page_idle
-                      - output.set_level:
-                          id: backlight_pwm
-                          level: 5%
-                    else:
-                      - if:
-                          condition:
-                            not:
-                              lvgl.page.is_showing: lvgl_page_idle
-                          then:
-                            - output.set_level:
-                                id: backlight_pwm
-                                level: 80%
-                            - lvgl.page.show: lvgl_page_media
-                            - script.execute: update_backlight

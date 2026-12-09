@@ -61,9 +61,7 @@ external_components:
   - source:
       type: local
       path: ../my_components
-    components: [lvgl_event]
-    
-lvgl_event: {}
+    components: [gesture_rotary]
 
 packages:
   base: !include ../common/base-s3_devkitc_1.yaml

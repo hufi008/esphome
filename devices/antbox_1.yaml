@@ -57,6 +57,13 @@ wifi:
   power_save_mode: NONE
   output_power: 19.5dBm
 
+external_components:
+  - source:
+      type: local
+      path: ../my_components
+
+lvgl_event:
+
 packages:
   base: !include ../common/base-s3_devkitc_1.yaml
   display: !include ../common/ILI9341_FT6336U.yaml

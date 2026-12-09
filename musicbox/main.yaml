@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.26"
+    version: "0.1.27"
   on_boot:
     - priority: -100
       then:
@@ -383,6 +383,7 @@ binary_sensor:
             value: "false"
     on_click:
       then:
+        - lvgl_event.click: my_lvgl
         - if:
             condition:
               lambda: return id(rotary_gesture_consumed);

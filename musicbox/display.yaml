@@ -10,7 +10,6 @@ font:
     size: ${font_size_small}
     glyphs:
       - äöüÄÖÜß°»«
-      - ↓
     glyphsets:
       - GF_Latin_Kernel
   - file: "gfonts://Roboto"
@@ -469,7 +468,7 @@ lvgl:
                   height: 42
                   text_font: roboto_medium
                   dir: BOTTOM
-                  symbol: "↓"
+                  symbol: "v"
                   options:
                     - "Aus"
                     - "15 Minuten"

@@ -55,6 +55,10 @@ lvgl:
       enter_button: lvgl_encoder_enter
       group: rotary_group
   rotary_sensitivity: 128
+  on_idle:
+    - timeout: 500ms
+      then:
+        - script.execute: sleep_timer
   on_all_events:
     - lambda: |-
         ESP_LOGI(__FILE__, "LVGL event=%d target=%p",
@@ -420,11 +424,49 @@ lvgl:
               id: lvgl_label_status_title
               text: "SLEEPTIMER"
       widgets:
-        - label:
-            text: "SLEEPTIMER\n\nFunktion folgt"
-            align: CENTER
-            text_align: CENTER
-            text_font: roboto_large
+        - obj:
+            x: 0
+            y: ${statusbar_height}
+            width: 100%
+            height: ${display_height - statusbar_height}
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 8
+            scrollable: false
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              pad_row: 12
+            widgets:
+              - label:
+                  text: "Ausschalten nach"
+                  text_font: roboto_large
+              - dropdown:
+                  id: lvgl_dropdown_sleep_timer
+                  width: 75%
+                  height: 42
+                  text_font: roboto_medium
+                  options:
+                    - "Aus"
+                    - "15 Minuten"
+                    - "30 Minuten"
+                    - "45 Minuten"
+                    - "60 Minuten"
+                  dropdown_list:
+                    max_height: 150
+                    text_font: roboto_medium
+              - label:
+                  text: "Der Countdown läuft während der Wiedergabe."
+                  text_font: roboto_small
+                  text_color: 0xAFC8D8
+                  text_align: CENTER
+              - label:
+                  text: "Jede Bedienung setzt ihn zurück."
+                  text_font: roboto_small
+                  text_color: 0xAFC8D8
+                  text_align: CENTER
 
     - id: lvgl_page_brightness
       on_load:
@@ -455,8 +497,10 @@ lvgl:
           - script.execute: rotary_encoder_allow
       widgets:
         - obj:
+            x: 0
+            y: ${statusbar_height}
             width: 100%
-            height: 100%
+            height: ${display_height - statusbar_height}
             bg_opa: TRANSP
             border_width: 0
             pad_all: 8

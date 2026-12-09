@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.36"
+    version: "0.1.37"
   on_boot:
     - priority: -100
       then:
@@ -21,6 +21,14 @@ globals:
     type: bool
     restore_value: no
     initial_value: "false"
+  - id: sleep_timer_duration
+    type: uint32_t
+    restore_value: no
+    initial_value: "0"
+  - id: sleep_timer_end
+    type: uint32_t
+    restore_value: no
+    initial_value: "0"
 
 gesture_rotary:
   id: my_gesture_rotary
@@ -36,6 +44,14 @@ gesture_rotary:
         then:
           - media_player.volume_up:
               id: sendspin_player
+          - script.execute: sleep_timer
+    - if:
+        condition:
+          lvgl.page.is_showing: lvgl_page_sleeptimer
+        then:
+          - select.next:
+              id: sleep_timer_duration_select
+              cycle: false
   on_anticlockwise:
     - if:
         condition:
@@ -43,10 +59,19 @@ gesture_rotary:
         then:
           - media_player.volume_down:
               id: sendspin_player
+          - script.execute: sleep_timer
+    - if:
+        condition:
+          lvgl.page.is_showing: lvgl_page_sleeptimer
+        then:
+          - select.previous:
+              id: sleep_timer_duration_select
+              cycle: false
   on_press:
     - script.stop: rotary_encoder_release
     - script.execute: lvgl_encoder_disable
   on_release:
+    - script.execute: sleep_timer
     - script.execute: rotary_encoder_release
   on_click:
     - if:
@@ -102,6 +127,8 @@ media_player:
     name: "MusicBox Audio"
     disabled_by_default: true
     volume_initial: 100%
+    on_state:
+      - script.execute: sleep_timer
     media_pipeline:
       speaker: my_speaker
       sources:
@@ -111,6 +138,60 @@ media_player:
       num_channels: 2
 
 script:
+  - id: sleep_timer
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: |-
+              return id(sleep_timer_duration) > 0 &&
+                     id(audio_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING;
+          then:
+            - lambda: |-
+                id(sleep_timer_end) =
+                    millis() + id(sleep_timer_duration) * 1000UL;
+            - while:
+                condition:
+                  lambda: |-
+                    return id(audio_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING &&
+                           static_cast<int32_t>(id(sleep_timer_end) - millis()) > 0;
+                then:
+                  - lvgl.label.update:
+                      id: lvgl_label_sleep_timer
+                      text: !lambda |-
+                        const int32_t remaining_ms =
+                            static_cast<int32_t>(id(sleep_timer_end) - millis());
+                        const uint32_t remaining_seconds =
+                            (remaining_ms > 0 ? remaining_ms + 999 : 0) / 1000;
+                        char buffer[24];
+                        snprintf(buffer, sizeof(buffer), "Sleep: %02u:%02u",
+                                 static_cast<unsigned>(remaining_seconds / 60),
+                                 static_cast<unsigned>(remaining_seconds % 60));
+                        return std::string(buffer);
+                  - delay: 1s
+            - if:
+                condition:
+                  lambda: |-
+                    return id(audio_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING &&
+                           static_cast<int32_t>(id(sleep_timer_end) - millis()) <= 0;
+                then:
+                  - lvgl.label.update:
+                      id: lvgl_label_sleep_timer
+                      text: "Sleep: 00:00"
+                  - lvgl.page.show: lvgl_page_idle
+                  - output.set_level:
+                      id: backlight_pwm
+                      level: 5%
+                  - media_player.stop: sendspin_player
+                else:
+                  - lvgl.label.update:
+                      id: lvgl_label_sleep_timer
+                      text: "Sleep: Off"
+          else:
+            - lvgl.label.update:
+                id: lvgl_label_sleep_timer
+                text: "Sleep: Off"
+
   - id: update_track_progress_bar
     then:
       - lvgl.bar.update:
@@ -362,6 +443,19 @@ image:
       - lvgl.image.update:
           id: lvgl_img_album_art
           src: album_art
+
+select:
+  - platform: lvgl
+    id: sleep_timer_duration_select
+    name: "Sleeptimer"
+    widget: lvgl_dropdown_sleep_timer
+    restore_value: true
+    on_value:
+      then:
+        - lambda: |-
+            const int minutes = x == "Aus" ? 0 : atoi(x.c_str());
+            id(sleep_timer_duration) = minutes * 60;
+        - script.execute: sleep_timer
 
 binary_sensor:
   - platform: template

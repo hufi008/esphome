@@ -15,6 +15,7 @@ font:
       - äöüÄÖÜß°»«
     glyphsets:
       - GF_Latin_Core
+    ignore_missing_glyphs: true
   - file:
       type: gfonts
       family: Roboto Condensed
@@ -25,6 +26,7 @@ font:
       - äöüÄÖÜß°»«
     glyphsets:
       - GF_Latin_Core
+    ignore_missing_glyphs: true
     extras:
       - file: "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/5.15.4/webfonts/fa-solid-900.ttf"
         glyphs:
@@ -43,6 +45,7 @@ font:
       - äöüÄÖÜß°»«
     glyphsets:
       - GF_Latin_Core
+    ignore_missing_glyphs: true
   - file:
       type: gfonts
       family: Roboto Condensed
@@ -53,6 +56,7 @@ font:
       - äöüÄÖÜß°»«
     glyphsets:
       - GF_Latin_Core
+    ignore_missing_glyphs: true
   - file:
       type: gfonts
       family: Roboto Condensed
@@ -63,6 +67,7 @@ font:
       - äöüÄÖÜß°»«
     glyphsets:
       - GF_Latin_Core
+    ignore_missing_glyphs: true
 
 
 lvgl:
@@ -476,10 +481,6 @@ lvgl:
               flex_align_main: START
               flex_align_cross: CENTER
               pad_row: 6
-            on_click:
-              then:
-                - lvgl.page.show: lvgl_page_media
-                - script.execute: update_backlight
             widgets:
               - label:
                   text: "Ausschalten nach"

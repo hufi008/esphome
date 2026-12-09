@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.46"
+    version: "0.1.47"
   on_boot:
     - priority: -100
       then:
@@ -81,6 +81,8 @@ gesture_rotary:
     - script.stop: rotary_encoder_release
     - script.execute: lvgl_encoder_disable
   on_release:
+    - lambda: |-
+        ESP_LOGD("sleep_timer", "encoder button released");
     - script.execute: sleep_timer
     - script.execute: rotary_encoder_release
 sendspin:
@@ -100,6 +102,9 @@ media_player:
     id: sendspin_player
     name: "MusicBox Group"
     on_state:
+      - lambda: |-
+          ESP_LOGD("sleep_timer", "sendspin_player state changed: %d",
+                   static_cast<int>(id(sendspin_player).state));
       - lvgl.label.update:
           id: lvgl_label_volume
           text: !lambda |
@@ -121,6 +126,9 @@ media_player:
     disabled_by_default: true
     volume_initial: 100%
     on_state:
+      - lambda: |-
+          ESP_LOGD("sleep_timer", "audio_player state changed: %d",
+                   static_cast<int>(id(audio_player).state));
       - script.execute: sleep_timer
     media_pipeline:
       speaker: my_speaker
@@ -134,6 +142,11 @@ script:
   - id: sleep_timer
     mode: restart
     then:
+      - lambda: |-
+          ESP_LOGD("sleep_timer", "start: duration=%us, Sendspin state=%d, audio state=%d",
+                   id(sleep_timer_duration),
+                   static_cast<int>(id(sendspin_player).state),
+                   static_cast<int>(id(audio_player).state));
       - if:
           condition:
             lambda: |-
@@ -162,6 +175,11 @@ script:
                                  static_cast<unsigned>(remaining_seconds % 60));
                         return std::string(buffer);
                   - delay: 1s
+            - lambda: |-
+                ESP_LOGD("sleep_timer", "loop ended: remaining=%ldms, Sendspin state=%d, audio state=%d",
+                         static_cast<long>(static_cast<int32_t>(id(sleep_timer_end) - millis())),
+                         static_cast<int>(id(sendspin_player).state),
+                         static_cast<int>(id(audio_player).state));
             - if:
                 condition:
                   lambda: |-
@@ -449,6 +467,8 @@ select:
         - lambda: |-
             const int minutes = x == "Aus" ? 0 : atoi(x.c_str());
             id(sleep_timer_duration) = minutes * 60;
+            ESP_LOGD("sleep_timer", "selection changed: '%s' => %us",
+                     x.c_str(), id(sleep_timer_duration));
         - script.execute: sleep_timer
 
 binary_sensor:

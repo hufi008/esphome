@@ -21,7 +21,6 @@ class GestureRotary : public Component, public Parented<lvgl::LvglComponent> {
   void set_gesture_distance(uint16_t distance) { this->gesture_distance_ = distance; }
 
   void setup() override;
-  void loop() override;
   void dump_config() override;
   float get_setup_priority() const override { return setup_priority::PROCESSOR - 5; }
 

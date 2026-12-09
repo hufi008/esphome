@@ -60,27 +60,19 @@ void GestureRotary::dump_config() {
   ESP_LOGCONFIG(TAG, "  Gesture distance: %u px", this->gesture_distance_);
 }
 
-void GestureRotary::loop() {
-  if (!this->button_pressed_ || this->rotated_while_pressed_ || this->long_press_sent_)
-    return;
-
-  if (millis() - this->press_started_ < this->long_press_time_)
-    return;
-
-  if (this->queue_swipe_(0, static_cast<int16_t>(this->gesture_distance_))) {
-    this->long_press_sent_ = true;
-    ESP_LOGD(TAG, "Button hold recognized as swipe down");
-  }
-}
-
 void GestureRotary::on_button_state_(bool pressed) {
   if (pressed) {
     this->button_pressed_ = true;
     this->press_started_ = millis();
     this->rotated_while_pressed_ = false;
     this->long_press_sent_ = false;
-  } else {
-    this->button_pressed_ = false;
+    return;
+  }
+
+  this->button_pressed_ = false;
+  if (!this->rotated_while_pressed_ && millis() - this->press_started_ >= this->long_press_time_) {
+    this->long_press_sent_ = this->queue_swipe_(0, static_cast<int16_t>(this->gesture_distance_));
+    ESP_LOGD(TAG, "Button hold recognized as swipe down");
   }
 }
 
@@ -171,7 +163,8 @@ void GestureRotary::indev_event_cb(lv_event_t *event) {
 }
 
 void GestureRotary::click() {
-  if (this->rotated_while_pressed_ || this->long_press_sent_)
+  if (this->rotated_while_pressed_ || this->long_press_sent_ ||
+      millis() - this->press_started_ >= this->long_press_time_)
     return;
 
   auto *page = this->get_parent()->get_screen_active();

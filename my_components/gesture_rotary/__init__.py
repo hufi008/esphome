@@ -6,7 +6,7 @@ from esphome.components.binary_sensor import BinarySensor
 from esphome.components.rotary_encoder.sensor import RotaryEncoderSensor
 from esphome.const import CONF_ID
 
-DEPENDENCIES = ["lvgl", "rotary_encoder", "binary_sensor"]
+DEPENDENCIES = ["lvgl", "binary_sensor"]
 
 CONF_LVGL_ID = "lvgl_id"
 CONF_PULSE = "pulse"

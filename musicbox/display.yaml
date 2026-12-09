@@ -156,11 +156,22 @@ lvgl:
               id: lvgl_label_status_title
               text: "AUS"
       widgets:
-        - label:
-            text: "MUSICBOX\nAUSGESCHALTET\n\nDrücken + Drehen zum Einschalten"
-            align: CENTER
-            text_align: CENTER
-            text_font: roboto_medium
+        - obj:
+            width: 100%
+            height: 100%
+            clickable: true
+            scrollable: false
+            on_click:
+              then:
+                - media_player.play: sendspin_player
+                - lvgl.page.show: lvgl_page_media
+                - script.execute: update_backlight
+            widgets:
+              - label:
+                  text: "MUSICBOX\nAUSGESCHALTET\n\nDrücken + Drehen zum Einschalten"
+                  align: CENTER
+                  text_align: CENTER
+                  text_font: roboto_medium
 
     - id: lvgl_page_media
       on_load:
@@ -181,6 +192,9 @@ lvgl:
             pad_all: 0
             scrollable: false
             gesture_bubble: false
+            on_click:
+              then:
+                - media_player.toggle: sendspin_player
             layout:
               type: GRID
               grid_rows:
@@ -436,18 +450,23 @@ lvgl:
             layout:
               type: FLEX
               flex_flow: COLUMN
-              flex_align_main: CENTER
+              flex_align_main: START
               flex_align_cross: CENTER
-              pad_row: 12
+              pad_row: 6
+            on_click:
+              then:
+                - lvgl.page.show: lvgl_page_media
+                - script.execute: update_backlight
             widgets:
               - label:
                   text: "Ausschalten nach"
-                  text_font: roboto_large
+                  text_font: roboto_medium
               - dropdown:
                   id: lvgl_dropdown_sleep_timer
                   width: 75%
                   height: 42
                   text_font: roboto_medium
+                  symbol: ""
                   options:
                     - "Aus"
                     - "15 Minuten"
@@ -455,8 +474,8 @@ lvgl:
                     - "45 Minuten"
                     - "60 Minuten"
                   dropdown_list:
-                    max_height: 150
-                    text_font: roboto_medium
+                    max_height: 140
+                    text_font: roboto_small
               - label:
                   text: "Der Countdown läuft während der Wiedergabe."
                   text_font: roboto_small
@@ -511,36 +530,49 @@ lvgl:
               flex_align_main: CENTER
               flex_align_cross: CENTER
               pad_row: 8
+            on_click:
+              then:
+                - switch.toggle: ha_backlight_auto
             widgets:
               - label:
                   id: lvgl_label_brightness_mode
                   text: "Manuell"
+                  width: 100%
+                  text_align: CENTER
                   text_font: roboto_large
                   text_color: 0xFFFFFF
               - label:
                   id: lvgl_label_illuminance
                   text: "Umgebung: -- lx"
+                  width: 100%
+                  text_align: CENTER
                   text_font: roboto_medium
                   text_color: 0xAFC8D8
               - label:
                   id: lvgl_label_brightness_value
                   text: "Display: 75%"
+                  width: 100%
+                  text_align: CENTER
                   text_font: roboto_large
                   text_color: 0x35A7D8
               - slider:
                   id: lvgl_slider_backlight
                   width: 85%
                   height: 24
+                  align: CENTER
                   min_value: 2
                   max_value: 20
                   value: 15
                   group: rotary_group
               - checkbox:
                   id: lvgl_checkbox_backlight_auto
+                  align: CENTER
                   text: "Automatik"
                   text_font: roboto_medium
               - label:
                   text: "Drehen: Helligkeit  |  Drücken: Auto"
+                  width: 100%
+                  text_align: CENTER
                   text_font: roboto_small
                   text_color: 0xAFC8D8
 
@@ -552,11 +584,19 @@ lvgl:
               id: lvgl_label_status_title
               text: "LIBRARY"
       widgets:
-        - label:
-            text: "LIBRARY\n\nFunktion folgt"
-            align: CENTER
-            text_align: CENTER
-            text_font: roboto_large
+        - obj:
+            width: 100%
+            height: 100%
+            on_click:
+              then:
+                - lvgl.page.show: lvgl_page_media
+                - script.execute: update_backlight
+            widgets:
+              - label:
+                  text: "LIBRARY\n\nFunktion folgt"
+                  align: CENTER
+                  text_align: CENTER
+                  text_font: roboto_large
 
     - id: lvgl_page_settings
       on_load:
@@ -566,11 +606,19 @@ lvgl:
               id: lvgl_label_status_title
               text: "EINSTELLUNGEN"
       widgets:
-        - label:
-            text: "EINSTELLUNGEN\n\nFunktion folgt"
-            align: CENTER
-            text_align: CENTER
-            text_font: roboto_large
+        - obj:
+            width: 100%
+            height: 100%
+            on_click:
+              then:
+                - lvgl.page.show: lvgl_page_media
+                - script.execute: update_backlight
+            widgets:
+              - label:
+                  text: "EINSTELLUNGEN\n\nFunktion folgt"
+                  align: CENTER
+                  text_align: CENTER
+                  text_font: roboto_large
 
     - id: lvgl_page_info
       on_load:
@@ -580,7 +628,15 @@ lvgl:
               id: lvgl_label_status_title
               text: "INFO"
       widgets:
-        - label:
-            text: "Weitere Funktionen folgen"
-            align: CENTER
-            text_font: roboto_medium
+        - obj:
+            width: 100%
+            height: 100%
+            on_click:
+              then:
+                - lvgl.page.show: lvgl_page_media
+                - script.execute: update_backlight
+            widgets:
+              - label:
+                  text: "Weitere Funktionen folgen"
+                  align: CENTER
+                  text_font: roboto_medium

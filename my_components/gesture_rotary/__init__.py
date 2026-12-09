@@ -17,7 +17,6 @@ CONF_ON_CLOCKWISE = "on_clockwise"
 CONF_ON_ANTICLOCKWISE = "on_anticlockwise"
 CONF_ON_PRESS = "on_press"
 CONF_ON_RELEASE = "on_release"
-CONF_ON_CLICK = "on_click"
 
 gesture_rotary_ns = cg.esphome_ns.namespace("gesture_rotary")
 GestureRotary = gesture_rotary_ns.class_(
@@ -38,7 +37,6 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Optional(CONF_ON_ANTICLOCKWISE): automation.validate_automation({}),
         cv.Optional(CONF_ON_PRESS): automation.validate_automation({}),
         cv.Optional(CONF_ON_RELEASE): automation.validate_automation({}),
-        cv.Optional(CONF_ON_CLICK): automation.validate_automation({}),
     }
 ).extend(cv.COMPONENT_SCHEMA)
 
@@ -48,7 +46,6 @@ CALLBACK_AUTOMATIONS = (
     automation.CallbackAutomation(CONF_ON_ANTICLOCKWISE, "add_on_anticlockwise_callback"),
     automation.CallbackAutomation(CONF_ON_PRESS, "add_on_press_callback"),
     automation.CallbackAutomation(CONF_ON_RELEASE, "add_on_release_callback"),
-    automation.CallbackAutomation(CONF_ON_CLICK, "add_on_click_callback"),
 )
 
 

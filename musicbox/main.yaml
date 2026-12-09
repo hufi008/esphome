@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.37"
+    version: "0.1.38"
   on_boot:
     - priority: -100
       then:
@@ -52,6 +52,11 @@ gesture_rotary:
           - select.next:
               id: sleep_timer_duration_select
               cycle: false
+    - if:
+        condition:
+          lvgl.page.is_showing: lvgl_page_idle
+        then:
+          - script.execute: rotary_wake
   on_anticlockwise:
     - if:
         condition:
@@ -67,29 +72,17 @@ gesture_rotary:
           - select.previous:
               id: sleep_timer_duration_select
               cycle: false
+    - if:
+        condition:
+          lvgl.page.is_showing: lvgl_page_idle
+        then:
+          - script.execute: rotary_wake
   on_press:
     - script.stop: rotary_encoder_release
     - script.execute: lvgl_encoder_disable
   on_release:
     - script.execute: sleep_timer
     - script.execute: rotary_encoder_release
-  on_click:
-    - if:
-        condition:
-          lvgl.page.is_showing: lvgl_page_media
-        then:
-          - media_player.toggle:
-              id: sendspin_player
-        else:
-          - if:
-              condition:
-                lvgl.page.is_showing: lvgl_page_brightness
-              then:
-                - switch.toggle: ha_backlight_auto
-              else:
-                - lvgl.page.show: lvgl_page_media
-                - script.execute: update_backlight
-
 sendspin:
   task_stack_in_psram: true
   manufacturer: "HUFI"
@@ -216,6 +209,7 @@ script:
 
   - id: rotary_wake
     then:
+      - media_player.play: sendspin_player
       - output.set_level:
           id: backlight_pwm
           level: 80%

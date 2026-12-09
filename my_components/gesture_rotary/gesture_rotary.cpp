@@ -78,7 +78,6 @@ void GestureRotary::on_button_state_(bool pressed) {
     ESP_LOGD(TAG, "Button hold recognized as swipe down");
   } else if (!this->rotated_while_pressed_) {
     this->click();
-    this->on_click_callback_.call();
   }
   this->on_release_callback_.call();
 }
@@ -170,8 +169,12 @@ void GestureRotary::indev_event_cb(lv_event_t *event) {
 
 void GestureRotary::click() {
   auto *page = this->get_parent()->get_screen_active();
-  if (page != nullptr)
-    lv_obj_send_event(page, LV_EVENT_CLICKED, nullptr);
+  if (page == nullptr)
+    return;
+
+  auto *target = lv_obj_get_child(page, 0);
+  if (target != nullptr)
+    lv_obj_send_event(target, LV_EVENT_CLICKED, nullptr);
 }
 
 }  // namespace gesture_rotary

@@ -33,9 +33,6 @@ class GestureRotary : public Component, public Parented<lvgl::LvglComponent> {
   template<typename F> void add_on_release_callback(F &&callback) {
     this->on_release_callback_.add(std::forward<F>(callback));
   }
-  template<typename F> void add_on_click_callback(F &&callback) {
-    this->on_click_callback_.add(std::forward<F>(callback));
-  }
 
   void setup() override;
   void dump_config() override;
@@ -83,7 +80,6 @@ class GestureRotary : public Component, public Parented<lvgl::LvglComponent> {
   CallbackManager<void()> on_anticlockwise_callback_{};
   CallbackManager<void()> on_press_callback_{};
   CallbackManager<void()> on_release_callback_{};
-  CallbackManager<void()> on_click_callback_{};
 };
 
 

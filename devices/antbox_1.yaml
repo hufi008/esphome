@@ -62,7 +62,7 @@ external_components:
       type: local
       path: ../my_components
 
-lvgl_event:
+lvgl_event: {}
 
 packages:
   base: !include ../common/base-s3_devkitc_1.yaml

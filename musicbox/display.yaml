@@ -22,11 +22,11 @@ font:
     extras:
       - file: "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/5.15.4/webfonts/fa-solid-900.ttf"
         glyphs:
-          - "\\uF048"
-          - "\\uF04B"
-          - "\\uF04C"
-          - "\\uF051"
-          - "\\uF078"
+          - "\uF048"
+          - "\uF04B"
+          - "\uF04C"
+          - "\uF051"
+          - "\uF078"
   - file: "gfonts://Montserrat"
     id: font_large
     size: ${font_size_large}
@@ -475,7 +475,7 @@ lvgl:
                   height: 42
                   text_font: font_medium
                   dir: BOTTOM
-                  symbol: "\\uF078"
+                  symbol: "\uF078"
                   options:
                     - "Aus"
                     - "15 Minuten"

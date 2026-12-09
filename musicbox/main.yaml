@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.24"
+    version: "0.1.25"
   on_boot:
     - priority: -100
       then:
@@ -22,6 +22,10 @@ globals:
     restore_value: no
     initial_value: "false"
   - id: rotary_turned_while_pressed
+    type: bool
+    restore_value: no
+    initial_value: "false"
+  - id: rotary_page_encoder_enabled
     type: bool
     restore_value: no
     initial_value: "false"
@@ -101,6 +105,38 @@ script:
   - id: lvgl_encoder_disable
     then:
       - lambda: lv_indev_enable(id(my_lvgl_encoder).get_drv(), false);
+
+  - id: rotary_encoder_allow
+    then:
+      - globals.set:
+          id: rotary_page_encoder_enabled
+          value: "true"
+      - if:
+          condition:
+            binary_sensor.is_off: my_encoder_button
+          then:
+            - script.execute: lvgl_encoder_enable
+          else:
+            - script.execute: lvgl_encoder_disable
+
+  - id: rotary_encoder_block
+    then:
+      - globals.set:
+          id: rotary_page_encoder_enabled
+          value: "false"
+      - script.execute: lvgl_encoder_disable
+
+  - id: rotary_encoder_release
+    mode: restart
+    then:
+      - delay: 700ms
+      - if:
+          condition:
+            and:
+              - lambda: return id(rotary_page_encoder_enabled);
+              - binary_sensor.is_off: my_encoder_button
+          then:
+            - script.execute: lvgl_encoder_enable
 
   - id: update_backlight
     then:
@@ -333,19 +369,14 @@ binary_sensor:
   - id: !extend my_encoder_button
     on_press:
       then:
+        - script.stop: rotary_encoder_release
         - globals.set:
             id: rotary_turned_while_pressed
             value: "false"
         - script.execute: lvgl_encoder_disable
     on_release:
       then:
-        - if:
-            condition:
-              lvgl.page.is_showing: lvgl_page_brightness
-            then:
-              - script.execute: lvgl_encoder_enable
-            else:
-              - script.execute: lvgl_encoder_disable
+        - script.execute: rotary_encoder_release
         - delay: 1ms
         - globals.set:
             id: rotary_gesture_consumed

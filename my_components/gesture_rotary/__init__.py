@@ -3,7 +3,7 @@ import esphome.config_validation as cv
 from esphome import automation
 from esphome.components import lvgl
 from esphome.components.binary_sensor import BinarySensor
-from esphome.components.rotary_encoder import RotaryEncoderSensor
+from esphome.components.rotary_encoder.sensor import RotaryEncoderSensor
 from esphome.const import CONF_ID
 
 DEPENDENCIES = ["lvgl", "rotary_encoder", "binary_sensor"]

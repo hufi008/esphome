@@ -78,6 +78,12 @@ sensor:
       device_class: humidity
       state_class: measurement
 
+external_components:
+  - source:
+      type: local
+      path: ../my_components
+    components: [gesture_rotary]
+
 packages:
   # Holt die Grundfunktionen (WLAN, API, etc.)
   base: !include ../common/base-s3_devkitc_1.yaml

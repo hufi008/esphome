@@ -40,6 +40,12 @@ logger:
   logs:
     xpt2046: INFO
 
+external_components:
+  - source:
+      type: local
+      path: ../my_components
+    components: [gesture_rotary]
+
 packages:
   base: !include ../common/base-s3_devkitc_1.yaml
   display: !include ../common/ILI9341_XPT2046.yaml

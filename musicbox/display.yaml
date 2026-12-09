@@ -5,20 +5,26 @@ substitutions:
   statusbar_height: 30
 
 font:
-  - file: "gfonts://Montserrat"
+  - file:
+      type: gfonts
+      family: Roboto Condensed
+      weight: 400
     id: font_small
     size: ${font_size_small}
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
-      - GF_Latin_Kernel
-  - file: "gfonts://Montserrat"
+      - GF_Latin_Core
+  - file:
+      type: gfonts
+      family: Roboto Condensed
+      weight: 400
     id: font_medium
     size: ${font_size_medium}
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
-      - GF_Latin_Kernel
+      - GF_Latin_Core
     extras:
       - file: "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/5.15.4/webfonts/fa-solid-900.ttf"
         glyphs:
@@ -27,27 +33,36 @@ font:
           - "\uF04C"
           - "\uF051"
           - "\uF078"
-  - file: "gfonts://Montserrat"
+  - file:
+      type: gfonts
+      family: Roboto Condensed
+      weight: 400
     id: font_large
     size: ${font_size_large}
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
-      - GF_Latin_Kernel
-  - file: "gfonts://Montserrat"
+      - GF_Latin_Core
+  - file:
+      type: gfonts
+      family: Roboto Condensed
+      weight: 400
     id: font_huge
     size: ${font_size_huge}
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
-      - GF_Latin_Kernel
-  - file: "gfonts://Montserrat"
+      - GF_Latin_Core
+  - file:
+      type: gfonts
+      family: Roboto Condensed
+      weight: 400
     id: font_giant
     size: ${font_size_giant}
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
-      - GF_Latin_Kernel
+      - GF_Latin_Core
 
 
 lvgl:

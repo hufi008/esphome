@@ -6,7 +6,8 @@
 namespace esphome {
 namespace lvgl_event {
 
-class LvglClickAction : public Action<>, public Parented<lvgl::LvglComponent> {
+template<typename... Ts>
+class LvglClickAction : public Action<Ts...>, public Parented<lvgl::LvglComponent> {
  protected:
   void play() override;
 };

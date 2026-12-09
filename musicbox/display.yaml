@@ -238,7 +238,7 @@ lvgl:
                   text: "Warte auf Titel ..."
                   text_font: font_large
                   text_align: CENTER
-                  long_mode: DOT
+                  long_mode: SCROLL
                   grid_cell_row_pos: 0
                   grid_cell_column_pos: 0
                   grid_cell_column_span: 2
@@ -299,14 +299,14 @@ lvgl:
                         text: ""
                         width: 100%
                         text_align: CENTER
-                        long_mode: DOT
+                        long_mode: SCROLL_CIRCULAR
                         text_font: font_medium
                     - label:
                         id: lvgl_label_media_album
                         text: ""
                         width: 100%
                         text_align: CENTER
-                        long_mode: DOT
+                        long_mode: SCROLL_CIRCULAR
                         text_font: font_small
                         text_color: 0xB0B0B0
 

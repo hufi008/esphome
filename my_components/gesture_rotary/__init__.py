@@ -13,17 +13,17 @@ CONF_PULSE = "pulse"
 CONF_BUTTON = "button"
 CONF_LONG_PRESS_TIME = "long_press_time"
 CONF_GESTURE_DISTANCE = "gesture_distance"
+CONF_ON_CLOCKWISE = "on_clockwise"
+CONF_ON_ANTICLOCKWISE = "on_anticlockwise"
+CONF_ON_PRESS = "on_press"
+CONF_ON_RELEASE = "on_release"
+CONF_ON_CLICK = "on_click"
 
 gesture_rotary_ns = cg.esphome_ns.namespace("gesture_rotary")
 GestureRotary = gesture_rotary_ns.class_(
     "GestureRotary",
     cg.Component,
     cg.Parented.template(lvgl.LvglComponent),
-)
-GestureRotaryClickAction = gesture_rotary_ns.class_(
-    "GestureRotaryClickAction",
-    automation.Action,
-    cg.Parented.template(GestureRotary),
 )
 
 CONFIG_SCHEMA = cv.Schema(
@@ -34,26 +34,22 @@ CONFIG_SCHEMA = cv.Schema(
         cv.Required(CONF_BUTTON): cv.use_id(BinarySensor),
         cv.Optional(CONF_LONG_PRESS_TIME, default="2s"): cv.positive_time_period_milliseconds,
         cv.Optional(CONF_GESTURE_DISTANCE, default=80): cv.int_range(min=51, max=200),
+        cv.Optional(CONF_ON_CLOCKWISE): automation.validate_automation({}),
+        cv.Optional(CONF_ON_ANTICLOCKWISE): automation.validate_automation({}),
+        cv.Optional(CONF_ON_PRESS): automation.validate_automation({}),
+        cv.Optional(CONF_ON_RELEASE): automation.validate_automation({}),
+        cv.Optional(CONF_ON_CLICK): automation.validate_automation({}),
     }
 ).extend(cv.COMPONENT_SCHEMA)
 
 
-@automation.register_action(
-    "gesture_rotary.click",
-    GestureRotaryClickAction,
-    automation.maybe_simple_id(
-        cv.Schema(
-            {
-                cv.Required(CONF_ID): cv.use_id(GestureRotary),
-            }
-        )
-    ),
-    synchronous=True,
+CALLBACK_AUTOMATIONS = (
+    automation.CallbackAutomation(CONF_ON_CLOCKWISE, "add_on_clockwise_callback"),
+    automation.CallbackAutomation(CONF_ON_ANTICLOCKWISE, "add_on_anticlockwise_callback"),
+    automation.CallbackAutomation(CONF_ON_PRESS, "add_on_press_callback"),
+    automation.CallbackAutomation(CONF_ON_RELEASE, "add_on_release_callback"),
+    automation.CallbackAutomation(CONF_ON_CLICK, "add_on_click_callback"),
 )
-async def gesture_rotary_click_to_code(config, action_id, template_arg, args):
-    var = cg.new_Pvariable(action_id, template_arg)
-    await cg.register_parented(var, config[CONF_ID])
-    return var
 
 
 async def to_code(config):
@@ -69,3 +65,4 @@ async def to_code(config):
 
     cg.add(var.set_long_press_time(config[CONF_LONG_PRESS_TIME].total_milliseconds))
     cg.add(var.set_gesture_distance(config[CONF_GESTURE_DISTANCE]))
+    await automation.build_callback_automations(var, config, CALLBACK_AUTOMATIONS)

@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.33"
+    version: "0.1.34"
   on_boot:
     - priority: -100
       then:
@@ -17,10 +17,6 @@ esphome:
         - script.execute: update_backlight
 
 globals:
-  - id: rotary_gesture_consumed
-    type: bool
-    restore_value: no
-    initial_value: "false"
   - id: rotary_page_encoder_enabled
     type: bool
     restore_value: no
@@ -33,6 +29,41 @@ gesture_rotary:
   button: my_encoder_button
   long_press_time: 2s
   gesture_distance: 80
+  on_clockwise:
+    - if:
+        condition:
+          lvgl.page.is_showing: lvgl_page_media
+        then:
+          - media_player.volume_up:
+              id: sendspin_player
+  on_anticlockwise:
+    - if:
+        condition:
+          lvgl.page.is_showing: lvgl_page_media
+        then:
+          - media_player.volume_down:
+              id: sendspin_player
+  on_press:
+    - script.stop: rotary_encoder_release
+    - script.execute: lvgl_encoder_disable
+  on_release:
+    - script.execute: rotary_encoder_release
+  on_click:
+    - if:
+        condition:
+          lvgl.page.is_showing: lvgl_page_media
+        then:
+          - media_player.toggle:
+              id: sendspin_player
+        else:
+          - if:
+              condition:
+                lvgl.page.is_showing: lvgl_page_brightness
+              then:
+                - switch.toggle: ha_backlight_auto
+              else:
+                - lvgl.page.show: lvgl_page_media
+                - script.execute: update_backlight
 
 sendspin:
   task_stack_in_psram: true
@@ -276,41 +307,6 @@ sensor:
             then:
               - script.execute: update_backlight
 
-  - id: !extend my_encoder_pulse
-    on_clockwise:
-      - if:
-          condition:
-            binary_sensor.is_on: my_encoder_button
-          then:
-            - globals.set:
-                id: rotary_gesture_consumed
-                value: "true"
-      - if:
-          condition:
-            and:
-              - binary_sensor.is_off: my_encoder_button
-              - lvgl.page.is_showing: lvgl_page_media
-          then:
-            - media_player.volume_up:
-                id: sendspin_player
-    on_anticlockwise:
-      - if:
-          condition:
-            binary_sensor.is_on: my_encoder_button
-          then:
-            - globals.set:
-                id: rotary_gesture_consumed
-                value: "true"
-      - if:
-          condition:
-            and:
-              - binary_sensor.is_off: my_encoder_button
-              - lvgl.page.is_showing: lvgl_page_media
-          then:
-            - media_player.volume_down:
-                id: sendspin_player
-
-
 number:
   - platform: lvgl
     id: ha_backlight_man
@@ -372,41 +368,3 @@ binary_sensor:
     id: lvgl_encoder_enter
     internal: true
 
-  - id: !extend my_encoder_button
-    on_press:
-      then:
-        - script.stop: rotary_encoder_release
-        - script.execute: lvgl_encoder_disable
-    on_release:
-      then:
-        - script.execute: rotary_encoder_release
-        - delay: 1ms
-        - globals.set:
-            id: rotary_gesture_consumed
-            value: "false"
-    on_click:
-      then:
-        - gesture_rotary.click: my_gesture_rotary
-        - if:
-            condition:
-              lambda: return id(rotary_gesture_consumed);
-            then:
-              - globals.set:
-                  id: rotary_gesture_consumed
-                  value: "false"
-            else:
-              - if:
-                  condition:
-                    lvgl.page.is_showing: lvgl_page_media
-                  then:
-                    - media_player.toggle:
-                        id: sendspin_player
-                  else:
-                    - if:
-                        condition:
-                          lvgl.page.is_showing: lvgl_page_brightness
-                        then:
-                          - switch.toggle: ha_backlight_auto
-                        else:
-                          - lvgl.page.show: lvgl_page_media
-                          - script.execute: update_backlight

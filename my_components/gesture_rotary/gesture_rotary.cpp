@@ -48,7 +48,8 @@ void GestureRotary::setup() {
   lv_indev_set_read_cb(this->indev_, &GestureRotary::read_cb);
   lv_indev_add_event_cb(this->indev_, &GestureRotary::indev_event_cb, LV_EVENT_GESTURE, this);
 
-  this->pulse_->register_listener([this](int32_t count) { this->on_pulse_(count); });
+  this->pulse_->add_on_clockwise_callback([this]() { this->on_clockwise_(); });
+  this->pulse_->add_on_anticlockwise_callback([this]() { this->on_anticlockwise_(); });
   this->button_->add_on_state_callback([this](bool pressed) { this->on_button_state_(pressed); });
 
   ESP_LOGI(TAG, "Registered virtual LVGL pointer input device");
@@ -66,39 +67,44 @@ void GestureRotary::on_button_state_(bool pressed) {
     this->press_started_ = millis();
     this->rotated_while_pressed_ = false;
     this->long_press_sent_ = false;
+    this->on_press_callback_.call();
     return;
   }
 
   this->button_pressed_ = false;
-  if (!this->rotated_while_pressed_ && millis() - this->press_started_ >= this->long_press_time_) {
+  const uint32_t press_duration = millis() - this->press_started_;
+  if (!this->rotated_while_pressed_ && press_duration >= this->long_press_time_) {
     this->long_press_sent_ = this->queue_swipe_(0, static_cast<int16_t>(this->gesture_distance_));
     ESP_LOGD(TAG, "Button hold recognized as swipe down");
+  } else if (!this->rotated_while_pressed_) {
+    this->click();
+    this->on_click_callback_.call();
   }
+  this->on_release_callback_.call();
 }
 
-void GestureRotary::on_pulse_(int32_t count) {
-  if (!this->pulse_count_initialized_) {
-    this->last_pulse_count_ = count;
-    this->pulse_count_initialized_ = true;
+void GestureRotary::on_clockwise_() {
+  if (!this->button_pressed_) {
+    this->on_clockwise_callback_.call();
     return;
   }
-
-  const int32_t delta = count - this->last_pulse_count_;
-  this->last_pulse_count_ = count;
-
-  if (!this->button_pressed_ || this->long_press_sent_ || delta == 0)
+  if (this->long_press_sent_)
     return;
 
   this->rotated_while_pressed_ = true;
-  const int32_t steps = delta > 0 ? delta : -delta;
-  for (int32_t i = 0; i < steps; i++) {
-    // ESPHome's rotary encoder increments clockwise. The existing MusicBox
-    // behavior maps clockwise to the next page (a left swipe).
-    const int16_t dx = delta > 0 ? -static_cast<int16_t>(this->gesture_distance_)
-                                 : static_cast<int16_t>(this->gesture_distance_);
-    if (!this->queue_swipe_(dx, 0))
-      break;
+  this->queue_swipe_(-static_cast<int16_t>(this->gesture_distance_), 0);
+}
+
+void GestureRotary::on_anticlockwise_() {
+  if (!this->button_pressed_) {
+    this->on_anticlockwise_callback_.call();
+    return;
   }
+  if (this->long_press_sent_)
+    return;
+
+  this->rotated_while_pressed_ = true;
+  this->queue_swipe_(static_cast<int16_t>(this->gesture_distance_), 0);
 }
 
 bool GestureRotary::queue_swipe_(int16_t dx, int16_t dy) {
@@ -163,10 +169,6 @@ void GestureRotary::indev_event_cb(lv_event_t *event) {
 }
 
 void GestureRotary::click() {
-  if (this->rotated_while_pressed_ || this->long_press_sent_ ||
-      millis() - this->press_started_ >= this->long_press_time_)
-    return;
-
   auto *page = this->get_parent()->get_screen_active();
   if (page != nullptr)
     lv_obj_send_event(page, LV_EVENT_CLICKED, nullptr);

@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 
 #include "esphome/core/automation.h"
 #include "esphome/core/component.h"
@@ -24,9 +25,8 @@ class GestureRotary : public Component, public Parented<lvgl::LvglComponent> {
   void dump_config() override;
   float get_setup_priority() const override { return setup_priority::PROCESSOR - 5; }
 
-  void click();
-
  protected:
+  void click();
   struct Sample {
     lv_point_t point{};
     lv_indev_state_t state{LV_INDEV_STATE_RELEASED};
@@ -37,7 +37,8 @@ class GestureRotary : public Component, public Parented<lvgl::LvglComponent> {
   static void read_cb(lv_indev_t *indev, lv_indev_data_t *data);
   static void indev_event_cb(lv_event_t *event);
 
-  void on_pulse_(int32_t count);
+  void on_clockwise_();
+  void on_anticlockwise_();
   void on_button_state_(bool pressed);
   bool queue_swipe_(int16_t dx, int16_t dy);
   bool queue_sample_(int16_t x, int16_t y, lv_indev_state_t state);
@@ -50,8 +51,6 @@ class GestureRotary : public Component, public Parented<lvgl::LvglComponent> {
   size_t queue_head_{0};
   size_t queue_size_{0};
 
-  int32_t last_pulse_count_{0};
-  bool pulse_count_initialized_{false};
   bool button_pressed_{false};
   bool rotated_while_pressed_{false};
   bool long_press_sent_{false};
@@ -63,13 +62,14 @@ class GestureRotary : public Component, public Parented<lvgl::LvglComponent> {
   int16_t start_y_{15};
   int16_t last_x_{0};
   int16_t last_y_{15};
+
+  CallbackManager<void()> on_clockwise_callback_{};
+  CallbackManager<void()> on_anticlockwise_callback_{};
+  CallbackManager<void()> on_press_callback_{};
+  CallbackManager<void()> on_release_callback_{};
+  CallbackManager<void()> on_click_callback_{};
 };
 
-template<typename... Ts>
-class GestureRotaryClickAction : public Action<Ts...>, public Parented<GestureRotary> {
- protected:
-  void play() override { this->get_parent()->click(); }
-};
 
 }  // namespace gesture_rotary
 }  // namespace esphome

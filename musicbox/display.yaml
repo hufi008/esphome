@@ -6,35 +6,43 @@ substitutions:
 
 font:
   - file: "gfonts://Montserrat"
-    id: montserrat_small
+    id: font_small
     size: ${font_size_small}
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
       - GF_Latin_Kernel
   - file: "gfonts://Montserrat"
-    id: montserrat_medium
+    id: font_medium
     size: ${font_size_medium}
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
       - GF_Latin_Kernel
+    extras:
+      - file: "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/5.15.4/webfonts/fa-solid-900.ttf"
+        glyphs:
+          - "\\uF048"
+          - "\\uF04B"
+          - "\\uF04C"
+          - "\\uF051"
+          - "\\uF078"
   - file: "gfonts://Montserrat"
-    id: montserrat_large
+    id: font_large
     size: ${font_size_large}
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
       - GF_Latin_Kernel
   - file: "gfonts://Montserrat"
-    id: montserrat_huge
+    id: font_huge
     size: ${font_size_huge}
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
       - GF_Latin_Kernel
   - file: "gfonts://Montserrat"
-    id: montserrat_giant
+    id: font_giant
     size: ${font_size_giant}
     glyphs:
       - äöüÄÖÜß°»«
@@ -68,14 +76,14 @@ lvgl:
     dark_mode: true
     label:
       text_color: 0xFFFFFF
-      text_font: montserrat_medium
+      text_font: font_medium
     button:
       bg_color: 0x23384A
       bg_opa: COVER
       radius: 8
       border_width: 0
       text_color: 0xFFFFFF
-      text_font: montserrat_medium
+      text_font: font_medium
       pressed:
         bg_color: 0x315A78
   top_layer:
@@ -120,7 +128,7 @@ lvgl:
                 id: lvgl_label_status_title
                 text: "MUSICBOX"
                 text_color: 0xFFFFFF
-                text_font: montserrat_small
+                text_font: font_small
                 align: LEFT_MID
                 x: 8
                 y: 0
@@ -130,7 +138,7 @@ lvgl:
                 id: lvgl_label_status_connection
                 text: "SENDSPIN"
                 text_color: 0xAFC8D8
-                text_font: montserrat_small
+                text_font: font_small
                 align: RIGHT_MID
                 x: -8
                 y: 0
@@ -145,7 +153,7 @@ lvgl:
             text: "MUSICBOX\nSTARTING..."
             align: CENTER
             text_align: CENTER
-            text_font: montserrat_large
+            text_font: font_large
 
     - id: lvgl_page_idle
       skip: true
@@ -171,7 +179,7 @@ lvgl:
                   text: "MUSICBOX\nAUSGESCHALTET\n\nDrücken + Drehen zum Einschalten"
                   align: CENTER
                   text_align: CENTER
-                  text_font: montserrat_medium
+                  text_font: font_medium
 
     - id: lvgl_page_media
       on_load:
@@ -213,7 +221,7 @@ lvgl:
               - label:
                   id: lvgl_label_track_title
                   text: "Warte auf Titel ..."
-                  text_font: montserrat_large
+                  text_font: font_large
                   text_align: CENTER
                   long_mode: DOT
                   grid_cell_row_pos: 0
@@ -277,14 +285,14 @@ lvgl:
                         width: 100%
                         text_align: CENTER
                         long_mode: DOT
-                        text_font: montserrat_medium
+                        text_font: font_medium
                     - label:
                         id: lvgl_label_media_album
                         text: ""
                         width: 100%
                         text_align: CENTER
                         long_mode: DOT
-                        text_font: montserrat_small
+                        text_font: font_small
                         text_color: 0xB0B0B0
 
               # Sleep timer and volume readout.
@@ -308,12 +316,12 @@ lvgl:
                     - label:
                         id: lvgl_label_sleep_timer
                         text: "Sleep: Off"
-                        text_font: montserrat_small
+                        text_font: font_small
                         text_color: 0xAFC8D8
                     - label:
                         id: lvgl_label_volume
                         text: "VOL --%"
-                        text_font: montserrat_small
+                        text_font: font_small
                         text_color: 0xFFFFFF
 
               # Elapsed time, duration and progress bar.
@@ -351,12 +359,12 @@ lvgl:
                           - label:
                               id: lvgl_label_progress
                               text: "--:--"
-                              text_font: montserrat_small
+                              text_font: font_small
                               text_color: 0xAFC8D8
                           - label:
                               id: lvgl_label_duration
                               text: "--:--"
-                              text_font: montserrat_small
+                              text_font: font_small
                               text_color: 0xAFC8D8
                     - bar:
                         id: track_progress_bar
@@ -401,7 +409,7 @@ lvgl:
                           - label:
                               text: "\uF048"
                               align: CENTER
-                              text_font: montserrat_32
+                              text_font: font_medium
                     - button:
                         id: lvgl_button_play_pause
                         width: 36%
@@ -415,7 +423,7 @@ lvgl:
                               id: lvgl_label_play_pause_icon
                               text: "\uF04B"
                               align: CENTER
-                              text_font: montserrat_32
+                              text_font: font_medium
                     - button:
                         id: lvgl_button_next
                         width: 28%
@@ -428,7 +436,7 @@ lvgl:
                           - label:
                               text: "\uF051"
                               align: CENTER
-                              text_font: montserrat_32
+                              text_font: font_medium
 
     - id: lvgl_page_sleeptimer
       on_load:
@@ -460,14 +468,14 @@ lvgl:
             widgets:
               - label:
                   text: "Ausschalten nach"
-                  text_font: montserrat_medium
+                  text_font: font_medium
               - dropdown:
                   id: lvgl_dropdown_sleep_timer
                   width: 75%
                   height: 42
-                  text_font: montserrat_medium
+                  text_font: font_medium
                   dir: BOTTOM
-                  symbol: "v"
+                  symbol: "\\uF078"
                   options:
                     - "Aus"
                     - "15 Minuten"
@@ -476,15 +484,15 @@ lvgl:
                     - "60 Minuten"
                   dropdown_list:
                     max_height: 140
-                    text_font: montserrat_small
+                    text_font: font_small
               - label:
                   text: "Der Countdown läuft während der Wiedergabe."
-                  text_font: montserrat_small
+                  text_font: font_small
                   text_color: 0xAFC8D8
                   text_align: CENTER
               - label:
                   text: "Jede Bedienung setzt ihn zurück."
-                  text_font: montserrat_small
+                  text_font: font_small
                   text_color: 0xAFC8D8
                   text_align: CENTER
 
@@ -540,21 +548,21 @@ lvgl:
                   text: "Manuell"
                   width: 100%
                   text_align: CENTER
-                  text_font: montserrat_large
+                  text_font: font_large
                   text_color: 0xFFFFFF
               - label:
                   id: lvgl_label_illuminance
                   text: "Umgebung: -- lx"
                   width: 100%
                   text_align: CENTER
-                  text_font: montserrat_medium
+                  text_font: font_medium
                   text_color: 0xAFC8D8
               - label:
                   id: lvgl_label_brightness_value
                   text: "Display: 75%"
                   width: 100%
                   text_align: CENTER
-                  text_font: montserrat_large
+                  text_font: font_large
                   text_color: 0x35A7D8
               - slider:
                   id: lvgl_slider_backlight
@@ -569,12 +577,12 @@ lvgl:
                   id: lvgl_checkbox_backlight_auto
                   align: CENTER
                   text: "Automatik"
-                  text_font: montserrat_medium
+                  text_font: font_medium
               - label:
                   text: "Drehen: Helligkeit  |  Drücken: Auto"
                   width: 100%
                   text_align: CENTER
-                  text_font: montserrat_small
+                  text_font: font_small
                   text_color: 0xAFC8D8
 
     - id: lvgl_page_library
@@ -597,7 +605,7 @@ lvgl:
                   text: "LIBRARY\n\nFunktion folgt"
                   align: CENTER
                   text_align: CENTER
-                  text_font: montserrat_large
+                  text_font: font_large
 
     - id: lvgl_page_settings
       on_load:
@@ -619,7 +627,7 @@ lvgl:
                   text: "EINSTELLUNGEN\n\nFunktion folgt"
                   align: CENTER
                   text_align: CENTER
-                  text_font: montserrat_large
+                  text_font: font_large
 
     - id: lvgl_page_info
       on_load:
@@ -640,4 +648,4 @@ lvgl:
               - label:
                   text: "Weitere Funktionen folgen"
                   align: CENTER
-                  text_font: montserrat_medium
+                  text_font: font_medium

@@ -191,6 +191,7 @@ lvgl:
             scrollable: false
             on_click:
               then:
+                - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
                 - switch.turn_on: power_switch
                 - media_player.play: sendspin_player
             widgets:

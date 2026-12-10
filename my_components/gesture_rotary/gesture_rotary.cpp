@@ -1,6 +1,7 @@
 #include "gesture_rotary.h"
 
 #include <algorithm>
+#include <inttypes.h>
 
 #include "esphome/core/log.h"
 
@@ -63,14 +64,14 @@ void GestureRotary::loop() {
     return;
 
   this->long_press_sent_ = true;
-  ESP_LOGI(TAG, "Button held for %u ms; triggering long press", this->long_press_time_);
+  ESP_LOGI(TAG, "Button held for %" PRIu32 " ms; triggering long press", this->long_press_time_);
   this->on_long_press_callback_.call();
 }
 
 void GestureRotary::dump_config() {
   ESP_LOGCONFIG(TAG, "Gesture Rotary:");
-  ESP_LOGCONFIG(TAG, "  Long press time: %u ms", this->long_press_time_);
-  ESP_LOGCONFIG(TAG, "  Gesture distance: %u px", this->gesture_distance_);
+  ESP_LOGCONFIG(TAG, "  Long press time: %" PRIu32 " ms", this->long_press_time_);
+  ESP_LOGCONFIG(TAG, "  Gesture distance: %" PRId32 " px", this->gesture_distance_);
 }
 
 void GestureRotary::on_button_state_(bool pressed) {
@@ -122,8 +123,8 @@ bool GestureRotary::queue_swipe_(int32_t dx, int32_t dy) {
   auto *display = this->get_parent()->get_disp();
   const int32_t width = lv_display_get_horizontal_resolution(display);
   const int32_t height = lv_display_get_vertical_resolution(display);
-  const int32_t end_x = std::clamp(this->start_x_ + dx, 0, width - 1);
-  const int32_t end_y = std::clamp(this->start_y_ + dy, 0, height - 1);
+  const int32_t end_x = std::clamp<int32_t>(this->start_x_ + dx, 0, width - 1);
+  const int32_t end_y = std::clamp<int32_t>(this->start_y_ + dy, 0, height - 1);
 
   this->queue_sample_(this->start_x_, this->start_y_, LV_INDEV_STATE_PRESSED);
   this->queue_sample_(end_x, end_y, LV_INDEV_STATE_PRESSED);

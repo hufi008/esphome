@@ -56,10 +56,6 @@ binary_sensor:
     filters:
       - delayed_on_off: 20ms
 
-  - platform: template
-    id: lvgl_encoder_enter
-    internal: true
-
 output:
   - platform: ledc
     pin: ${pin_display_led}

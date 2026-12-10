@@ -77,12 +77,6 @@ lvgl:
     - my_display
   touchscreens:
     - my_touch
-  encoders:
-    - id: my_lvgl_encoder
-      sensor: my_encoder_pulse
-      enter_button: lvgl_encoder_enter
-      group: rotary_group
-  rotary_sensitivity: 128
   on_idle:
     - timeout: 500ms
       then:
@@ -165,9 +159,6 @@ lvgl:
   pages:
     - id: lvgl_page_boot
       skip: true
-      on_load:
-        then:
-          - script.execute: rotary_encoder_block
       widgets:
         - label:
             text: "MUSICBOX\nSTARTING..."
@@ -179,7 +170,6 @@ lvgl:
       skip: true
       on_load:
         then:
-          - script.execute: rotary_encoder_block
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "AUS"
@@ -191,7 +181,6 @@ lvgl:
             scrollable: false
             on_click:
               then:
-                - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
                 - switch.turn_on: power_switch
                 - media_player.play: sendspin_player
             widgets:
@@ -204,7 +193,6 @@ lvgl:
     - id: lvgl_page_media
       on_load:
         then:
-          - script.execute: rotary_encoder_block
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "MUSICBOX"
@@ -461,7 +449,6 @@ lvgl:
     - id: lvgl_page_sleeptimer
       on_load:
         then:
-          - script.execute: rotary_encoder_block
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "SLEEPTIMER"
@@ -535,10 +522,6 @@ lvgl:
                 char buffer[32];
                 snprintf(buffer, sizeof(buffer), "Display: %.0f%%", id(backlight_man).state * 5.0f);
                 return std::string(buffer);
-          - lvgl.widget.focus:
-              id: lvgl_slider_backlight
-              editing: true
-          - script.execute: rotary_encoder_allow
       widgets:
         - obj:
             x: 0
@@ -588,7 +571,6 @@ lvgl:
                   min_value: 2
                   max_value: 20
                   value: 15
-                  group: rotary_group
               - checkbox:
                   id: lvgl_checkbox_backlight_auto
                   align: CENTER
@@ -604,7 +586,6 @@ lvgl:
     - id: lvgl_page_library
       on_load:
         then:
-          - script.execute: rotary_encoder_block
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "LIBRARY"
@@ -626,7 +607,6 @@ lvgl:
     - id: lvgl_page_settings
       on_load:
         then:
-          - script.execute: rotary_encoder_block
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "EINSTELLUNGEN"
@@ -648,7 +628,6 @@ lvgl:
     - id: lvgl_page_info
       on_load:
         then:
-          - script.execute: rotary_encoder_block
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "INFO"

@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.54"
+    version: "0.1.55"
   on_boot:
     - priority: -100
       then:
@@ -13,10 +13,6 @@ esphome:
         - switch.turn_on: power_switch
 
 globals:
-  - id: rotary_page_encoder_enabled
-    type: bool
-    restore_value: no
-    initial_value: "false"
   - id: sleep_timer_duration
     type: uint32_t
     restore_value: no
@@ -50,6 +46,13 @@ gesture_rotary:
               cycle: false
     - if:
         condition:
+          lvgl.page.is_showing: lvgl_page_brightness
+        then:
+          - number.set:
+              id: backlight_man
+              value: !lambda return clamp(id(backlight_man).state + 1.0f, 2.0f, 20.0f);
+    - if:
+        condition:
           lvgl.page.is_showing: lvgl_page_idle
         then:
           - script.execute: rotary_wake
@@ -70,17 +73,20 @@ gesture_rotary:
               cycle: false
     - if:
         condition:
+          lvgl.page.is_showing: lvgl_page_brightness
+        then:
+          - number.set:
+              id: backlight_man
+              value: !lambda return clamp(id(backlight_man).state - 1.0f, 2.0f, 20.0f);
+    - if:
+        condition:
           lvgl.page.is_showing: lvgl_page_idle
         then:
           - script.execute: rotary_wake
-  on_press:
-    - script.stop: rotary_encoder_release
-    - script.execute: lvgl_encoder_disable
   on_long_press:
     - switch.turn_off: power_switch
   on_release:
     - script.execute: sleep_timer
-    - script.execute: rotary_encoder_release
 
 script:
   - id: sleep_timer
@@ -164,41 +170,6 @@ script:
   - id: rotary_wake
     then:
       - switch.turn_on: power_switch
-
-  - id: lvgl_encoder_enable
-    then:
-      - lambda: lv_indev_enable(id(my_lvgl_encoder).get_drv(), true);
-
-  - id: lvgl_encoder_disable
-    then:
-      - lambda: lv_indev_enable(id(my_lvgl_encoder).get_drv(), false);
-
-  - id: rotary_encoder_allow
-    then:
-      - globals.set:
-          id: rotary_page_encoder_enabled
-          value: "true"
-      - script.execute: lvgl_encoder_disable
-      - script.execute: rotary_encoder_release
-
-  - id: rotary_encoder_block
-    then:
-      - globals.set:
-          id: rotary_page_encoder_enabled
-          value: "false"
-      - script.execute: lvgl_encoder_disable
-
-  - id: rotary_encoder_release
-    mode: restart
-    then:
-      - delay: 700ms
-      - if:
-          condition:
-            and:
-              - lambda: return id(rotary_page_encoder_enabled);
-              - binary_sensor.is_off: my_encoder_button
-          then:
-            - script.execute: lvgl_encoder_enable
 
   - id: update_backlight
     then:

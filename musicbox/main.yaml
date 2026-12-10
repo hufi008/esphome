@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.52"
+    version: "0.1.53"
   on_boot:
     - priority: -100
       then:
@@ -109,7 +109,8 @@ script:
                       text: !lambda |-
                         const uint32_t duration_ms = id(sleep_timer_duration) * 1000U;
                         const uint32_t elapsed_ms = millis() - id(sleep_timer_start);
-                        const uint32_t remaining_ms = duration_ms - elapsed_ms;
+                        const uint32_t remaining_ms =
+                            elapsed_ms < duration_ms ? duration_ms - elapsed_ms : 0U;
                         const uint32_t remaining_seconds = (remaining_ms + 999U) / 1000U;
                         char buffer[24];
                         snprintf(buffer, sizeof(buffer), "Sleep: %02u:%02u",

@@ -191,9 +191,8 @@ lvgl:
             scrollable: false
             on_click:
               then:
+                - switch.turn_on: power_switch
                 - media_player.play: sendspin_player
-                - lvgl.page.show: lvgl_page_media
-                - script.execute: update_backlight
             widgets:
               - label:
                   text: "MUSICBOX\nAUSGESCHALTET\n\nDrücken + Drehen zum Einschalten"

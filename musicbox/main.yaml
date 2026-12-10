@@ -4,17 +4,13 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.47"
+    version: "0.1.48"
   on_boot:
     - priority: -100
       then:
-        - output.set_level:
-            id: backlight_pwm
-            level: 80%
         - lvgl.page.show: lvgl_page_boot
         - delay: 1500ms
-        - lvgl.page.show: lvgl_page_media
-        - script.execute: update_backlight
+        - switch.turn_on: power_switch
 
 globals:
   - id: rotary_page_encoder_enabled
@@ -189,11 +185,7 @@ script:
                   - lvgl.label.update:
                       id: lvgl_label_sleep_timer
                       text: "Sleep: 00:00"
-                  - lvgl.page.show: lvgl_page_idle
-                  - output.set_level:
-                      id: backlight_pwm
-                      level: 5%
-                  - media_player.stop: sendspin_player
+                  - switch.turn_off: power_switch
                 else:
                   - lvgl.label.update:
                       id: lvgl_label_sleep_timer
@@ -227,12 +219,8 @@ script:
 
   - id: rotary_wake
     then:
+      - switch.turn_on: power_switch
       - media_player.play: sendspin_player
-      - output.set_level:
-          id: backlight_pwm
-          level: 80%
-      - lvgl.page.show: lvgl_page_media
-      - script.execute: update_backlight
 
   - id: rotary_long_press
     then:
@@ -240,10 +228,7 @@ script:
           condition:
             lvgl.page.is_showing: lvgl_page_media
           then:
-            - lvgl.page.show: lvgl_page_idle
-            - output.set_level:
-                id: backlight_pwm
-                level: 5%
+            - switch.turn_off: power_switch
       - if:
           condition:
             and:
@@ -252,7 +237,8 @@ script:
               - not:
                   lvgl.page.is_showing: lvgl_page_idle
           then:
-            - script.execute: rotary_wake
+            - media_player.play: sendspin_player
+            - lvgl.page.show: lvgl_page_media
 
   - id: lvgl_encoder_enable
     then:
@@ -441,6 +427,25 @@ switch:
         - lvgl.label.update:
             id: lvgl_label_brightness_mode
             text: "Manuell"
+        - script.execute: update_backlight
+
+  - platform: template
+    id: power_switch
+    name: "MusicBox Power"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      then:
+        - lambda: |-
+            ESP_LOGD("power_switch", "Power ON");
+        - lvgl.page.show: lvgl_page_media
+        - script.execute: update_backlight
+    on_turn_off:
+      then:
+        - lambda: |-
+            ESP_LOGD("power_switch", "Power OFF");
+        - media_player.stop: sendspin_player
+        - lvgl.page.show: lvgl_page_idle
         - script.execute: update_backlight
 
 image:

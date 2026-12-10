@@ -538,9 +538,6 @@ lvgl:
               flex_align_main: CENTER
               flex_align_cross: CENTER
               pad_row: 8
-            on_click:
-              then:
-                - switch.toggle: backlight_auto
             widgets:
               - label:
                   id: lvgl_label_brightness_mode

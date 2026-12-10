@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.51"
+    version: "0.1.52"
   on_boot:
     - priority: -100
       then:
@@ -21,7 +21,7 @@ globals:
     type: uint32_t
     restore_value: no
     initial_value: "0"
-  - id: sleep_timer_end
+  - id: sleep_timer_start
     type: uint32_t
     restore_value: no
     initial_value: "0"
@@ -31,7 +31,7 @@ gesture_rotary:
   lvgl_id: my_lvgl
   pulse: my_encoder_pulse
   button: my_encoder_button
-  long_press_time: 2s
+  long_press_time: 5s
   gesture_distance: 80
   on_clockwise:
     - if:
@@ -76,9 +76,9 @@ gesture_rotary:
   on_press:
     - script.stop: rotary_encoder_release
     - script.execute: lvgl_encoder_disable
+  on_long_press:
+    - switch.turn_off: power_switch
   on_release:
-    - lambda: |-
-        ESP_LOGD("sleep_timer", "encoder button released");
     - script.execute: sleep_timer
     - script.execute: rotary_encoder_release
 
@@ -87,10 +87,8 @@ script:
     mode: restart
     then:
       - lambda: |-
-          ESP_LOGD("sleep_timer", "start: duration=%us, Sendspin state=%d, audio state=%d",
-                   id(sleep_timer_duration),
-                   static_cast<int>(id(sendspin_player).state),
-                   static_cast<int>(id(audio_player).state));
+          ESP_LOGD("sleep_timer", "start: duration=%u seconds",
+                   id(sleep_timer_duration));
       - if:
           condition:
             lambda: |-
@@ -98,37 +96,34 @@ script:
                      id(audio_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING;
           then:
             - lambda: |-
-                id(sleep_timer_end) =
-                    millis() + id(sleep_timer_duration) * 1000UL;
+                id(sleep_timer_start) = millis();
             - while:
                 condition:
                   lambda: |-
+                    const uint32_t duration_ms = id(sleep_timer_duration) * 1000U;
                     return id(audio_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING &&
-                           static_cast<int32_t>(id(sleep_timer_end) - millis()) > 0;
+                           millis() - id(sleep_timer_start) < duration_ms;
                 then:
                   - lvgl.label.update:
                       id: lvgl_label_sleep_timer
                       text: !lambda |-
-                        const int32_t remaining_ms =
-                            static_cast<int32_t>(id(sleep_timer_end) - millis());
-                        const uint32_t remaining_seconds =
-                            (remaining_ms > 0 ? remaining_ms + 999 : 0) / 1000;
+                        const uint32_t duration_ms = id(sleep_timer_duration) * 1000U;
+                        const uint32_t elapsed_ms = millis() - id(sleep_timer_start);
+                        const uint32_t remaining_ms = duration_ms - elapsed_ms;
+                        const uint32_t remaining_seconds = (remaining_ms + 999U) / 1000U;
                         char buffer[24];
                         snprintf(buffer, sizeof(buffer), "Sleep: %02u:%02u",
-                                 static_cast<unsigned>(remaining_seconds / 60),
-                                 static_cast<unsigned>(remaining_seconds % 60));
+                                 remaining_seconds / 60U, remaining_seconds % 60U);
                         return std::string(buffer);
                   - delay: 1s
             - lambda: |-
-                ESP_LOGD("sleep_timer", "loop ended: remaining=%ldms, Sendspin state=%d, audio state=%d",
-                         static_cast<long>(static_cast<int32_t>(id(sleep_timer_end) - millis())),
-                         static_cast<int>(id(sendspin_player).state),
-                         static_cast<int>(id(audio_player).state));
+                ESP_LOGD("sleep_timer", "countdown loop ended");
             - if:
                 condition:
                   lambda: |-
+                    const uint32_t duration_ms = id(sleep_timer_duration) * 1000U;
                     return id(audio_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING &&
-                           static_cast<int32_t>(id(sleep_timer_end) - millis()) <= 0;
+                           millis() - id(sleep_timer_start) >= duration_ms;
                 then:
                   - lvgl.label.update:
                       id: lvgl_label_sleep_timer
@@ -168,25 +163,6 @@ script:
   - id: rotary_wake
     then:
       - switch.turn_on: power_switch
-      - media_player.play: sendspin_player
-
-  - id: rotary_long_press
-    then:
-      - if:
-          condition:
-            lvgl.page.is_showing: lvgl_page_media
-          then:
-            - switch.turn_off: power_switch
-      - if:
-          condition:
-            and:
-              - not:
-                  lvgl.page.is_showing: lvgl_page_media
-              - not:
-                  lvgl.page.is_showing: lvgl_page_idle
-          then:
-            - media_player.play: sendspin_player
-            - lvgl.page.show: lvgl_page_media
 
   - id: lvgl_encoder_enable
     then:
@@ -201,13 +177,8 @@ script:
       - globals.set:
           id: rotary_page_encoder_enabled
           value: "true"
-      - if:
-          condition:
-            binary_sensor.is_off: my_encoder_button
-          then:
-            - script.execute: lvgl_encoder_enable
-          else:
-            - script.execute: lvgl_encoder_disable
+      - script.execute: lvgl_encoder_disable
+      - script.execute: rotary_encoder_release
 
   - id: rotary_encoder_block
     then:
@@ -261,8 +232,7 @@ media_player:
   - id: !extend sendspin_player
     on_state:
       - lambda: |-
-          ESP_LOGD("sleep_timer", "sendspin_player state changed: %d",
-                   static_cast<int>(id(sendspin_player).state));
+          ESP_LOGD("sleep_timer", "sendspin_player state changed");
       - lvgl.label.update:
           id: lvgl_label_volume
           text: !lambda |
@@ -281,8 +251,7 @@ media_player:
   - id: !extend audio_player
     on_state:
       - lambda: |-
-          ESP_LOGD("sleep_timer", "audio_player state changed: %d",
-                   static_cast<int>(id(audio_player).state));
+          ESP_LOGD("sleep_timer", "audio_player state changed");
       - script.execute: sleep_timer
 
 text_sensor:

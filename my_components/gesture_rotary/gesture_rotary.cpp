@@ -17,18 +17,18 @@ void GestureRotary::setup() {
     return;
   }
 
-  const uint32_t width = lv_display_get_horizontal_resolution(display);
-  const uint32_t height = lv_display_get_vertical_resolution(display);
+  const int32_t width = lv_display_get_horizontal_resolution(display);
+  const int32_t height = lv_display_get_vertical_resolution(display);
   if (width < 2 || height < 2) {
     ESP_LOGE(TAG, "Invalid LVGL display dimensions");
     this->mark_failed();
     return;
   }
 
-  this->start_x_ = static_cast<int16_t>(width / 2);
+  this->start_x_ = width / 2;
   // The MusicBox status bar is 30 px high. The synthetic pointer starts
   // inside it so the existing native LVGL swipe handlers receive the gesture.
-  this->start_y_ = static_cast<int16_t>(std::min<uint32_t>(15, height - 1));
+  this->start_y_ = std::min<int32_t>(15, height - 1);
   this->last_x_ = this->start_x_;
   this->last_y_ = this->start_y_;
 
@@ -55,6 +55,18 @@ void GestureRotary::setup() {
   ESP_LOGI(TAG, "Registered virtual LVGL pointer input device");
 }
 
+void GestureRotary::loop() {
+  if (!this->button_pressed_ || this->rotated_while_pressed_ || this->long_press_sent_)
+    return;
+
+  if (millis() - this->press_started_ < this->long_press_time_)
+    return;
+
+  this->long_press_sent_ = true;
+  ESP_LOGI(TAG, "Button held for %u ms; triggering long press", this->long_press_time_);
+  this->on_long_press_callback_.call();
+}
+
 void GestureRotary::dump_config() {
   ESP_LOGCONFIG(TAG, "Gesture Rotary:");
   ESP_LOGCONFIG(TAG, "  Long press time: %u ms", this->long_press_time_);
@@ -72,13 +84,8 @@ void GestureRotary::on_button_state_(bool pressed) {
   }
 
   this->button_pressed_ = false;
-  const uint32_t press_duration = millis() - this->press_started_;
-  if (!this->rotated_while_pressed_ && press_duration >= this->long_press_time_) {
-    this->long_press_sent_ = this->queue_swipe_(0, static_cast<int16_t>(this->gesture_distance_));
-    ESP_LOGD(TAG, "Button hold recognized as swipe down");
-  } else if (!this->rotated_while_pressed_) {
+  if (!this->rotated_while_pressed_ && !this->long_press_sent_)
     this->click();
-  }
   this->on_release_callback_.call();
 }
 
@@ -91,7 +98,7 @@ void GestureRotary::on_clockwise_() {
     return;
 
   this->rotated_while_pressed_ = true;
-  this->queue_swipe_(-static_cast<int16_t>(this->gesture_distance_), 0);
+  this->queue_swipe_(-this->gesture_distance_, 0);
 }
 
 void GestureRotary::on_anticlockwise_() {
@@ -103,10 +110,10 @@ void GestureRotary::on_anticlockwise_() {
     return;
 
   this->rotated_while_pressed_ = true;
-  this->queue_swipe_(static_cast<int16_t>(this->gesture_distance_), 0);
+  this->queue_swipe_(this->gesture_distance_, 0);
 }
 
-bool GestureRotary::queue_swipe_(int16_t dx, int16_t dy) {
+bool GestureRotary::queue_swipe_(int32_t dx, int32_t dy) {
   if (this->queue_size_ + 3 > QUEUE_SIZE) {
     ESP_LOGW(TAG, "Gesture queue full; dropping rotary gesture");
     return false;
@@ -115,10 +122,8 @@ bool GestureRotary::queue_swipe_(int16_t dx, int16_t dy) {
   auto *display = this->get_parent()->get_disp();
   const int32_t width = lv_display_get_horizontal_resolution(display);
   const int32_t height = lv_display_get_vertical_resolution(display);
-  const int16_t end_x = static_cast<int16_t>(
-      std::clamp<int32_t>(static_cast<int32_t>(this->start_x_) + dx, 0, width - 1));
-  const int16_t end_y = static_cast<int16_t>(
-      std::clamp<int32_t>(static_cast<int32_t>(this->start_y_) + dy, 0, height - 1));
+  const int32_t end_x = std::clamp(this->start_x_ + dx, 0, width - 1);
+  const int32_t end_y = std::clamp(this->start_y_ + dy, 0, height - 1);
 
   this->queue_sample_(this->start_x_, this->start_y_, LV_INDEV_STATE_PRESSED);
   this->queue_sample_(end_x, end_y, LV_INDEV_STATE_PRESSED);
@@ -126,7 +131,7 @@ bool GestureRotary::queue_swipe_(int16_t dx, int16_t dy) {
   return true;
 }
 
-bool GestureRotary::queue_sample_(int16_t x, int16_t y, lv_indev_state_t state) {
+bool GestureRotary::queue_sample_(int32_t x, int32_t y, lv_indev_state_t state) {
   if (this->queue_size_ >= QUEUE_SIZE)
     return false;
 
@@ -152,8 +157,8 @@ void GestureRotary::read_cb(lv_indev_t *indev, lv_indev_data_t *data) {
   self->queue_head_ = (self->queue_head_ + 1) % QUEUE_SIZE;
   self->queue_size_--;
 
-  self->last_x_ = static_cast<int16_t>(sample.point.x);
-  self->last_y_ = static_cast<int16_t>(sample.point.y);
+  self->last_x_ = sample.point.x;
+  self->last_y_ = sample.point.y;
   data->point = sample.point;
   data->state = sample.state;
   // Process one sample per LVGL input timer tick so separate swipes are

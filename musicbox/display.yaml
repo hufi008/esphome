@@ -142,7 +142,7 @@ lvgl:
           on_swipe_down:
             - logger.log: "SWIPE-TOP: nach unten erkannt"
             - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-            - script.execute: rotary_long_press
+            - switch.turn_off: power_switch
           widgets:
             - label:
                 id: lvgl_label_status_title

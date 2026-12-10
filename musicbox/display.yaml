@@ -521,7 +521,7 @@ lvgl:
           - lvgl.label.update:
               id: lvgl_label_brightness_mode
               text: !lambda |
-                return id(ha_backlight_auto).state ? std::string("Automatik") : std::string("Manuell");
+                return id(backlight_auto).state ? std::string("Automatik") : std::string("Manuell");
           - lvgl.label.update:
               id: lvgl_label_illuminance
               text: !lambda |
@@ -533,7 +533,7 @@ lvgl:
               id: lvgl_label_brightness_value
               text: !lambda |
                 char buffer[32];
-                snprintf(buffer, sizeof(buffer), "Display: %.0f%%", id(ha_backlight_man).state * 5.0f);
+                snprintf(buffer, sizeof(buffer), "Display: %.0f%%", id(backlight_man).state * 5.0f);
                 return std::string(buffer);
           - lvgl.widget.focus:
               id: lvgl_slider_backlight
@@ -557,7 +557,7 @@ lvgl:
               pad_row: 8
             on_click:
               then:
-                - switch.toggle: ha_backlight_auto
+                - switch.toggle: backlight_auto
             widgets:
               - label:
                   id: lvgl_label_brightness_mode

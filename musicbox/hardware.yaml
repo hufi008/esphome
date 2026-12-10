@@ -36,6 +36,16 @@ sensor:
       - debounce: 50ms
       - throttle: 50ms
 
+  - platform: sendspin
+    id: track_progress
+    type: track_progress
+    internal: true
+    update_interval: 1s
+  - platform: sendspin
+    id: track_duration
+    type: track_duration
+    internal: true
+
 binary_sensor:
   - platform: gpio
     id: my_encoder_button
@@ -45,6 +55,10 @@ binary_sensor:
       mode: INPUT_PULLUP
     filters:
       - delayed_on_off: 20ms
+
+  - platform: template
+    id: lvgl_encoder_enter
+    internal: true
 
 output:
   - platform: ledc
@@ -70,3 +84,85 @@ output:
 #           }
 #     on_release:
 #       - logger.log: "TOUCH: Release"
+
+sendspin:
+  task_stack_in_psram: true
+  manufacturer: "HUFI"
+  model: "MusicBox"
+
+media_source:
+  - platform: sendspin
+    id: sendspin_media_source
+    task_stack_in_psram: true
+    buffer_size: 262144
+    decode_memory: internal
+
+media_player:
+  - platform: sendspin
+    id: sendspin_player
+    name: "MusicBox Group"
+
+  - platform: speaker_source
+    id: audio_player
+    name: "MusicBox Audio"
+    disabled_by_default: true
+    volume_initial: 100%
+    media_pipeline:
+      speaker: my_speaker
+      sources:
+        - sendspin_media_source
+      format: FLAC
+      sample_rate: 48000
+      num_channels: 2
+
+text_sensor:
+  - platform: sendspin
+    id: track_title
+    type: title
+    internal: true
+  - platform: sendspin
+    id: track_artist
+    type: artist
+    internal: true
+  - platform: sendspin
+    id: track_album
+    type: album
+    internal: true
+
+number:
+  - platform: lvgl
+    id: backlight_man
+    name: "Display Helligkeit"
+    widget: lvgl_slider_backlight
+    restore_value: true
+    trigger: on_change
+
+switch:
+  - platform: lvgl
+    id: backlight_auto
+    name: "Display Automatik"
+    icon: mdi:brightness-auto
+    widget: lvgl_checkbox_backlight_auto
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: template
+    id: power_switch
+    name: "MusicBox Power"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+
+image:
+  - platform: sendspin
+    id: sendspin_artwork
+    format: JPEG
+    type: RGB565
+    resize: ${cover_image_dimension}
+    current_image:
+      id: album_art
+
+select:
+  - platform: lvgl
+    id: sleep_timer_duration_select
+    name: "Sleeptimer"
+    widget: lvgl_dropdown_sleep_timer
+    restore_value: true

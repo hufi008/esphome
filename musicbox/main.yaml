@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.50"
+    version: "0.1.51"
   on_boot:
     - priority: -100
       then:
@@ -81,58 +81,6 @@ gesture_rotary:
         ESP_LOGD("sleep_timer", "encoder button released");
     - script.execute: sleep_timer
     - script.execute: rotary_encoder_release
-sendspin:
-  task_stack_in_psram: true
-  manufacturer: "HUFI"
-  model: "MusicBox"
-
-media_source:
-  - platform: sendspin
-    id: sendspin_media_source
-    task_stack_in_psram: true
-    buffer_size: 262144
-    decode_memory: internal
-
-media_player:
-  - platform: sendspin
-    id: sendspin_player
-    name: "MusicBox Group"
-    on_state:
-      - lambda: |-
-          ESP_LOGD("sleep_timer", "sendspin_player state changed: %d",
-                   static_cast<int>(id(sendspin_player).state));
-      - lvgl.label.update:
-          id: lvgl_label_volume
-          text: !lambda |
-            char buffer[16];
-            snprintf(buffer, sizeof(buffer), "VOL %.0f%%",
-                     id(sendspin_player).volume * 100.0f);
-            return std::string(buffer);
-      - lvgl.label.update:
-          id: lvgl_label_play_pause_icon
-          text: !lambda |
-            if (id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING) {
-              return std::string("\xEF\x81\x8C");
-            }
-            return std::string("\xEF\x81\x8B");
-
-  - platform: speaker_source
-    id: audio_player
-    name: "MusicBox Audio"
-    disabled_by_default: true
-    volume_initial: 100%
-    on_state:
-      - lambda: |-
-          ESP_LOGD("sleep_timer", "audio_player state changed: %d",
-                   static_cast<int>(id(audio_player).state));
-      - script.execute: sleep_timer
-    media_pipeline:
-      speaker: my_speaker
-      sources:
-        - sendspin_media_source
-      format: FLAC
-      sample_rate: 48000
-      num_channels: 2
 
 script:
   - id: sleep_timer
@@ -309,29 +257,48 @@ script:
 
                 id(backlight_pwm).set_level(brightness);
 
+media_player:
+  - id: !extend sendspin_player
+    on_state:
+      - lambda: |-
+          ESP_LOGD("sleep_timer", "sendspin_player state changed: %d",
+                   static_cast<int>(id(sendspin_player).state));
+      - lvgl.label.update:
+          id: lvgl_label_volume
+          text: !lambda |
+            char buffer[16];
+            snprintf(buffer, sizeof(buffer), "VOL %.0f%%",
+                     id(sendspin_player).volume * 100.0f);
+            return std::string(buffer);
+      - lvgl.label.update:
+          id: lvgl_label_play_pause_icon
+          text: !lambda |
+            if (id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING) {
+              return std::string("\xEF\x81\x8C");
+            }
+            return std::string("\xEF\x81\x8B");
+
+  - id: !extend audio_player
+    on_state:
+      - lambda: |-
+          ESP_LOGD("sleep_timer", "audio_player state changed: %d",
+                   static_cast<int>(id(audio_player).state));
+      - script.execute: sleep_timer
+
 text_sensor:
-  - platform: sendspin
-    id: track_title
-    type: title
-    internal: true
+  - id: !extend track_title
     on_value:
       then:
         - lvgl.label.update:
             id: lvgl_label_track_title
             text: !lambda return x.c_str();
-  - platform: sendspin
-    id: track_artist
-    type: artist
-    internal: true
+  - id: !extend track_artist
     on_value:
       then:
         - lvgl.label.update:
             id: lvgl_label_track_artist
             text: !lambda return x.c_str();
-  - platform: sendspin
-    id: track_album
-    type: album
-    internal: true
+  - id: !extend track_album
     on_value:
       then:
         - lvgl.label.update:
@@ -339,11 +306,7 @@ text_sensor:
             text: !lambda return x.c_str();
 
 sensor:
-  - platform: sendspin
-    id: track_progress
-    type: track_progress
-    internal: true
-    update_interval: 1s
+  - id: !extend track_progress
     on_value:
       then:
         - lvgl.label.update:
@@ -355,10 +318,7 @@ sensor:
                        floorf(x / 60000.0f), fmodf(x / 1000.0f, 60.0f));
               return std::string(buffer);
         - script.execute: update_track_progress_bar
-  - platform: sendspin
-    id: track_duration
-    type: track_duration
-    internal: true
+  - id: !extend track_duration
     on_value:
       then:
         - lvgl.label.update:
@@ -387,12 +347,7 @@ sensor:
               - script.execute: update_backlight
 
 number:
-  - platform: lvgl
-    id: backlight_man
-    name: "Display Helligkeit"
-    widget: lvgl_slider_backlight
-    restore_value: true
-    trigger: on_change
+  - id: !extend backlight_man
     on_value:
       then:
         - if:
@@ -410,12 +365,7 @@ number:
               return std::string(buffer);
 
 switch:
-  - platform: lvgl
-    id: backlight_auto
-    name: "Display Automatik"
-    icon: mdi:brightness-auto
-    widget: lvgl_checkbox_backlight_auto
-    restore_mode: RESTORE_DEFAULT_OFF
+  - id: !extend backlight_auto
     on_turn_on:
       then:
         - lvgl.label.update:
@@ -429,11 +379,7 @@ switch:
             text: "Manuell"
         - script.execute: update_backlight
 
-  - platform: template
-    id: power_switch
-    name: "MusicBox Power"
-    optimistic: true
-    restore_mode: ALWAYS_OFF
+  - id: !extend power_switch
     on_turn_on:
       then:
         - lambda: |-
@@ -449,24 +395,14 @@ switch:
         - script.execute: update_backlight
 
 image:
-  - platform: sendspin
-    id: sendspin_artwork
-    format: JPEG
-    type: RGB565
-    resize: ${cover_image_dimension}
-    current_image:
-      id: album_art
+  - id: !extend sendspin_artwork
     on_image_display:
       - lvgl.image.update:
           id: lvgl_img_album_art
           src: album_art
 
 select:
-  - platform: lvgl
-    id: sleep_timer_duration_select
-    name: "Sleeptimer"
-    widget: lvgl_dropdown_sleep_timer
-    restore_value: true
+  - id: !extend sleep_timer_duration_select
     on_value:
       then:
         - lambda: |-
@@ -475,9 +411,3 @@ select:
             ESP_LOGD("sleep_timer", "selection changed: '%s' => %us",
                      x.c_str(), id(sleep_timer_duration));
         - script.execute: sleep_timer
-
-binary_sensor:
-  - platform: template
-    id: lvgl_encoder_enter
-    internal: true
-

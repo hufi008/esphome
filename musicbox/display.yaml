@@ -287,6 +287,8 @@ lvgl:
                   widgets:
                     - image:
                         id: lvgl_img_album_art
+                        width: 150
+                        height: 150
                         src: album_art
                         align: CENTER
                         bg_color: 0xD8D8D8

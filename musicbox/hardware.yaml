@@ -22,6 +22,11 @@ speaker:
     buffer_duration: 500ms
 
 sensor:
+  - platform: wifi_signal
+    id: wifi_signal_id
+    update_interval: 30s
+    internal: true
+
   - platform: rotary_encoder
     id: my_encoder_pulse
     pin_a:

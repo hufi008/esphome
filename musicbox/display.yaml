@@ -16,6 +16,17 @@ font:
     glyphsets:
       - GF_Latin_Core
     ignore_missing_glyphs: true
+    extras:
+      - file: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
+        glyphs:
+          - "\uF091F"
+          - "\uF0922"
+          - "\uF0925"
+          - "\uF0928"
+          - "\uF16C3"
+          - "\uF7CF"
+          - "\uF0387"
+          - "\uF2CB"
   - file:
       type: gfonts
       family: Roboto Condensed
@@ -149,12 +160,36 @@ lvgl:
                 clickable: true
                 scrollable: false
             - label:
-                id: lvgl_label_status_connection
-                text: "SENDSPIN"
+                id: lvgl_label_status_wifi
+                text: ""
                 text_color: 0xAFC8D8
                 text_font: font_small
                 align: RIGHT_MID
                 x: -8
+                y: 0
+            - label:
+                id: lvgl_label_status_ha
+                text: ""
+                text_color: 0xAFC8D8
+                text_font: font_small
+                align: RIGHT_MID
+                x: -30
+                y: 0
+            - label:
+                id: lvgl_label_status_ma
+                text: ""
+                text_color: 0xAFC8D8
+                text_font: font_small
+                align: RIGHT_MID
+                x: -52
+                y: 0
+            - label:
+                id: lvgl_label_status_sendspin
+                text: ""
+                text_color: 0xAFC8D8
+                text_font: font_small
+                align: RIGHT_MID
+                x: -74
                 y: 0
   pages:
     - id: lvgl_page_boot

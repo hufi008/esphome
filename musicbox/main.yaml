@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.56"
+    version: "0.1.57"
   on_boot:
     - priority: -100
       then:
@@ -21,6 +21,10 @@ globals:
     type: uint32_t
     restore_value: no
     initial_value: "0"
+  - id: statusbar_symbols
+    type: std::array<std::string, 4>
+    restore_value: no
+    initial_value: '{"", "", "", ""}'
 
 gesture_rotary:
   id: my_gesture_rotary
@@ -89,6 +93,21 @@ gesture_rotary:
     - script.execute: sleep_timer
 
 script:
+  - id: update_statusbar
+    then:
+      - lvgl.label.update:
+          id: lvgl_label_status_wifi
+          text: !lambda return id(statusbar_symbols)[0];
+      - lvgl.label.update:
+          id: lvgl_label_status_ha
+          text: !lambda return id(statusbar_symbols)[1];
+      - lvgl.label.update:
+          id: lvgl_label_status_ma
+          text: !lambda return id(statusbar_symbols)[2];
+      - lvgl.label.update:
+          id: lvgl_label_status_sendspin
+          text: !lambda return id(statusbar_symbols)[3];
+
   - id: sleep_timer
     mode: restart
     then:
@@ -200,6 +219,26 @@ script:
 
                 id(backlight_pwm).set_level(brightness);
 
+wifi:
+  on_connect:
+    then:
+      - lambda: id(statusbar_symbols)[0] = "\uF0928";
+      - script.execute: update_statusbar
+  on_disconnect:
+    then:
+      - lambda: id(statusbar_symbols)[0].clear();
+      - script.execute: update_statusbar
+
+api:
+  on_client_connected:
+    then:
+      - lambda: id(statusbar_symbols)[1] = "\uF7CF";
+      - script.execute: update_statusbar
+  on_client_disconnected:
+    then:
+      - lambda: id(statusbar_symbols)[1].clear();
+      - script.execute: update_statusbar
+
 media_player:
   - id: !extend sendspin_player
     on_state:
@@ -247,6 +286,17 @@ text_sensor:
             text: !lambda return x.c_str();
 
 sensor:
+  - id: !extend wifi_signal_id
+    on_value:
+      then:
+        - lambda: |-
+            const int level = x > -55.0f ? 3 : x > -65.0f ? 2 : x > -75.0f ? 1 : 0;
+            const char *wifi_icons[] = {
+              "\uF091F", "\uF0922", "\uF0925", "\uF0928"
+            };
+            id(statusbar_symbols)[0] = wifi_icons[level];
+        - script.execute: update_statusbar
+
   - id: !extend track_progress
     on_value:
       then:

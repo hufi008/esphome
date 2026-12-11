@@ -19,14 +19,14 @@ font:
     extras:
       - file: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
         glyphs:
-          - "\uF091F"
-          - "\uF0922"
-          - "\uF0925"
-          - "\uF0928"
-          - "\uF16C3"
-          - "\uF7CF"
-          - "\uF0387"
-          - "\uF2CB"
+          - "\U000F091F"
+          - "\U000F0922"
+          - "\U000F0925"
+          - "\U000F0928"
+          - "\U000F16C3"
+          - "\U000F7CF"
+          - "\U000F0387"
+          - "\U000F2CB"
   - file:
       type: gfonts
       family: Roboto Condensed

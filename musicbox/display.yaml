@@ -557,7 +557,6 @@ lvgl:
                         height: 42
                         text_font: font_medium
                         dir: BOTTOM
-                        symbol: ""
                         options:
                           - "Aus"
                           - "15 Minuten"

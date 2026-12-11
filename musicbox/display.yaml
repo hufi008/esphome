@@ -181,6 +181,8 @@ lvgl:
                 x: -8
                 y: 0
                 hidden: true
+                image_recolor: 0xFFFFFF
+                image_recolor_opa: COVER
             - image:
                 id: lvgl_img_status_ha
                 src: img_status_ha
@@ -190,6 +192,8 @@ lvgl:
                 x: -30
                 y: 0
                 hidden: true
+                image_recolor: 0xFFFFFF
+                image_recolor_opa: COVER
             - image:
                 id: lvgl_img_status_ma
                 src: img_status_ma
@@ -199,6 +203,8 @@ lvgl:
                 x: -52
                 y: 0
                 hidden: true
+                image_recolor: 0xFFFFFF
+                image_recolor_opa: COVER
             - image:
                 id: lvgl_img_status_sendspin
                 src: img_status_sendspin
@@ -208,6 +214,8 @@ lvgl:
                 x: -74
                 y: 0
                 hidden: true
+                image_recolor: 0xFFFFFF
+                image_recolor_opa: COVER
   pages:
     - id: lvgl_page_boot
       skip: true
@@ -473,6 +481,8 @@ lvgl:
                               width: 20
                               height: 20
                               align: CENTER
+                              image_recolor: 0xFFFFFF
+                              image_recolor_opa: COVER
                     - button:
                         id: lvgl_button_play_pause
                         width: 36%
@@ -488,6 +498,8 @@ lvgl:
                               width: 20
                               height: 20
                               align: CENTER
+                              image_recolor: 0xFFFFFF
+                              image_recolor_opa: COVER
                     - button:
                         id: lvgl_button_next
                         width: 28%
@@ -502,6 +514,8 @@ lvgl:
                               width: 20
                               height: 20
                               align: CENTER
+                              image_recolor: 0xFFFFFF
+                              image_recolor_opa: COVER
 
     - id: lvgl_page_sleeptimer
       on_load:
@@ -529,22 +543,38 @@ lvgl:
               - label:
                   text: "Ausschalten nach"
                   text_font: font_medium
-              - dropdown:
-                  id: lvgl_dropdown_sleep_timer
+              - obj:
                   width: 75%
                   height: 42
-                  text_font: font_medium
-                  dir: BOTTOM
-                  symbol: ""
-                  options:
-                    - "Aus"
-                    - "15 Minuten"
-                    - "30 Minuten"
-                    - "45 Minuten"
-                    - "60 Minuten"
-                  dropdown_list:
-                    max_height: 140
-                    text_font: font_small
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  widgets:
+                    - dropdown:
+                        id: lvgl_dropdown_sleep_timer
+                        width: 100%
+                        height: 42
+                        text_font: font_medium
+                        dir: BOTTOM
+                        symbol: ""
+                        options:
+                          - "Aus"
+                          - "15 Minuten"
+                          - "30 Minuten"
+                          - "45 Minuten"
+                          - "60 Minuten"
+                        dropdown_list:
+                          max_height: 140
+                          text_font: font_small
+                    - image:
+                        src: img_dropdown
+                        width: 20
+                        height: 20
+                        align: RIGHT_MID
+                        x: -8
+                        image_recolor: 0xFFFFFF
+                        image_recolor_opa: COVER
               - label:
                   text: "Der Countdown läuft während der Wiedergabe."
                   text_font: font_small

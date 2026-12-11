@@ -14,19 +14,8 @@ font:
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
-      - GF_Latin_Core
+      - GF_Latin_Kernel
     ignore_missing_glyphs: true
-    extras:
-      - file: "https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/fonts/materialdesignicons-webfont.ttf"
-        glyphs:
-          - "\U000F091F"
-          - "\U000F0922"
-          - "\U000F0925"
-          - "\U000F0928"
-          - "\U000F16C3"
-          - "\U000F07CF"
-          - "\U000F0387"
-          - "\U0000F2CB"
   - file:
       type: gfonts
       family: Roboto Condensed
@@ -36,16 +25,8 @@ font:
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
-      - GF_Latin_Core
+      - GF_Latin_Kernel
     ignore_missing_glyphs: true
-    extras:
-      - file: "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/5.15.4/webfonts/fa-solid-900.ttf"
-        glyphs:
-          - "\uF048"
-          - "\uF04B"
-          - "\uF04C"
-          - "\uF051"
-          - "\uF078"
   - file:
       type: gfonts
       family: Roboto Condensed
@@ -55,7 +36,7 @@ font:
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
-      - GF_Latin_Core
+      - GF_Latin_Kernel
     ignore_missing_glyphs: true
   - file:
       type: gfonts
@@ -66,7 +47,7 @@ font:
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
-      - GF_Latin_Core
+      - GF_Latin_Kernel
     ignore_missing_glyphs: true
   - file:
       type: gfonts
@@ -77,9 +58,41 @@ font:
     glyphs:
       - äöüÄÖÜß°»«
     glyphsets:
-      - GF_Latin_Core
+      - GF_Latin_Kernel
     ignore_missing_glyphs: true
 
+# Display icons are image assets, kept separate from text fonts.
+image:
+  - platform: file
+    defaults:
+      type: RGB565
+      transparency: alpha_channel
+      resize: 20x20
+    files:
+      - file: mdi:wifi-strength-1
+        id: img_status_wifi_1
+      - file: mdi:wifi-strength-2
+        id: img_status_wifi_2
+      - file: mdi:wifi-strength-3
+        id: img_status_wifi_3
+      - file: mdi:wifi-strength-4
+        id: img_status_wifi_4
+      - file: mdi:home-assistant
+        id: img_status_ha
+      - file: mdi:music-note
+        id: img_status_ma
+      - file: mdi:cast-audio
+        id: img_status_sendspin
+      - file: mdi:skip-previous
+        id: img_previous
+      - file: mdi:play
+        id: img_play
+      - file: mdi:pause
+        id: img_pause
+      - file: mdi:skip-next
+        id: img_next
+      - file: mdi:chevron-down
+        id: img_dropdown
 
 lvgl:
   id: my_lvgl
@@ -159,38 +172,42 @@ lvgl:
                 y: 0
                 clickable: true
                 scrollable: false
-            - label:
-                id: lvgl_label_status_wifi
-                text: ""
-                text_color: 0xAFC8D8
-                text_font: font_small
+            - image:
+                id: lvgl_img_status_wifi
+                src: img_status_wifi_4
+                width: 20
+                height: 20
                 align: RIGHT_MID
                 x: -8
                 y: 0
-            - label:
-                id: lvgl_label_status_ha
-                text: ""
-                text_color: 0xAFC8D8
-                text_font: font_small
+                hidden: true
+            - image:
+                id: lvgl_img_status_ha
+                src: img_status_ha
+                width: 20
+                height: 20
                 align: RIGHT_MID
                 x: -30
                 y: 0
-            - label:
-                id: lvgl_label_status_ma
-                text: ""
-                text_color: 0xAFC8D8
-                text_font: font_small
+                hidden: true
+            - image:
+                id: lvgl_img_status_ma
+                src: img_status_ma
+                width: 20
+                height: 20
                 align: RIGHT_MID
                 x: -52
                 y: 0
-            - label:
-                id: lvgl_label_status_sendspin
-                text: ""
-                text_color: 0xAFC8D8
-                text_font: font_small
+                hidden: true
+            - image:
+                id: lvgl_img_status_sendspin
+                src: img_status_sendspin
+                width: 20
+                height: 20
                 align: RIGHT_MID
                 x: -74
                 y: 0
+                hidden: true
   pages:
     - id: lvgl_page_boot
       skip: true
@@ -451,10 +468,11 @@ lvgl:
                             - media_player.previous:
                                 id: sendspin_player
                         widgets:
-                          - label:
-                              text: "\uF048"
+                          - image:
+                              src: img_previous
+                              width: 20
+                              height: 20
                               align: CENTER
-                              text_font: font_medium
                     - button:
                         id: lvgl_button_play_pause
                         width: 36%
@@ -464,11 +482,12 @@ lvgl:
                             - media_player.toggle:
                                 id: sendspin_player
                         widgets:
-                          - label:
-                              id: lvgl_label_play_pause_icon
-                              text: "\uF04B"
+                          - image:
+                              id: lvgl_img_play_pause
+                              src: img_play
+                              width: 20
+                              height: 20
                               align: CENTER
-                              text_font: font_medium
                     - button:
                         id: lvgl_button_next
                         width: 28%
@@ -478,10 +497,11 @@ lvgl:
                             - media_player.next:
                                 id: sendspin_player
                         widgets:
-                          - label:
-                              text: "\uF051"
+                          - image:
+                              src: img_next
+                              width: 20
+                              height: 20
                               align: CENTER
-                              text_font: font_medium
 
     - id: lvgl_page_sleeptimer
       on_load:
@@ -515,7 +535,7 @@ lvgl:
                   height: 42
                   text_font: font_medium
                   dir: BOTTOM
-                  symbol: "\uF078"
+                  symbol: ""
                   options:
                     - "Aus"
                     - "15 Minuten"

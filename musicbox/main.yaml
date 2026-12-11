@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.61"
+    version: "0.1.62"
   on_boot:
     - priority: -100
       then:
@@ -21,10 +21,6 @@ globals:
     type: uint32_t
     restore_value: no
     initial_value: "0"
-  - id: statusbar_symbols
-    type: std::array<std::string, 4>
-    restore_value: no
-    initial_value: '{"", "", "", ""}'
 
 gesture_rotary:
   id: my_gesture_rotary
@@ -93,21 +89,6 @@ gesture_rotary:
     - script.execute: sleep_timer
 
 script:
-  - id: update_statusbar
-    then:
-      - lvgl.label.update:
-          id: lvgl_label_status_wifi
-          text: !lambda return id(statusbar_symbols)[0];
-      - lvgl.label.update:
-          id: lvgl_label_status_ha
-          text: !lambda return id(statusbar_symbols)[1];
-      - lvgl.label.update:
-          id: lvgl_label_status_ma
-          text: !lambda return id(statusbar_symbols)[2];
-      - lvgl.label.update:
-          id: lvgl_label_status_sendspin
-          text: !lambda return id(statusbar_symbols)[3];
-
   - id: sleep_timer
     mode: restart
     then:
@@ -222,22 +203,21 @@ script:
 wifi:
   on_connect:
     then:
-      - lambda: id(statusbar_symbols)[0] = "\uF0928";
-      - script.execute: update_statusbar
+      - lvgl.image.update:
+          id: lvgl_img_status_wifi
+          src: img_status_wifi_4
+      - lvgl.widget.show: lvgl_img_status_wifi
   on_disconnect:
     then:
-      - lambda: id(statusbar_symbols)[0].clear();
-      - script.execute: update_statusbar
+      - lvgl.widget.hide: lvgl_img_status_wifi
 
 api:
   on_client_connected:
     then:
-      - lambda: id(statusbar_symbols)[1] = "\uF7CF";
-      - script.execute: update_statusbar
+      - lvgl.widget.show: lvgl_img_status_ha
   on_client_disconnected:
     then:
-      - lambda: id(statusbar_symbols)[1].clear();
-      - script.execute: update_statusbar
+      - lvgl.widget.hide: lvgl_img_status_ha
 
 media_player:
   - id: !extend sendspin_player
@@ -251,13 +231,17 @@ media_player:
             snprintf(buffer, sizeof(buffer), "VOL %.0f%%",
                      id(sendspin_player).volume * 100.0f);
             return std::string(buffer);
-      - lvgl.label.update:
-          id: lvgl_label_play_pause_icon
-          text: !lambda |
-            if (id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING) {
-              return std::string("\xEF\x81\x8C");
-            }
-            return std::string("\xEF\x81\x8B");
+      - if:
+          condition:
+            lambda: return id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING;
+          then:
+            - lvgl.image.update:
+                id: lvgl_img_play_pause
+                src: img_pause
+          else:
+            - lvgl.image.update:
+                id: lvgl_img_play_pause
+                src: img_play
 
   - id: !extend audio_player
     on_state:
@@ -289,13 +273,34 @@ sensor:
   - id: !extend wifi_signal_id
     on_value:
       then:
-        - lambda: |-
-            const int level = x > -55.0f ? 3 : x > -65.0f ? 2 : x > -75.0f ? 1 : 0;
-            const char *wifi_icons[] = {
-              "\uF091F", "\uF0922", "\uF0925", "\uF0928"
-            };
-            id(statusbar_symbols)[0] = wifi_icons[level];
-        - script.execute: update_statusbar
+        - if:
+            condition:
+              lambda: return x > -55.0f;
+            then:
+              - lvgl.image.update:
+                  id: lvgl_img_status_wifi
+                  src: img_status_wifi_4
+        - if:
+            condition:
+              lambda: return x <= -55.0f && x > -65.0f;
+            then:
+              - lvgl.image.update:
+                  id: lvgl_img_status_wifi
+                  src: img_status_wifi_3
+        - if:
+            condition:
+              lambda: return x <= -65.0f && x > -75.0f;
+            then:
+              - lvgl.image.update:
+                  id: lvgl_img_status_wifi
+                  src: img_status_wifi_2
+        - if:
+            condition:
+              lambda: return x <= -75.0f;
+            then:
+              - lvgl.image.update:
+                  id: lvgl_img_status_wifi
+                  src: img_status_wifi_1
 
   - id: !extend track_progress
     on_value:

@@ -300,15 +300,19 @@ lvgl:
 
               # Album artwork fills the complete left-hand content area.
               - obj:
+                  width: 154
+                  height: 154
                   bg_opa: TRANSP
-                  border_width: 0
+                  border_width: 2
+                  border_color: 0x303030
+                  radius: 2
                   pad_all: 0
                   scrollable: false
                   grid_cell_row_pos: 1
                   grid_cell_column_pos: 0
                   grid_cell_row_span: 4
-                  grid_cell_x_align: STRETCH
-                  grid_cell_y_align: STRETCH
+                  grid_cell_x_align: CENTER
+                  grid_cell_y_align: CENTER
                   widgets:
                     - image:
                         id: lvgl_img_album_art
@@ -316,13 +320,6 @@ lvgl:
                         height: 150
                         src: album_art
                         align: CENTER
-                        bg_color: 0xD8D8D8
-                        bg_grad_color: 0x686868
-                        bg_grad_dir: VER
-                        bg_opa: COVER
-                        border_width: 2
-                        border_color: 0x303030
-                        radius: 2
                         clickable: true
                         scrollable: false
                         gesture_bubble: false

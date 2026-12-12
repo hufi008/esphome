@@ -1,0 +1,154 @@
+# musicbox/info_screen.yaml
+# Local information sources for the MusicBox Info page.
+# No Home Assistant entities are used here.
+
+sun:
+  id: sun_id
+  latitude: !secret latitude
+  longitude: !secret longitude
+
+time:
+  - id: !extend my_time
+    on_time_sync:
+      then:
+        - component.update: moon_phase
+
+text_sensor:
+  - platform: sun
+    id: sunrise_time
+    type: sunrise
+    format: "%H:%M"
+    internal: true
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_info_sunrise
+            text: !lambda |-
+              if (x.empty()) return std::string("Aufgang --:--");
+              return str_sprintf("Aufgang %s", x.c_str())
+
+  - platform: sun
+    id: sunset_time
+    type: sunset
+    format: "%H:%M"
+    internal: true
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_info_sunset
+            text: !lambda |-
+              if (x.empty()) return std::string("Untergang --:--");
+              return str_sprintf("Untergang %s", x.c_str())
+
+  - platform: my_moon
+    id: moon_phase
+    name: "Mondphase"
+    time_id: my_time
+    update_interval: 60s
+    internal: true
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_info_moon
+            text: !lambda |-
+              if (x == "new_moon") return std::string("Neumond");
+              if (x == "waxing_crescent") return std::string("Zunehmende Sichel");
+              if (x == "first_quarter") return std::string("Erstes Viertel");
+              if (x == "waxing_gibbous") return std::string("Zunehmender Mond");
+              if (x == "full_moon") return std::string("Vollmond");
+              if (x == "waning_gibbous") return std::string("Abnehmender Mond");
+              if (x == "last_quarter") return std::string("Letztes Viertel");
+              if (x == "waning_crescent") return std::string("Abnehmende Sichel");
+              return std::string("Mondphase: Unbekannt");
+        - if:
+            condition:
+              lambda: return x == "new_moon";
+            then:
+              - lvgl.image.update:
+                  id: lvgl_img_info_moon
+                  src: img_moon_new_moon
+        - if:
+            condition:
+              lambda: return x == "waxing_crescent";
+            then:
+              - lvgl.image.update:
+                  id: lvgl_img_info_moon
+                  src: img_moon_waxing_crescent
+        - if:
+            condition:
+              lambda: return x == "first_quarter";
+            then:
+              - lvgl.image.update:
+                  id: lvgl_img_info_moon
+                  src: img_moon_first_quarter
+        - if:
+            condition:
+              lambda: return x == "waxing_gibbous";
+            then:
+              - lvgl.image.update:
+                  id: lvgl_img_info_moon
+                  src: img_moon_waxing_gibbous
+        - if:
+            condition:
+              lambda: return x == "full_moon";
+            then:
+              - lvgl.image.update:
+                  id: lvgl_img_info_moon
+                  src: img_moon_full_moon
+        - if:
+            condition:
+              lambda: return x == "waning_gibbous";
+            then:
+              - lvgl.image.update:
+                  id: lvgl_img_info_moon
+                  src: img_moon_waning_gibbous
+        - if:
+            condition:
+              lambda: return x == "last_quarter";
+            then:
+              - lvgl.image.update:
+                  id: lvgl_img_info_moon
+                  src: img_moon_last_quarter
+        - if:
+            condition:
+              lambda: return x == "waning_crescent";
+            then:
+              - lvgl.image.update:
+                  id: lvgl_img_info_moon
+                  src: img_moon_waning_crescent
+        - if:
+            condition:
+              lambda: return x == "unknown";
+            then:
+              - lvgl.image.update:
+                  id: lvgl_img_info_moon
+                  src: img_moon_unknown
+
+interval:
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            time.has_time: my_time
+          then:
+            - lvgl.label.update:
+                id: lvgl_label_info_time
+                text: !lambda |-
+                  const auto now = id(my_time).now();
+                  char buffer[12];
+                  snprintf(buffer, sizeof(buffer), "%02u:%02u:%02u",
+                           now.hour, now.minute, now.second);
+                  return std::string(buffer);
+            - lvgl.label.update:
+                id: lvgl_label_info_date
+                text: !lambda |-
+                  const auto now = id(my_time).now();
+                  static const char *weekdays[] = {
+                    "", "Sonntag", "Montag", "Dienstag",
+                    "Mittwoch", "Donnerstag", "Freitag", "Samstag"
+                  };
+                  char buffer[40];
+                  snprintf(buffer, sizeof(buffer), "%s, %02u.%02u.%04u",
+                           weekdays[now.day_of_week], now.day_of_month,
+                           now.month, now.year);
+                  return std::string(buffer);

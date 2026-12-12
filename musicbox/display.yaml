@@ -93,6 +93,61 @@ image:
         id: img_next
       - file: mdi:chevron-down
         id: img_dropdown
+  - platform: file
+    file: mdi:weather-sunset-up
+    id: img_sunrise
+    type: binary
+    resize: 24x24
+  - platform: file
+    file: mdi:weather-sunset-down
+    id: img_sunset
+    type: binary
+    resize: 24x24
+  - platform: file
+    file: mdi:help-circle-outline
+    id: img_moon_unknown
+    type: binary
+    resize: 28x28
+  - platform: file
+    file: mdi:moon-new
+    id: img_moon_new_moon
+    type: binary
+    resize: 28x28
+  - platform: file
+    file: mdi:moon-waxing-crescent
+    id: img_moon_waxing_crescent
+    type: binary
+    resize: 28x28
+  - platform: file
+    file: mdi:moon-first-quarter
+    id: img_moon_first_quarter
+    type: binary
+    resize: 28x28
+  - platform: file
+    file: mdi:moon-waxing-gibbous
+    id: img_moon_waxing_gibbous
+    type: binary
+    resize: 28x28
+  - platform: file
+    file: mdi:moon-full
+    id: img_moon_full_moon
+    type: binary
+    resize: 28x28
+  - platform: file
+    file: mdi:moon-waning-gibbous
+    id: img_moon_waning_gibbous
+    type: binary
+    resize: 28x28
+  - platform: file
+    file: mdi:moon-last-quarter
+    id: img_moon_last_quarter
+    type: binary
+    resize: 28x28
+  - platform: file
+    file: mdi:moon-waning-crescent
+    id: img_moon_waning_crescent
+    type: binary
+    resize: 28x28
 
 lvgl:
   id: my_lvgl
@@ -700,14 +755,118 @@ lvgl:
               text: "INFO"
       widgets:
         - obj:
-            width: 100%
-            height: 100%
-            on_click:
-              then:
-                - lvgl.page.show: lvgl_page_media
-                - script.execute: update_backlight
+            x: 0
+            y: ${statusbar_height}
+            width: ${display_width}
+            height: ${display_height - statusbar_height}
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 6
+            scrollable: false
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              pad_row: 3
             widgets:
               - label:
-                  text: "Weitere Funktionen folgen"
-                  align: CENTER
+                  id: lvgl_label_info_time
+                  text: "--:--:--"
+                  width: 100%
+                  text_align: CENTER
+                  text_font: font_giant
+                  text_color: 0xFFFFFF
+              - label:
+                  id: lvgl_label_info_date
+                  text: "Warte auf Zeit"
+                  width: 100%
+                  text_align: CENTER
                   text_font: font_medium
+                  text_color: 0xAFC8D8
+              - obj:
+                  width: 100%
+                  height: 38
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: SPACE_EVENLY
+                    flex_align_cross: CENTER
+                  widgets:
+                    - obj:
+                        width: 48%
+                        height: 100%
+                        bg_opa: TRANSP
+                        border_width: 0
+                        pad_all: 0
+                        scrollable: false
+                        layout:
+                          type: FLEX
+                          flex_flow: ROW
+                          flex_align_main: CENTER
+                          flex_align_cross: CENTER
+                        widgets:
+                          - image:
+                              src: img_sunrise
+                              width: 24
+                              height: 24
+                              image_recolor: 0xFFC66D
+                              image_recolor_opa: COVER
+                          - label:
+                              id: lvgl_label_info_sunrise
+                              text: "Aufgang --:--"
+                              text_font: font_small
+                              text_color: 0xFFC66D
+                    - obj:
+                        width: 48%
+                        height: 100%
+                        bg_opa: TRANSP
+                        border_width: 0
+                        pad_all: 0
+                        scrollable: false
+                        layout:
+                          type: FLEX
+                          flex_flow: ROW
+                          flex_align_main: CENTER
+                          flex_align_cross: CENTER
+                        widgets:
+                          - image:
+                              src: img_sunset
+                              width: 24
+                              height: 24
+                              image_recolor: 0xFF9A72
+                              image_recolor_opa: COVER
+                          - label:
+                              id: lvgl_label_info_sunset
+                              text: "Untergang --:--"
+                              text_font: font_small
+                              text_color: 0xFF9A72
+              - obj:
+                  width: 100%
+                  height: 40
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: CENTER
+                    flex_align_cross: CENTER
+                    pad_column: 6
+                  widgets:
+                    - image:
+                        id: lvgl_img_info_moon
+                        src: img_moon_unknown
+                        width: 28
+                        height: 28
+                    - label:
+                        id: lvgl_label_info_moon
+                        text: "Mondphase: Unbekannt"
+                        text_font: font_small
+                        text_color: 0xB0C7E8
+                        long_mode: SCROLL

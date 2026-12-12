@@ -157,7 +157,7 @@ interval:
                 const auto now = id(my_time).now();
 
                 char time_buffer[12];
-                snprintf(time_buffer, sizeof(time_buffer), "%02u:%02u:%02u",
+                snprintf(time_buffer, sizeof(time_buffer), "%02d:%02d:%02d",
                          now.hour, now.minute, now.second);
                 id(custom_clock_time) = time_buffer;
 
@@ -166,7 +166,7 @@ interval:
                   "Mittwoch", "Donnerstag", "Freitag", "Samstag"
                 };
                 char date_buffer[40];
-                snprintf(date_buffer, sizeof(date_buffer), "%s, %02u.%02u.%04u",
+                snprintf(date_buffer, sizeof(date_buffer), "%s, %02d.%02d.%04d",
                          weekdays[now.day_of_week], now.day_of_month,
                          now.month, now.year);
                 id(custom_clock_date) = date_buffer;

@@ -61,7 +61,7 @@ external_components:
   - source:
       type: local
       path: ../my_components
-    components: [gesture_rotary]
+    components: [gesture_rotary, my_moon]
 
 packages:
   base: !include ../common/base-s3_devkitc_1.yaml
@@ -70,6 +70,7 @@ packages:
   hardware: !include ../musicbox/hardware.yaml
   display_ui: !include ../musicbox/display.yaml
   musicbox: !include ../musicbox/main.yaml
+  info_sources: !include ../musicbox/info_sources.yaml
 
 # Falsch Herum eingebaut :-(
 

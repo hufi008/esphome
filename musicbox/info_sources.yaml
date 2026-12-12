@@ -1,5 +1,5 @@
-# musicbox/info_screen.yaml
-# Local information sources for the MusicBox Info page.
+# musicbox/info_sources.yaml
+# Local information sources used by the MusicBox Info and Off pages.
 # No Home Assistant entities are used here.
 
 globals:
@@ -21,6 +21,13 @@ time:
   - id: !extend my_time
     on_time_sync:
       then:
+        - lambda: |-
+            const auto now = id(my_time).now();
+            ESP_LOGI("info_sources", "Time synchronized: %04u-%02u-%02u %02u:%02u:%02u",
+                     now.year, now.month, now.day_of_month,
+                     now.hour, now.minute, now.second);
+        - component.update: sunrise_time
+        - component.update: sunset_time
         - component.update: moon_phase
 
 text_sensor:
@@ -61,15 +68,20 @@ text_sensor:
         - lvgl.label.update:
             id: lvgl_label_info_moon
             text: !lambda |-
-              if (x == "new_moon") return std::string("Neumond");
-              if (x == "waxing_crescent") return std::string("Zunehmende Sichel");
-              if (x == "first_quarter") return std::string("Erstes Viertel");
-              if (x == "waxing_gibbous") return std::string("Zunehmender Mond");
-              if (x == "full_moon") return std::string("Vollmond");
-              if (x == "waning_gibbous") return std::string("Abnehmender Mond");
-              if (x == "last_quarter") return std::string("Letztes Viertel");
-              if (x == "waning_crescent") return std::string("Abnehmende Sichel");
-              return std::string("Mondphase: Unbekannt");
+              static const char *phases[] = {
+                "unknown", "new_moon", "waxing_crescent", "first_quarter",
+                "waxing_gibbous", "full_moon", "waning_gibbous",
+                "last_quarter", "waning_crescent"
+              };
+              static const char *labels[] = {
+                "Mondphase: Unbekannt", "Neumond", "Zunehmende Sichel",
+                "Erstes Viertel", "Zunehmender Mond", "Vollmond",
+                "Abnehmender Mond", "Letztes Viertel", "Abnehmende Sichel"
+              };
+              for (int i = 0; i < 9; i++) {
+                if (x == phases[i]) return std::string(labels[i]);
+              }
+              return std::string(labels[0]);
         - if:
             condition:
               lambda: return x == "new_moon";
@@ -170,19 +182,23 @@ interval:
             - lvgl.label.update:
                 id: lvgl_label_off_date
                 text: !lambda return id(custom_clock_date);
-          else:
-            - lambda: |-
-                id(custom_clock_time) = "--:--:--";
-                id(custom_clock_date) = "Warte auf Zeit";
-            - lvgl.label.update:
-                id: lvgl_label_info_time
-                text: !lambda return id(custom_clock_time);
-            - lvgl.label.update:
-                id: lvgl_label_off_time
-                text: !lambda return id(custom_clock_time);
-            - lvgl.label.update:
-                id: lvgl_label_info_date
-                text: !lambda return id(custom_clock_date);
-            - lvgl.label.update:
-                id: lvgl_label_off_date
-                text: !lambda return id(custom_clock_date);
+      - if:
+          condition:
+            not:
+              time.has_time: my_time
+          then:
+- lambda: |-
+    id(custom_clock_time) = "--:--:--";
+    id(custom_clock_date) = "Warte auf Zeit";
+- lvgl.label.update:
+    id: lvgl_label_info_time
+    text: !lambda return id(custom_clock_time);
+- lvgl.label.update:
+    id: lvgl_label_off_time
+    text: !lambda return id(custom_clock_time);
+- lvgl.label.update:
+    id: lvgl_label_info_date
+    text: !lambda return id(custom_clock_date);
+- lvgl.label.update:
+    id: lvgl_label_off_date
+    text: !lambda return id(custom_clock_date);

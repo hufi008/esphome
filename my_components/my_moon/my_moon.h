@@ -4,6 +4,7 @@
 #include "esphome/components/text_sensor/text_sensor.h"
 #include "esphome/components/time/real_time_clock.h"
 #include <string>
+#include <cmath>
 
 namespace esphome {
 namespace my_moon {
@@ -33,19 +34,19 @@ class MoonSensor : public text_sensor::TextSensor, public PollingComponent {
       return;
     }
 
-    double diff_seconds = (double)(now_ts - new_moon_ref);
-    double cycle_position = diff_seconds / lunar_cycle;
-    cycle_position -= (long)cycle_position; 
+    const double diff_seconds = now_ts - new_moon_ref;
+    const double cycle_position = std::fmod(diff_seconds / lunar_cycle, 1.0);
 
-    int phase_idx = 0;
-    if (cycle_position < 0.03 || cycle_position >= 0.97) phase_idx = 1;
-    else if (cycle_position >= 0.03 && cycle_position < 0.22) phase_idx = 2;
-    else if (cycle_position >= 0.22 && cycle_position < 0.28) phase_idx = 3;
-    else if (cycle_position >= 0.28 && cycle_position < 0.47) phase_idx = 4;
-    else if (cycle_position >= 0.47 && cycle_position < 0.53) phase_idx = 5;
-    else if (cycle_position >= 0.53 && cycle_position < 0.72) phase_idx = 6;
-    else if (cycle_position >= 0.72 && cycle_position < 0.78) phase_idx = 7;
-    else if (cycle_position >= 0.78 && cycle_position < 0.97) phase_idx = 8;
+    static const double phase_limits[8] = {
+      0.03, 0.22, 0.28, 0.47, 0.53, 0.72, 0.78, 0.97
+    };
+    int phase_idx = 1;
+    for (int i = 0; i < 8; i++) {
+      if (cycle_position < phase_limits[i]) {
+        phase_idx = i + 1;
+        break;
+      }
+    }
 
     this->publish_state(MOON_KEYS[phase_idx]);
   }

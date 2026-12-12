@@ -30,6 +30,21 @@ time:
         - component.update: sunset_time
         - component.update: moon_phase
 
+mapping:
+  - id: custom_moon_image
+    from: string
+    to: image
+    default_value: img_moon_unknown
+    entries:
+      new_moon: img_moon_new_moon
+      waxing_crescent: img_moon_waxing_crescent
+      first_quarter: img_moon_first_quarter
+      waxing_gibbous: img_moon_waxing_gibbous
+      full_moon: img_moon_full_moon
+      waning_gibbous: img_moon_waning_gibbous
+      last_quarter: img_moon_last_quarter
+      waning_crescent: img_moon_waning_crescent
+
 text_sensor:
   - platform: sun
     id: sunrise_time
@@ -82,69 +97,9 @@ text_sensor:
                 if (x == phases[i]) return std::string(labels[i]);
               }
               return std::string(labels[0]);
-        - if:
-            condition:
-              lambda: return x == "new_moon";
-            then:
-              - lvgl.image.update:
-                  id: lvgl_img_info_moon
-                  src: img_moon_new_moon
-        - if:
-            condition:
-              lambda: return x == "waxing_crescent";
-            then:
-              - lvgl.image.update:
-                  id: lvgl_img_info_moon
-                  src: img_moon_waxing_crescent
-        - if:
-            condition:
-              lambda: return x == "first_quarter";
-            then:
-              - lvgl.image.update:
-                  id: lvgl_img_info_moon
-                  src: img_moon_first_quarter
-        - if:
-            condition:
-              lambda: return x == "waxing_gibbous";
-            then:
-              - lvgl.image.update:
-                  id: lvgl_img_info_moon
-                  src: img_moon_waxing_gibbous
-        - if:
-            condition:
-              lambda: return x == "full_moon";
-            then:
-              - lvgl.image.update:
-                  id: lvgl_img_info_moon
-                  src: img_moon_full_moon
-        - if:
-            condition:
-              lambda: return x == "waning_gibbous";
-            then:
-              - lvgl.image.update:
-                  id: lvgl_img_info_moon
-                  src: img_moon_waning_gibbous
-        - if:
-            condition:
-              lambda: return x == "last_quarter";
-            then:
-              - lvgl.image.update:
-                  id: lvgl_img_info_moon
-                  src: img_moon_last_quarter
-        - if:
-            condition:
-              lambda: return x == "waning_crescent";
-            then:
-              - lvgl.image.update:
-                  id: lvgl_img_info_moon
-                  src: img_moon_waning_crescent
-        - if:
-            condition:
-              lambda: return x == "unknown";
-            then:
-              - lvgl.image.update:
-                  id: lvgl_img_info_moon
-                  src: img_moon_unknown
+        - lvgl.image.update:
+            id: lvgl_img_info_moon
+            src: !lambda return id(custom_moon_image)[x];
 
 interval:
   - interval: 1s

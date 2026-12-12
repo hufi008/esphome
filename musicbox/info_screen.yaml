@@ -25,7 +25,7 @@ text_sensor:
             id: lvgl_label_info_sunrise
             text: !lambda |-
               if (x.empty()) return std::string("Aufgang --:--");
-              return str_sprintf("Aufgang %s", x.c_str())
+              return str_sprintf("Aufgang %s", x.c_str());
 
   - platform: sun
     id: sunset_time
@@ -38,7 +38,7 @@ text_sensor:
             id: lvgl_label_info_sunset
             text: !lambda |-
               if (x.empty()) return std::string("Untergang --:--");
-              return str_sprintf("Untergang %s", x.c_str())
+              return str_sprintf("Untergang %s", x.c_str());
 
   - platform: my_moon
     id: moon_phase

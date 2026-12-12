@@ -763,6 +763,10 @@ lvgl:
             border_width: 0
             pad_all: 6
             scrollable: false
+            on_click:
+              then:
+                - lvgl.page.show: lvgl_page_media
+                - script.execute: update_backlight
             layout:
               type: FLEX
               flex_flow: COLUMN

@@ -23,7 +23,7 @@ time:
       then:
         - lambda: |-
             const auto now = id(my_time).now();
-            ESP_LOGI("info_sources", "Time synchronized: %04u-%02u-%02u %02u:%02u:%02u",
+            ESP_LOGI("info_sources", "Time synchronized: %04d-%02d-%02d %02d:%02d:%02d",
                      now.year, now.month, now.day_of_month,
                      now.hour, now.minute, now.second);
         - component.update: sunrise_time
@@ -151,25 +151,18 @@ interval:
     then:
       - if:
           condition:
-            time.has_time: my_time
+            time.has_time:
+              id: my_time
           then:
             - lambda: |-
                 const auto now = id(my_time).now();
 
-                char time_buffer[12];
-                snprintf(time_buffer, sizeof(time_buffer), "%02d:%02d:%02d",
-                         now.hour, now.minute, now.second);
-                id(custom_clock_time) = time_buffer;
+                id(custom_clock_time) = str_sprintf("%02d:%02d:%02d", now.hour, now.minute, now.second);
 
                 static const char *weekdays[] = {
-                  "", "Sonntag", "Montag", "Dienstag",
-                  "Mittwoch", "Donnerstag", "Freitag", "Samstag"
+                  "", "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"
                 };
-                char date_buffer[40];
-                snprintf(date_buffer, sizeof(date_buffer), "%s, %02d.%02d.%04d",
-                         weekdays[now.day_of_week], now.day_of_month,
-                         now.month, now.year);
-                id(custom_clock_date) = date_buffer;
+                id(custom_clock_date) = str_sprintf("%s, %02d.%02d.%04d", weekdays[now.day_of_week], now.day_of_month, now.month, now.year);
             - lvgl.label.update:
                 id: lvgl_label_info_time
                 text: !lambda return id(custom_clock_time);
@@ -185,7 +178,8 @@ interval:
       - if:
           condition:
             not:
-              time.has_time: my_time
+              time.has_time:
+                id: my_time
           then:
             - lambda: |-
                 id(custom_clock_time) = "--:--:--";

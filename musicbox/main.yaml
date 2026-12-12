@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.69"
+    version: "0.1.70"
   on_boot:
     - priority: -100
       then:
@@ -53,7 +53,7 @@ gesture_rotary:
               value: !lambda return clamp(id(backlight_man).state + 1.0f, 2.0f, 20.0f);
     - if:
         condition:
-          lvgl.page.is_showing: lvgl_page_idle
+          lvgl.page.is_showing: lvgl_page_off
         then:
           - script.execute: rotary_wake
   on_anticlockwise:
@@ -80,7 +80,7 @@ gesture_rotary:
               value: !lambda return clamp(id(backlight_man).state - 1.0f, 2.0f, 20.0f);
     - if:
         condition:
-          lvgl.page.is_showing: lvgl_page_idle
+          lvgl.page.is_showing: lvgl_page_off
         then:
           - script.execute: rotary_wake
   on_long_press:
@@ -175,7 +175,7 @@ script:
     then:
       - if:
           condition:
-            lvgl.page.is_showing: lvgl_page_idle
+            lvgl.page.is_showing: lvgl_page_off
           then:
             - lambda: id(backlight_pwm).set_level(0.0f);
           else:
@@ -387,7 +387,7 @@ switch:
         - lambda: |-
             ESP_LOGD("power_switch", "Power OFF");
         - media_player.stop: sendspin_player
-        - lvgl.page.show: lvgl_page_idle
+        - lvgl.page.show: lvgl_page_off
         - script.execute: update_backlight
 
 image:

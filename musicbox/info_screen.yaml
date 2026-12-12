@@ -140,6 +140,14 @@ interval:
                            now.hour, now.minute, now.second);
                   return std::string(buffer);
             - lvgl.label.update:
+                id: lvgl_label_off_time
+                text: !lambda |-
+                  const auto now = id(my_time).now();
+                  char buffer[12];
+                  snprintf(buffer, sizeof(buffer), "%02u:%02u:%02u",
+                           now.hour, now.minute, now.second);
+                  return std::string(buffer);
+            - lvgl.label.update:
                 id: lvgl_label_info_date
                 text: !lambda |-
                   const auto now = id(my_time).now();
@@ -152,3 +160,29 @@ interval:
                            weekdays[now.day_of_week], now.day_of_month,
                            now.month, now.year);
                   return std::string(buffer);
+            - lvgl.label.update:
+                id: lvgl_label_off_date
+                text: !lambda |-
+                  const auto now = id(my_time).now();
+                  static const char *weekdays[] = {
+                    "", "Sonntag", "Montag", "Dienstag",
+                    "Mittwoch", "Donnerstag", "Freitag", "Samstag"
+                  };
+                  char buffer[40];
+                  snprintf(buffer, sizeof(buffer), "%s, %02u.%02u.%04u",
+                           weekdays[now.day_of_week], now.day_of_month,
+                           now.month, now.year);
+                  return std::string(buffer);
+          else:
+            - lvgl.label.update:
+                id: lvgl_label_info_time
+                text: "--:--:--"
+            - lvgl.label.update:
+                id: lvgl_label_off_time
+                text: "--:--:--"
+            - lvgl.label.update:
+                id: lvgl_label_info_date
+                text: "Warte auf Zeit"
+            - lvgl.label.update:
+                id: lvgl_label_off_date
+                text: "Warte auf Zeit"

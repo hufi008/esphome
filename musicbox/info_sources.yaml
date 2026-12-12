@@ -187,18 +187,18 @@ interval:
             not:
               time.has_time: my_time
           then:
-- lambda: |-
-    id(custom_clock_time) = "--:--:--";
-    id(custom_clock_date) = "Warte auf Zeit";
-- lvgl.label.update:
-    id: lvgl_label_info_time
-    text: !lambda return id(custom_clock_time);
-- lvgl.label.update:
-    id: lvgl_label_off_time
-    text: !lambda return id(custom_clock_time);
-- lvgl.label.update:
-    id: lvgl_label_info_date
-    text: !lambda return id(custom_clock_date);
-- lvgl.label.update:
-    id: lvgl_label_off_date
-    text: !lambda return id(custom_clock_date);
+            - lambda: |-
+                id(custom_clock_time) = "--:--:--";
+                id(custom_clock_date) = "Warte auf Zeit";
+            - lvgl.label.update:
+                id: lvgl_label_info_time
+                text: !lambda return id(custom_clock_time);
+            - lvgl.label.update:
+                id: lvgl_label_off_time
+                text: !lambda return id(custom_clock_time);
+            - lvgl.label.update:
+                id: lvgl_label_info_date
+                text: !lambda return id(custom_clock_date);
+            - lvgl.label.update:
+                id: lvgl_label_off_date
+                text: !lambda return id(custom_clock_date);

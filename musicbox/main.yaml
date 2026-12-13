@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.76"
+    version: "0.1.77"
   on_boot:
     - priority: -100
       then:
@@ -145,6 +145,16 @@ script:
                 id: lvgl_label_sleep_timer
                 text: "Sleep: Off"
 
+  - id: update_wifi_signal
+    then:
+      - lvgl.image.update:
+          id: lvgl_img_status_wifi
+          src: !lambda |-
+            const float rssi = id(wifi_signal_id).state;
+            int level = isnan(rssi) ? 1 : floorf((rssi + 55.0f) / 3.75f) + 1;
+            level = clamp(level, 1, 4);
+            return id(custom_wifi_image)[level];
+
   - id: update_track_progress_bar
     then:
       - lvgl.bar.update:
@@ -203,9 +213,7 @@ script:
 wifi:
   on_connect:
     then:
-      - lvgl.image.update:
-          id: lvgl_img_status_wifi
-          src: img_status_wifi_4
+      - script.execute: update_wifi_signal
       - lvgl.widget.show: lvgl_img_status_wifi
   on_disconnect:
     then:
@@ -273,34 +281,7 @@ sensor:
   - id: !extend wifi_signal_id
     on_value:
       then:
-        - if:
-            condition:
-              lambda: return x > -55.0f;
-            then:
-              - lvgl.image.update:
-                  id: lvgl_img_status_wifi
-                  src: img_status_wifi_4
-        - if:
-            condition:
-              lambda: return x <= -55.0f && x > -65.0f;
-            then:
-              - lvgl.image.update:
-                  id: lvgl_img_status_wifi
-                  src: img_status_wifi_3
-        - if:
-            condition:
-              lambda: return x <= -65.0f && x > -75.0f;
-            then:
-              - lvgl.image.update:
-                  id: lvgl_img_status_wifi
-                  src: img_status_wifi_2
-        - if:
-            condition:
-              lambda: return x <= -75.0f;
-            then:
-              - lvgl.image.update:
-                  id: lvgl_img_status_wifi
-                  src: img_status_wifi_1
+        - script.execute: update_wifi_signal
 
   - id: !extend track_progress
     on_value:

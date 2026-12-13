@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.78"
+    version: "0.1.79"
   on_boot:
     - priority: -100
       then:
@@ -161,7 +161,7 @@ script:
           id: lvgl_img_status_wifi
           src: !lambda |-
             const float rssi = id(wifi_signal_id).state;
-            int level = isnan(rssi) ? 1 : floorf((rssi + 55.0f) / 3.75f) + 1;
+            int level = isnan(rssi) ? 1 : floorf((rssi + 55.0f) / 5.0f) + 1;
             level = clamp(level, 1, 4);
             return id(custom_wifi_image)[level];
 

@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.80"
+    version: "0.1.81"
   on_boot:
     - priority: -100
       then:
@@ -21,6 +21,10 @@ globals:
     type: uint32_t
     restore_value: no
     initial_value: "0"
+  - id: last_volume_percent
+    type: int
+    restore_value: no
+    initial_value: "-1"
 
 gesture_rotary:
   id: my_gesture_rotary
@@ -239,23 +243,29 @@ api:
 
 media_player:
   - id: !extend sendspin_player
-    on_state:
+    on_play:
       - if:
           condition:
-            and:
-              - switch.is_off: power_switch
-              - lambda: return id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING;
+            switch.is_off: power_switch
           then:
             - switch.turn_on: power_switch
+    on_state:
       - lambda: |-
           ESP_LOGD("sleep_timer", "sendspin_player state changed");
-      - lvgl.label.update:
-          id: lvgl_label_volume
-          text: !lambda |
-            char buffer[16];
-            snprintf(buffer, sizeof(buffer), "VOL %.0f%%",
-                     id(sendspin_player).volume * 100.0f);
-            return std::string(buffer);
+      - if:
+          condition:
+            lambda: |-
+              return lroundf(id(sendspin_player).volume * 100.0f) !=
+                     id(last_volume_percent);
+          then:
+            - lvgl.label.update:
+                id: lvgl_label_volume
+                text: !lambda |-
+                  return str_sprintf("VOL %.0f%%",
+                                     id(sendspin_player).volume * 100.0f);
+            - lambda: |-
+                id(last_volume_percent) =
+                    lroundf(id(sendspin_player).volume * 100.0f);
       - if:
           condition:
             lambda: return id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING;

@@ -111,42 +111,50 @@ image:
   - platform: file
     file: mdi:moon-new
     id: img_moon_new_moon
-    type: binary
+    type: GRAYSCALE
+    transparency: alpha_channel
     resize: 28x28
   - platform: file
     file: mdi:moon-waxing-crescent
     id: img_moon_waxing_crescent
-    type: binary
+    type: GRAYSCALE
+    transparency: alpha_channel
     resize: 28x28
   - platform: file
     file: mdi:moon-first-quarter
     id: img_moon_first_quarter
-    type: binary
+    type: GRAYSCALE
+    transparency: alpha_channel
     resize: 28x28
   - platform: file
     file: mdi:moon-waxing-gibbous
     id: img_moon_waxing_gibbous
-    type: binary
+    type: GRAYSCALE
+    transparency: alpha_channel
     resize: 28x28
   - platform: file
     file: mdi:moon-full
     id: img_moon_full_moon
-    type: binary
+    type: GRAYSCALE
+    transparency: alpha_channel
     resize: 28x28
   - platform: file
     file: mdi:moon-waning-gibbous
     id: img_moon_waning_gibbous
-    type: binary
+    type: GRAYSCALE
+    transparency: alpha_channel
     resize: 28x28
   - platform: file
     file: mdi:moon-last-quarter
     id: img_moon_last_quarter
-    type: binary
+    type: GRAYSCALE
+    transparency: alpha_channel
     resize: 28x28
   - platform: file
     file: mdi:moon-waning-crescent
     id: img_moon_waning_crescent
-    type: binary
+    type: GRAYSCALE
+    transparency: alpha_channel
     resize: 28x28
 
 lvgl:
@@ -888,6 +896,8 @@ lvgl:
                         src: img_moon_unknown
                         width: 28
                         height: 28
+                        image_recolor: 0xFFFFFF
+                        image_recolor_opa: COVER
                     - label:
                         id: lvgl_label_info_moon
                         text: "Mondphase: Unbekannt"

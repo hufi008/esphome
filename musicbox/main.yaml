@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.81"
+    version: "0.1.82"
   on_boot:
     - priority: -100
       then:
@@ -21,10 +21,6 @@ globals:
     type: uint32_t
     restore_value: no
     initial_value: "0"
-  - id: last_volume_percent
-    type: int
-    restore_value: no
-    initial_value: "-1"
 
 gesture_rotary:
   id: my_gesture_rotary
@@ -254,20 +250,6 @@ media_player:
           ESP_LOGD("sleep_timer", "sendspin_player state changed");
       - if:
           condition:
-            lambda: |-
-              return lroundf(id(sendspin_player).volume * 100.0f) !=
-                     id(last_volume_percent);
-          then:
-            - lvgl.label.update:
-                id: lvgl_label_volume
-                text: !lambda |-
-                  return str_sprintf("VOL %.0f%%",
-                                     id(sendspin_player).volume * 100.0f);
-            - lambda: |-
-                id(last_volume_percent) =
-                    lroundf(id(sendspin_player).volume * 100.0f);
-      - if:
-          condition:
             lambda: return id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING;
           then:
             - lvgl.image.update:
@@ -283,6 +265,11 @@ media_player:
       - lambda: |-
           ESP_LOGD("sleep_timer", "audio_player state changed");
       - script.execute: sleep_timer
+    on_volume:
+      - lvgl.label.update:
+          id: lvgl_label_volume
+          text: !lambda |-
+            return str_sprintf("VOL %.0f%%", x * 100.0f);
 
 text_sensor:
   - id: !extend track_title

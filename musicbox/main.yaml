@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.77"
+    version: "0.1.78"
   on_boot:
     - priority: -100
       then:
@@ -87,6 +87,16 @@ gesture_rotary:
     - switch.turn_off: power_switch
   on_release:
     - script.execute: sleep_timer
+
+mapping:
+  - id: custom_wifi_image
+    from: int
+    to: image
+    entries:
+      1: img_status_wifi_1
+      2: img_status_wifi_2
+      3: img_status_wifi_3
+      4: img_status_wifi_4
 
 script:
   - id: sleep_timer

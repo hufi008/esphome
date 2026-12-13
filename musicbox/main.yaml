@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.79"
+    version: "0.1.80"
   on_boot:
     - priority: -100
       then:
@@ -240,6 +240,13 @@ api:
 media_player:
   - id: !extend sendspin_player
     on_state:
+      - if:
+          condition:
+            and:
+              - switch.is_off: power_switch
+              - lambda: return id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING;
+          then:
+            - switch.turn_on: power_switch
       - lambda: |-
           ESP_LOGD("sleep_timer", "sendspin_player state changed");
       - lvgl.label.update:

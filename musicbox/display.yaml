@@ -63,9 +63,10 @@ font:
 
 # Display icons are image assets, kept separate from text fonts.
 image:
+  # Statusbar icons.
   - platform: file
     defaults:
-      type: RGB565
+      type: GRAYSCALE
       transparency: alpha_channel
       resize: 20x20
     files:
@@ -83,6 +84,13 @@ image:
         id: img_status_ma
       - file: mdi:cast-audio
         id: img_status_sendspin
+  # Content icons.
+  - platform: file
+    defaults:
+      type: GRAYSCALE
+      transparency: alpha_channel
+      resize: 28x28
+    files:
       - file: mdi:skip-previous
         id: img_previous
       - file: mdi:play
@@ -93,70 +101,28 @@ image:
         id: img_next
       - file: mdi:chevron-down
         id: img_dropdown
-  - platform: file
-    file: mdi:weather-sunset-up
-    id: img_sunrise
-    type: binary
-    resize: 24x24
-  - platform: file
-    file: mdi:weather-sunset-down
-    id: img_sunset
-    type: binary
-    resize: 24x24
-  - platform: file
-    file: mdi:help-circle-outline
-    id: img_moon_unknown
-    type: binary
-    resize: 28x28
-  - platform: file
-    file: mdi:moon-new
-    id: img_moon_new_moon
-    type: GRAYSCALE
-    transparency: alpha_channel
-    resize: 28x28
-  - platform: file
-    file: mdi:moon-waxing-crescent
-    id: img_moon_waxing_crescent
-    type: GRAYSCALE
-    transparency: alpha_channel
-    resize: 28x28
-  - platform: file
-    file: mdi:moon-first-quarter
-    id: img_moon_first_quarter
-    type: GRAYSCALE
-    transparency: alpha_channel
-    resize: 28x28
-  - platform: file
-    file: mdi:moon-waxing-gibbous
-    id: img_moon_waxing_gibbous
-    type: GRAYSCALE
-    transparency: alpha_channel
-    resize: 28x28
-  - platform: file
-    file: mdi:moon-full
-    id: img_moon_full_moon
-    type: GRAYSCALE
-    transparency: alpha_channel
-    resize: 28x28
-  - platform: file
-    file: mdi:moon-waning-gibbous
-    id: img_moon_waning_gibbous
-    type: GRAYSCALE
-    transparency: alpha_channel
-    resize: 28x28
-  - platform: file
-    file: mdi:moon-last-quarter
-    id: img_moon_last_quarter
-    type: GRAYSCALE
-    transparency: alpha_channel
-    resize: 28x28
-  - platform: file
-    file: mdi:moon-waning-crescent
-    id: img_moon_waning_crescent
-    type: GRAYSCALE
-    transparency: alpha_channel
-    resize: 28x28
-
+      - file: mdi:weather-sunset-up
+        id: img_sunrise
+      - file: mdi:weather-sunset-down
+        id: img_sunset
+      - file: mdi:help-circle-outline
+        id: img_moon_unknown
+      - file: mdi:moon-new
+        id: img_moon_new_moon
+      - file: mdi:moon-waxing-crescent
+        id: img_moon_waxing_crescent
+      - file: mdi:moon-first-quarter
+        id: img_moon_first_quarter
+      - file: mdi:moon-waxing-gibbous
+        id: img_moon_waxing_gibbous
+      - file: mdi:moon-full
+        id: img_moon_full_moon
+      - file: mdi:moon-waning-gibbous
+        id: img_moon_waning_gibbous
+      - file: mdi:moon-last-quarter
+        id: img_moon_last_quarter
+      - file: mdi:moon-waning-crescent
+        id: img_moon_waning_crescent
 lvgl:
   id: my_lvgl
   buffer_size: 100%
@@ -545,8 +511,8 @@ lvgl:
                         widgets:
                           - image:
                               src: img_previous
-                              width: 20
-                              height: 20
+                              width: 28
+                              height: 28
                               align: CENTER
                               image_recolor: 0xFFFFFF
                               image_recolor_opa: COVER
@@ -562,8 +528,8 @@ lvgl:
                           - image:
                               id: lvgl_img_play_pause
                               src: img_play
-                              width: 20
-                              height: 20
+                              width: 28
+                              height: 28
                               align: CENTER
                               image_recolor: 0xFFFFFF
                               image_recolor_opa: COVER
@@ -578,8 +544,8 @@ lvgl:
                         widgets:
                           - image:
                               src: img_next
-                              width: 20
-                              height: 20
+                              width: 28
+                              height: 28
                               align: CENTER
                               image_recolor: 0xFFFFFF
                               image_recolor_opa: COVER
@@ -635,8 +601,8 @@ lvgl:
                           text_font: font_small
                     - image:
                         src: img_dropdown
-                        width: 20
-                        height: 20
+                        width: 28
+                        height: 28
                         align: RIGHT_MID
                         x: -8
                         image_recolor: 0xFFFFFF
@@ -844,8 +810,8 @@ lvgl:
                         widgets:
                           - image:
                               src: img_sunrise
-                              width: 24
-                              height: 24
+                              width: 28
+                              height: 28
                               image_recolor: 0xFFC66D
                               image_recolor_opa: COVER
                           - label:
@@ -868,8 +834,8 @@ lvgl:
                         widgets:
                           - image:
                               src: img_sunset
-                              width: 24
-                              height: 24
+                              width: 28
+                              height: 28
                               image_recolor: 0xFF9A72
                               image_recolor_opa: COVER
                           - label:

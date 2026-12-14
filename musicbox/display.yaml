@@ -652,7 +652,7 @@ lvgl:
                     condition:
                       lambda: return lv_event_get_target(event) == lv_event_get_current_target(event);
                     then:
-                      - lambda: lv_obj_send_event(id(lvgl_dropdown_sleep_timer), LV_EVENT_CLICKED, nullptr);
+                      - lambda: lv_obj_send_event(id(lvgl_dropdown_sleep_timer).obj, LV_EVENT_CLICKED, nullptr);
             x: 0
             y: ${statusbar_height}
             width: 100%

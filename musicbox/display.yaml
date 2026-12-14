@@ -649,7 +649,7 @@ lvgl:
             on_key:
               then:
                 - lambda: |-
-                    const uint32_t key = lv_event_get_key(event);
+                    uint32_t key = lv_event_get_key(event);
                     lv_obj_send_event(id(lvgl_dropdown_sleep_timer).obj, LV_EVENT_KEY, &key);
             x: 0
             y: ${statusbar_height}
@@ -749,8 +749,8 @@ lvgl:
             on_key:
               then:
                 - lambda: |-
-                    const uint32_t key = lv_event_get_key(event);
-                    lv_obj_send_event(id(lvgl_slider_backlight).obj, LV_EVENT_KEY, &key);
+                    uint32_t key = lv_event_get_key(event);
+                    lv_obj_send_event(id(lvgl_slider_backlight), LV_EVENT_KEY, &key);
             x: 0
             y: ${statusbar_height}
             width: 100%

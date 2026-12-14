@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.93"
+    version: "0.1.94"
   on_boot:
     - priority: -100
       then:
@@ -49,7 +49,7 @@ script:
     mode: restart
     then:
       - lambda: |-
-          ESP_LOGD("sleep_timer", "start: duration=%u seconds",
+          ESP_LOGD("sleep_timer", "start: duration=%lu seconds",
                    id(sleep_timer_duration));
       - if:
           condition:
@@ -74,10 +74,8 @@ script:
                         const uint32_t remaining_ms =
                             elapsed_ms < duration_ms ? duration_ms - elapsed_ms : 0U;
                         const uint32_t remaining_seconds = (remaining_ms + 999U) / 1000U;
-                        char buffer[24];
-                        snprintf(buffer, sizeof(buffer), "Sleep: %02u:%02u",
-                                 remaining_seconds / 60U, remaining_seconds % 60U);
-                        return std::string(buffer);
+                        return str_sprintf("Sleep: %02lu:%02lu",
+                                               remaining_seconds / 60U, remaining_seconds % 60U);
                   - delay: 1s
             - lambda: |-
                 ESP_LOGD("sleep_timer", "countdown loop ended");
@@ -341,6 +339,6 @@ select:
         - lambda: |-
             const int minutes = x == "Aus" ? 0 : atoi(x.c_str());
             id(sleep_timer_duration) = minutes * 60;
-            ESP_LOGD("sleep_timer", "selection changed: '%s' => %us",
+            ESP_LOGD("sleep_timer", "selection changed: '%s' => %lus",
                      x.c_str(), id(sleep_timer_duration));
         - script.execute: sleep_timer

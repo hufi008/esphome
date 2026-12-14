@@ -741,13 +741,17 @@ lvgl:
             clickable: false
             on_click:
               then:
-                - if:
-                    condition:
-                      lambda: return lv_event_get_target(event) == lv_event_get_current_target(event);
-                    then:
-                      - lambda: lv_obj_send_event(id(lvgl_checkbox_backlight_auto), LV_EVENT_CLICKED, nullptr);
+                - logger.log: "page_brightness on_click"
+                # - if:
+                #     condition:
+                #       lambda: return lv_event_get_target(event) == lv_event_get_current_target(event);
+                #     then:
+                #       - lambda: lv_obj_send_event(id(lvgl_checkbox_backlight_auto), LV_EVENT_CLICKED, nullptr);
+                - lambda: |-
+                    lv_obj_send_event(id(lvgl_checkbox_backlight_auto), LV_EVENT_CLICKED, nullptr);
             on_key:
               then:
+                - logger.log: "page_brightness on_key"
                 - lambda: |-
                     uint32_t key = lv_event_get_key(event);
                     lv_obj_send_event(id(lvgl_slider_backlight), LV_EVENT_KEY, &key);

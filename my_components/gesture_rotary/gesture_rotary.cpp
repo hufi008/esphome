@@ -174,13 +174,15 @@ void GestureRotary::indev_event_cb(lv_event_t *event) {
 }
 
 void GestureRotary::send_key_(uint32_t key) {
-  auto *group = lv_group_get_default();
-  if (group == nullptr || lv_group_get_focused(group) == nullptr) {
-    ESP_LOGW(TAG, "No focused LVGL widget for rotary key");
+  auto *page = this->get_parent()->get_screen_active();
+  if (page == nullptr) {
+    ESP_LOGW(TAG, "No active LVGL page for rotary key");
     return;
   }
 
-  lv_group_send_data(group, key);
+  auto *target = lv_obj_get_child(page, 0);
+  if (target != nullptr)
+    lv_obj_send_event(target, LV_EVENT_KEY, &key);
 }
 
 void GestureRotary::click() {

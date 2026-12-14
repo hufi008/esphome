@@ -180,9 +180,7 @@ void GestureRotary::send_key_(uint32_t key) {
     return;
   }
 
-  auto *target = lv_obj_get_child(page, 0);
-  if (target != nullptr)
-    lv_obj_send_event(target, LV_EVENT_KEY, &key);
+  lv_obj_send_event(page, LV_EVENT_KEY, &key);
 }
 
 void GestureRotary::click() {
@@ -190,9 +188,7 @@ void GestureRotary::click() {
   if (page == nullptr)
     return;
 
-  auto *target = lv_obj_get_child(page, 0);
-  if (target != nullptr)
-    lv_obj_send_event(target, LV_EVENT_CLICKED, nullptr);
+  lv_obj_send_event(page, LV_EVENT_CLICKED, nullptr);
 }
 
 }  // namespace gesture_rotary

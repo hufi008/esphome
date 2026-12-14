@@ -735,23 +735,25 @@ lvgl:
                 char buffer[32];
                 snprintf(buffer, sizeof(buffer), "Display: %.0f%%", id(backlight_man).state * 5.0f);
                 return std::string(buffer);
+      on_click:
+        then:
+          - logger.log: "page_brightness on_click"
+          - lvgl.widget.update:
+              id: lvgl_checkbox_backlight_auto
+              state:
+                checked: !lambda return !lv_obj_has_state(id(lvgl_checkbox_backlight_auto), LV_STATE_CHECKED);
+      on_key:
+        then:
+          - logger.log: "page_brightness on_key"
+          - lambda: |-
+              uint32_t key = lv_event_get_key(event);
+              lv_obj_send_event(id(lvgl_slider_backlight), LV_EVENT_KEY, &key);
       widgets:
         - obj:
             id: lvgl_obj_page_brightness
             clickable: false
-            on_click:
-              then:
-                - logger.log: "page_brightness on_click"
-                - lvgl.widget.update:
-                    id: lvgl_checkbox_backlight_auto
-                    state:
-                      checked: !lambda return !lv_obj_has_state(id(lvgl_checkbox_backlight_auto), LV_STATE_CHECKED);
-            on_key:
-              then:
-                - logger.log: "page_brightness on_key"
-                - lambda: |-
-                    uint32_t key = lv_event_get_key(event);
-                    lv_obj_send_event(id(lvgl_slider_backlight), LV_EVENT_KEY, &key);
+            event_bubble: false
+            gesture_bubble: false
             x: 0
             y: ${statusbar_height}
             width: 100%

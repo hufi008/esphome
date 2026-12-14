@@ -23,12 +23,6 @@ class GestureRotary : public Component, public Parented<lvgl::LvglComponent> {
   void set_long_press_time(uint32_t time) { this->long_press_time_ = time; }
   void set_gesture_distance(int32_t distance) { this->gesture_distance_ = distance; }
 
-  template<typename F> void add_on_clockwise_callback(F &&callback) {
-    this->on_clockwise_callback_.add(std::forward<F>(callback));
-  }
-  template<typename F> void add_on_anticlockwise_callback(F &&callback) {
-    this->on_anticlockwise_callback_.add(std::forward<F>(callback));
-  }
   template<typename F> void add_on_press_callback(F &&callback) {
     this->on_press_callback_.add(std::forward<F>(callback));
   }
@@ -46,6 +40,7 @@ class GestureRotary : public Component, public Parented<lvgl::LvglComponent> {
 
  protected:
   void click();
+  void send_key_(uint32_t key);
   struct Sample {
     lv_point_t point{};
     lv_indev_state_t state{LV_INDEV_STATE_RELEASED};
@@ -82,8 +77,6 @@ class GestureRotary : public Component, public Parented<lvgl::LvglComponent> {
   int32_t last_x_{0};
   int32_t last_y_{15};
 
-  CallbackManager<void()> on_clockwise_callback_{};
-  CallbackManager<void()> on_anticlockwise_callback_{};
   CallbackManager<void()> on_press_callback_{};
   CallbackManager<void()> on_release_callback_{};
   CallbackManager<void()> on_long_press_callback_{};

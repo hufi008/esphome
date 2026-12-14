@@ -180,9 +180,9 @@ lvgl:
             - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
             - if:
                 condition:
-                  lvgl.page.is_showing: lvgl_page_off
+                  switch.is_off: power_switch
                 then:
-                  - script.execute: rotary_wake
+                  - switch.turn_on: power_switch
                 else:
                   - script.execute: rotary_page_next
           on_swipe_right:
@@ -190,9 +190,9 @@ lvgl:
             - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
             - if:
                 condition:
-                  lvgl.page.is_showing: lvgl_page_off
+                  switch.is_off: power_switch
                 then:
-                  - script.execute: rotary_wake
+                  - switch.turn_on: power_switch
                 else:
                   - script.execute: rotary_page_previous
           on_swipe_down:
@@ -327,6 +327,7 @@ lvgl:
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "AUS"
+          - lvgl.widget.focus: lvgl_label_off_time
       widgets:
         - obj:
             x: 0
@@ -351,6 +352,10 @@ lvgl:
             widgets:
               - label:
                   id: lvgl_label_off_time
+                  click_focusable: true
+                  on_key:
+                    then:
+                      - switch.turn_on: power_switch
                   text: "--:--:--"
                   width: 100%
                   text_align: CENTER
@@ -370,6 +375,7 @@ lvgl:
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "MUSICBOX"
+          - lvgl.widget.focus: lvgl_button_play_pause
       widgets:
         - obj:
             x: 0
@@ -585,10 +591,21 @@ lvgl:
                         id: lvgl_button_play_pause
                         width: 36%
                         height: 32
-                        on_click:
+                        event_bubble: true
+                        on_key:
                           then:
-                            - media_player.toggle:
-                                id: sendspin_player
+                            - if:
+                                condition:
+                                  lambda: return lv_event_get_key(event) == LV_KEY_RIGHT;
+                                then:
+                                  - media_player.volume_up: sendspin_player
+                                  - script.execute: sleep_timer
+                            - if:
+                                condition:
+                                  lambda: return lv_event_get_key(event) == LV_KEY_LEFT;
+                                then:
+                                  - media_player.volume_down: sendspin_player
+                                  - script.execute: sleep_timer
                         widgets:
                           - image:
                               id: lvgl_img_play_pause
@@ -621,8 +638,18 @@ lvgl:
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "SLEEPTIMER"
+          - lvgl.widget.focus: lvgl_dropdown_sleep_timer
       widgets:
         - obj:
+            id: lvgl_obj_page_sleeptimer
+            clickable: false
+            on_click:
+              then:
+                - if:
+                    condition:
+                      lambda: return lv_event_get_target(event) == lv_event_get_current_target(event);
+                    then:
+                      - lambda: lv_obj_send_event(id(lvgl_dropdown_sleep_timer), LV_EVENT_CLICKED, nullptr);
             x: 0
             y: ${statusbar_height}
             width: 100%
@@ -651,6 +678,7 @@ lvgl:
                   widgets:
                     - dropdown:
                         id: lvgl_dropdown_sleep_timer
+                        event_bubble: true
                         width: 100%
                         height: 42
                         text_font: font_medium
@@ -706,8 +734,18 @@ lvgl:
                 char buffer[32];
                 snprintf(buffer, sizeof(buffer), "Display: %.0f%%", id(backlight_man).state * 5.0f);
                 return std::string(buffer);
+          - lvgl.widget.focus: lvgl_slider_backlight
       widgets:
         - obj:
+            id: lvgl_obj_page_brightness
+            clickable: false
+            on_click:
+              then:
+                - if:
+                    condition:
+                      lambda: return lv_event_get_target(event) == lv_event_get_current_target(event);
+                    then:
+                      - lambda: lv_obj_send_event(id(lvgl_checkbox_backlight_auto), LV_EVENT_CLICKED, nullptr);
             x: 0
             y: ${statusbar_height}
             width: 100%
@@ -754,6 +792,7 @@ lvgl:
                   value: 15
               - checkbox:
                   id: lvgl_checkbox_backlight_auto
+                  event_bubble: true
                   align: CENTER
                   text: "Automatik"
                   text_font: font_medium

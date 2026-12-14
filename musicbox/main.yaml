@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.85"
+    version: "0.1.86"
   on_boot:
     - priority: -100
       then:
@@ -29,60 +29,6 @@ gesture_rotary:
   button: my_encoder_button
   long_press_time: 5s
   gesture_distance: 80
-  on_clockwise:
-    - if:
-        condition:
-          lvgl.page.is_showing: lvgl_page_media
-        then:
-          - media_player.volume_up:
-              id: sendspin_player
-          - script.execute: sleep_timer
-    - if:
-        condition:
-          lvgl.page.is_showing: lvgl_page_sleeptimer
-        then:
-          - select.next:
-              id: sleep_timer_duration_select
-              cycle: false
-    - if:
-        condition:
-          lvgl.page.is_showing: lvgl_page_brightness
-        then:
-          - number.set:
-              id: backlight_man
-              value: !lambda return clamp(id(backlight_man).state + 1.0f, 2.0f, 20.0f);
-    - if:
-        condition:
-          lvgl.page.is_showing: lvgl_page_off
-        then:
-          - script.execute: rotary_wake
-  on_anticlockwise:
-    - if:
-        condition:
-          lvgl.page.is_showing: lvgl_page_media
-        then:
-          - media_player.volume_down:
-              id: sendspin_player
-          - script.execute: sleep_timer
-    - if:
-        condition:
-          lvgl.page.is_showing: lvgl_page_sleeptimer
-        then:
-          - select.previous:
-              id: sleep_timer_duration_select
-              cycle: false
-    - if:
-        condition:
-          lvgl.page.is_showing: lvgl_page_brightness
-        then:
-          - number.set:
-              id: backlight_man
-              value: !lambda return clamp(id(backlight_man).state - 1.0f, 2.0f, 20.0f);
-    - if:
-        condition:
-          lvgl.page.is_showing: lvgl_page_off
-        then:
-          - script.execute: rotary_wake
   on_long_press:
     - switch.turn_off: power_switch
   on_release:
@@ -187,15 +133,11 @@ script:
           animation: OUT_RIGHT
           time: 300ms
 
-  - id: rotary_wake
-    then:
-      - switch.turn_on: power_switch
-
   - id: update_backlight
     then:
       - if:
           condition:
-            lvgl.page.is_showing: lvgl_page_off
+            switch.is_off: power_switch
           then:
             - lambda: id(backlight_pwm).set_level(0.0f);
           else:

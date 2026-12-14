@@ -92,7 +92,7 @@ void GestureRotary::on_button_state_(bool pressed) {
 
 void GestureRotary::on_clockwise_() {
   if (!this->button_pressed_) {
-    this->on_clockwise_callback_.call();
+    this->send_key_(LV_KEY_RIGHT);
     return;
   }
   if (this->long_press_sent_)
@@ -104,7 +104,7 @@ void GestureRotary::on_clockwise_() {
 
 void GestureRotary::on_anticlockwise_() {
   if (!this->button_pressed_) {
-    this->on_anticlockwise_callback_.call();
+    this->send_key_(LV_KEY_LEFT);
     return;
   }
   if (this->long_press_sent_)
@@ -171,6 +171,16 @@ void GestureRotary::indev_event_cb(lv_event_t *event) {
   auto *self = static_cast<GestureRotary *>(lv_event_get_user_data(event));
   if (self != nullptr && self->indev_ != nullptr)
     lv_indev_wait_release(self->indev_);
+}
+
+void GestureRotary::send_key_(uint32_t key) {
+  auto *group = lv_group_get_default();
+  if (group == nullptr || lv_group_get_focused(group) == nullptr) {
+    ESP_LOGW(TAG, "No focused LVGL widget for rotary key");
+    return;
+  }
+
+  lv_group_send_data(group, key);
 }
 
 void GestureRotary::click() {

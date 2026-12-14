@@ -639,7 +639,8 @@ lvgl:
         then:
           - logger.log: "page_sleeptimer on_click"
           - lambda: |-
-              lv_obj_send_event(id(lvgl_dropdown_sleep_timer).obj, LV_EVENT_CLICKED, nullptr);
+              uint32_t key = LV_KEY_ENTER;
+              lv_obj_send_event(id(lvgl_dropdown_sleep_timer).obj, LV_EVENT_KEY, &key);
       on_key:
         then:
           - logger.log: "page_sleeptimer on_key"

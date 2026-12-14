@@ -635,22 +635,23 @@ lvgl:
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "SLEEPTIMER"
+      on_click:
+        then:
+          - logger.log: "page_sleeptimer on_click"
+          - lambda: |-
+              lv_obj_send_event(id(lvgl_dropdown_sleep_timer).obj, LV_EVENT_CLICKED, nullptr);
+      on_key:
+        then:
+          - logger.log: "page_sleeptimer on_key"
+          - lambda: |-
+              uint32_t key = lv_event_get_key(event);
+              lv_obj_send_event(id(lvgl_dropdown_sleep_timer).obj, LV_EVENT_KEY, &key);
       widgets:
         - obj:
             id: lvgl_obj_page_sleeptimer
             clickable: false
-            on_click:
-              then:
-                - if:
-                    condition:
-                      lambda: return lv_event_get_target(event) == lv_event_get_current_target(event);
-                    then:
-                      - lambda: lv_obj_send_event(id(lvgl_dropdown_sleep_timer).obj, LV_EVENT_CLICKED, nullptr);
-            on_key:
-              then:
-                - lambda: |-
-                    uint32_t key = lv_event_get_key(event);
-                    lv_obj_send_event(id(lvgl_dropdown_sleep_timer).obj, LV_EVENT_KEY, &key);
+            event_bubble: false
+            gesture_bubble: false
             x: 0
             y: ${statusbar_height}
             width: 100%

@@ -636,7 +636,7 @@ lvgl:
               id: lvgl_label_status_title
               text: "SLEEPTIMER"
           - lambda: |-
-              lv_group_focus_obj(id(lvgl_dropdown_sleep_timer));
+              lv_group_focus_obj(id(lvgl_dropdown_sleep_timer).obj);
       widgets:
         - obj:
             id: lvgl_obj_page_sleeptimer

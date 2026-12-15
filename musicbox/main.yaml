@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.108"
+    version: "0.1.109"
   on_boot:
     - priority: -100
       then:
@@ -135,7 +135,10 @@ script:
             return page < 8 ? std::string(titles[page]) : std::string("MUSICBOX");
       - lvgl.label.update:
           id: lvgl_label_brightness_mode
-          text: !lambda return id(backlight_auto).state ? std::string("Automatik") : std::string("Manuell");
+          text: !lambda |-
+            return id(backlight_auto).state
+                ? std::string("Automatik")
+                : std::string("Manuell");
       - lvgl.label.update:
           id: lvgl_label_illuminance
           text: !lambda |-

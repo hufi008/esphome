@@ -635,18 +635,8 @@ lvgl:
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "SLEEPTIMER"
-      on_click:
-        then:
-          - logger.log: "page_sleeptimer on_click"
           - lambda: |-
-              uint32_t key = LV_KEY_ENTER;
-              lv_obj_send_event(id(lvgl_dropdown_sleep_timer).obj, LV_EVENT_KEY, &key);
-      on_key:
-        then:
-          - logger.log: "page_sleeptimer on_key"
-          - lambda: |-
-              uint32_t key = lv_event_get_key(event);
-              lv_obj_send_event(id(lvgl_dropdown_sleep_timer).obj, LV_EVENT_KEY, &key);
+              lv_group_focus_obj(id(lvgl_dropdown_sleep_timer));
       widgets:
         - obj:
             id: lvgl_obj_page_sleeptimer

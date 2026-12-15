@@ -143,11 +143,6 @@ lvgl:
     - timeout: 500ms
       then:
         - script.execute: sleep_timer
-  on_all_events:
-    - lambda: |-
-        ESP_LOGI(__FILE__, "LVGL event=%d target=%p",
-                 lv_event_get_code(event),
-                 lv_event_get_target(event));
   theme:
     dark_mode: true
     label:
@@ -174,7 +169,6 @@ lvgl:
           border_width: 0
           clickable: true
           scrollable: false
-          gesture_bubble: false
           on_swipe_left:
             - logger.log: "SWIPE-TOP: nach links erkannt"
             - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
@@ -381,9 +375,6 @@ lvgl:
               lv_group_focus_obj(media_controls);
       on_key:
         then:
-          - lambda: |-
-              ESP_LOGI("lvgl_event", "page_media on_key: code=%d key=%u",
-                       lv_event_get_code(event), lv_event_get_key(event));
           - if:
               condition:
                 lambda: return lv_event_get_key(event) == LV_KEY_ENTER;
@@ -412,8 +403,6 @@ lvgl:
             radius: 0
             pad_all: 0
             scrollable: false
-            event_bubble: true
-            gesture_bubble: false
 
             layout:
               type: GRID
@@ -445,9 +434,6 @@ lvgl:
               # Album artwork fills the complete left-hand content area.
               - obj:
                   bg_opa: TRANSP
-                  border_width: 4
-                  border_color: 0xa0a0a0
-                  radius: 2
                   pad_all: 0
                   scrollable: false
                   grid_cell_row_pos: 1
@@ -587,7 +573,6 @@ lvgl:
                   radius: 6
                   pad_all: 3
                   scrollable: false
-                  event_bubble: true
                   layout:
                     type: FLEX
                     flex_flow: ROW
@@ -619,7 +604,6 @@ lvgl:
                         id: lvgl_button_play_pause
                         width: 36%
                         height: 32
-                        event_bubble: true
                         click_focusable: false
                         on_click:
                           then:
@@ -652,11 +636,6 @@ lvgl:
                               image_recolor_opa: COVER
 
     - id: lvgl_page_sleeptimer
-      on_key:
-        then:
-          - lambda: |-
-              ESP_LOGI("lvgl_event", "page_sleeptimer on_key: code=%d key=%u",
-                       lv_event_get_code(event), lv_event_get_key(event));
       on_load:
         then:
           - lvgl.label.update:
@@ -668,8 +647,6 @@ lvgl:
         - obj:
             id: lvgl_obj_page_sleeptimer
             clickable: false
-            event_bubble: true
-            gesture_bubble: false
             x: 0
             y: ${statusbar_height}
             width: 100%
@@ -691,7 +668,6 @@ lvgl:
               - obj:
                   width: 75%
                   height: 42
-                  event_bubble: true
                   bg_opa: TRANSP
                   border_width: 0
                   pad_all: 0
@@ -699,7 +675,6 @@ lvgl:
                   widgets:
                     - dropdown:
                         id: lvgl_dropdown_sleep_timer
-                        event_bubble: true
                         width: 100%
                         height: 42
                         text_font: font_medium
@@ -730,9 +705,6 @@ lvgl:
     - id: lvgl_page_brightness
       on_key:
         then:
-          - lambda: |-
-              ESP_LOGI("lvgl_event", "page_brightness on_key: code=%d key=%u",
-                       lv_event_get_code(event), lv_event_get_key(event));
           - if:
               condition:
                 lambda: return lv_event_get_key(event) == LV_KEY_ENTER;
@@ -769,8 +741,6 @@ lvgl:
         - obj:
             id: lvgl_obj_page_brightness
             clickable: false
-            event_bubble: true
-            gesture_bubble: false
             x: 0
             y: ${statusbar_height}
             width: 100%
@@ -815,11 +785,9 @@ lvgl:
                   min_value: 2
                   max_value: 20
                   value: 15
-                  event_bubble: true
               - checkbox:
                   id: lvgl_checkbox_backlight_auto
                   click_focusable: false
-                  event_bubble: true
                   align: CENTER
                   text: "Automatik"
                   text_font: font_medium

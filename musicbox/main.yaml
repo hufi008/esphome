@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.101"
+    version: "0.1.102"
   on_boot:
     - priority: -100
       then:
@@ -28,9 +28,12 @@ gesture_rotary:
   pulse: my_encoder_pulse
   button: my_encoder_button
   long_press_time: 5s
-  gesture_distance: 80
   on_long_press:
     - switch.turn_off: power_switch
+  on_clockwise_while_pressed:
+    - script.execute: rotary_page_next
+  on_anticlockwise_while_pressed:
+    - script.execute: rotary_page_previous
   on_release:
     - script.execute: sleep_timer
 

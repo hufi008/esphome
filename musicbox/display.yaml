@@ -433,20 +433,14 @@ lvgl:
                   grid_cell_y_align: CENTER
 
               # Album artwork fills the complete left-hand content area.
-              - obj:
-                  bg_opa: TRANSP
-                  pad_all: 0
-                  scrollable: false
+              - image:
+                  id: lvgl_img_album_art
+                  src: album_art
                   grid_cell_row_pos: 1
                   grid_cell_column_pos: 0
                   grid_cell_row_span: 4
                   grid_cell_x_align: CENTER
                   grid_cell_y_align: CENTER
-                  widgets:
-                    - image:
-                        id: lvgl_img_album_art
-                        src: album_art
-                        align: CENTER
 
               # Artist and album/station information use the remaining space.
               - obj:

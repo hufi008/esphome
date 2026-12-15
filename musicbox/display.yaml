@@ -375,6 +375,12 @@ lvgl:
               text: "MUSICBOX"
           - lambda: |-
               lv_group_focus_obj(id(lvgl_button_play_pause));
+      on_click:
+        then:
+          - logger.log: "page_media on_click"
+      on_key:
+        then:
+          - logger.log: "page_media on_key"
       widgets:
         - obj:
             x: 0
@@ -386,7 +392,15 @@ lvgl:
             radius: 0
             pad_all: 0
             scrollable: false
-            gesture_bubble: false
+            event_bubble: true
+            gesture_bubble: true
+            on_click:
+              then:
+                - logger.log: "page_media.obj on_click"
+            on_key:
+              then:
+                - logger.log: "page_media.obj on_key"
+
             layout:
               type: GRID
               grid_rows:
@@ -557,6 +571,14 @@ lvgl:
                   radius: 6
                   pad_all: 3
                   scrollable: false
+                  event_bubble: true
+                  on_click:
+                    then:
+                      - logger.log: "page_media.obj.obj on_click"
+                  on_key:
+                    then:
+                      - logger.log: "page_media.obj.obj on_key"
+
                   layout:
                     type: FLEX
                     flex_flow: ROW
@@ -591,9 +613,13 @@ lvgl:
                         event_bubble: true
                         on_click:
                           then:
+                            - lambda: |-
+                                ESP_LOGI("lvgl_event", "page_media.playbutton on_click: code=%d", lv_event_get_code(event));
                             - media_player.toggle: sendspin_player
                         on_key:
                           then:
+                            - lambda: |-
+                                ESP_LOGI("lvgl_event", "page_media.playbutton on_key: code=%d key=%d", lv_event_get_code(event), lv_event_get_key(event));
                             - if:
                                 condition:
                                   lambda: return lv_event_get_key(event) == LV_KEY_RIGHT;
@@ -645,7 +671,7 @@ lvgl:
         - obj:
             id: lvgl_obj_page_sleeptimer
             clickable: false
-            event_bubble: false
+            event_bubble: true
             gesture_bubble: false
             x: 0
             y: ${statusbar_height}
@@ -689,14 +715,16 @@ lvgl:
                         dropdown_list:
                           max_height: 140
                           text_font: font_small
-                    - image:
-                        src: img_dropdown
-                        width: 28
-                        height: 28
-                        align: RIGHT_MID
-                        x: -8
-                        image_recolor: 0xFFFFFF
-                        image_recolor_opa: COVER
+                        indicator:
+                          text_font: montserrat_16
+                        on_click:
+                          - lambda: |-
+                              ESP_LOGI("lvgl_event", "sleeptimer.dropdown on_click: code=%d", lv_event_get_code(event));
+                        on_key:
+                          then:
+                            - lambda: |-
+                                ESP_LOGI("lvgl_event", "sleeptimer.dropdown on_key: code=%d key=%u", lv_event_get_code(event), lv_event_get_key(event));
+ 
               - label:
                   text: "Der Countdown läuft während der Wiedergabe."
                   text_font: font_small
@@ -737,7 +765,7 @@ lvgl:
         - obj:
             id: lvgl_obj_page_brightness
             clickable: false
-            event_bubble: false
+            event_bubble: true
             gesture_bubble: false
             x: 0
             y: ${statusbar_height}
@@ -783,8 +811,14 @@ lvgl:
                   min_value: 2
                   max_value: 20
                   value: 15
+                  on_click:
+                    then:
+                      - lambda: |-
+                          ESP_LOGI("lvgl_event", "brightness.slider on_click: code=%d", lv_event_get_code(event));
                   on_key:
                     then:
+                      - lambda: |-
+                          ESP_LOGI("lvgl_event", "brightness.slider on_key: code=%d key=%u", lv_event_get_code(event), lv_event_get_key(event));
                       - logger.log: "brightness slider on_key"
                       - if:
                           condition:
@@ -801,6 +835,14 @@ lvgl:
                   align: CENTER
                   text: "Automatik"
                   text_font: font_medium
+                  on_click:
+                    then:
+                      - lambda: |-
+                          ESP_LOGI("lvgl_event", "brightness.checkbox on_click: code=%d", lv_event_get_code(event));
+                  on_key:
+                    then:
+                      - lambda: |-
+                          ESP_LOGI("lvgl_event", "brightness.checkbox on_key: code=%d key=%u", lv_event_get_code(event), lv_event_get_key(event));
               - label:
                   text: "Drehen: Helligkeit  |  Drücken: Auto"
                   width: 100%

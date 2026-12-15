@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.109"
+    version: "0.1.110"
   on_boot:
     - priority: -100
       then:
@@ -147,7 +147,8 @@ script:
             return str_sprintf("Umgebung: %.0f lx", lux);
       - lvgl.label.update:
           id: lvgl_label_brightness_value
-          text: !lambda return str_sprintf("Display: %.0f%%", id(backlight_man).state * 5.0f);
+          text: !lambda |-
+            return str_sprintf("Display: %.0f%%", id(backlight_man).state * 5.0f);
       - lvgl.label.update:
           id: lvgl_label_info_time
           text: !lambda return id(custom_clock_time);

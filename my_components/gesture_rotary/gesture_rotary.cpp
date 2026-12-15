@@ -49,11 +49,32 @@ void GestureRotary::setup() {
   lv_indev_set_read_cb(this->indev_, &GestureRotary::read_cb);
   lv_indev_add_event_cb(this->indev_, &GestureRotary::indev_event_cb, LV_EVENT_GESTURE, this);
 
+  this->key_indev_ = lv_indev_create();
+  if (this->key_indev_ == nullptr) {
+    ESP_LOGE(TAG, "Could not create LVGL keypad input device");
+    this->mark_failed();
+    return;
+  }
+
+  auto *group = lv_group_get_default();
+  if (group == nullptr) {
+    ESP_LOGE(TAG, "LVGL default group is not initialized");
+    this->mark_failed();
+    return;
+  }
+
+  lv_indev_set_type(this->key_indev_, LV_INDEV_TYPE_KEYPAD);
+  lv_indev_set_display(this->key_indev_, display);
+  lv_indev_set_group(this->key_indev_, group);
+  lv_indev_set_long_press_time(this->key_indev_, UINT16_MAX);
+  lv_indev_set_user_data(this->key_indev_, this);
+  lv_indev_set_read_cb(this->key_indev_, &GestureRotary::key_read_cb);
+
   this->pulse_->add_on_clockwise_callback([this]() { this->on_clockwise_(); });
   this->pulse_->add_on_anticlockwise_callback([this]() { this->on_anticlockwise_(); });
   this->button_->add_on_state_callback([this](bool pressed) { this->on_button_state_(pressed); });
 
-  ESP_LOGI(TAG, "Registered virtual LVGL pointer input device");
+  ESP_LOGI(TAG, "Registered virtual LVGL pointer and keypad input devices");
 }
 
 void GestureRotary::loop() {
@@ -167,29 +188,52 @@ void GestureRotary::read_cb(lv_indev_t *indev, lv_indev_data_t *data) {
   data->continue_reading = false;
 }
 
+void GestureRotary::key_read_cb(lv_indev_t *indev, lv_indev_data_t *data) {
+  auto *self = static_cast<GestureRotary *>(lv_indev_get_user_data(indev));
+  if (self->key_queue_size_ == 0) {
+    data->key = self->last_key_;
+    data->state = LV_INDEV_STATE_RELEASED;
+    data->continue_reading = false;
+    return;
+  }
+
+  const KeySample sample = self->key_queue_[self->key_queue_head_];
+  self->key_queue_head_ = (self->key_queue_head_ + 1) % QUEUE_SIZE;
+  self->key_queue_size_--;
+
+  self->last_key_ = sample.key;
+  data->key = sample.key;
+  data->state = sample.state;
+  data->continue_reading = false;
+}
+
+bool GestureRotary::queue_key_(uint32_t key) {
+  if (this->key_queue_size_ + 2 > QUEUE_SIZE) {
+    ESP_LOGW(TAG, "Keypad queue full; dropping rotary key");
+    return false;
+  }
+
+  size_t tail = (this->key_queue_head_ + this->key_queue_size_) % QUEUE_SIZE;
+  this->key_queue_[tail].key = key;
+  this->key_queue_[tail].state = LV_INDEV_STATE_PRESSED;
+  this->key_queue_size_++;
+
+  tail = (this->key_queue_head_ + this->key_queue_size_) % QUEUE_SIZE;
+  this->key_queue_[tail].key = key;
+  this->key_queue_[tail].state = LV_INDEV_STATE_RELEASED;
+  this->key_queue_size_++;
+  return true;
+}
+
 void GestureRotary::indev_event_cb(lv_event_t *event) {
   auto *self = static_cast<GestureRotary *>(lv_event_get_user_data(event));
   if (self != nullptr && self->indev_ != nullptr)
     lv_indev_wait_release(self->indev_);
 }
 
-void GestureRotary::send_key_(uint32_t key) {
-  auto *page = this->get_parent()->get_screen_active();
-  if (page == nullptr) {
-    ESP_LOGW(TAG, "No active LVGL page for rotary key");
-    return;
-  }
+void GestureRotary::send_key_(uint32_t key) { this->queue_key_(key); }
 
-  lv_obj_send_event(page, LV_EVENT_KEY, &key);
-}
-
-void GestureRotary::click() {
-  auto *page = this->get_parent()->get_screen_active();
-  if (page == nullptr)
-    return;
-
-  lv_obj_send_event(page, LV_EVENT_CLICKED, nullptr);
-}
+void GestureRotary::click() { this->queue_key_(LV_KEY_ENTER); }
 
 }  // namespace gesture_rotary
 }  // namespace esphome

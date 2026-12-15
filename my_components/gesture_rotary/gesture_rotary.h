@@ -45,10 +45,15 @@ class GestureRotary : public Component, public Parented<lvgl::LvglComponent> {
     lv_point_t point{};
     lv_indev_state_t state{LV_INDEV_STATE_RELEASED};
   };
+  struct KeySample {
+    uint32_t key{0};
+    lv_indev_state_t state{LV_INDEV_STATE_RELEASED};
+  };
 
   static constexpr size_t QUEUE_SIZE = 48;
 
   static void read_cb(lv_indev_t *indev, lv_indev_data_t *data);
+  static void key_read_cb(lv_indev_t *indev, lv_indev_data_t *data);
   static void indev_event_cb(lv_event_t *event);
 
   void on_clockwise_();
@@ -56,14 +61,21 @@ class GestureRotary : public Component, public Parented<lvgl::LvglComponent> {
   void on_button_state_(bool pressed);
   bool queue_swipe_(int32_t dx, int32_t dy);
   bool queue_sample_(int32_t x, int32_t y, lv_indev_state_t state);
+  bool queue_key_(uint32_t key);
 
   rotary_encoder::RotaryEncoderSensor *pulse_{nullptr};
   binary_sensor::BinarySensor *button_{nullptr};
   lv_indev_t *indev_{nullptr};
+  lv_indev_t *key_indev_{nullptr};
 
   std::array<Sample, QUEUE_SIZE> queue_{};
   size_t queue_head_{0};
   size_t queue_size_{0};
+
+  std::array<KeySample, QUEUE_SIZE> key_queue_{};
+  size_t key_queue_head_{0};
+  size_t key_queue_size_{0};
+  uint32_t last_key_{0};
 
   bool button_pressed_{false};
   bool rotated_while_pressed_{false};

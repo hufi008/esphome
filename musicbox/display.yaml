@@ -737,19 +737,8 @@ lvgl:
                 char buffer[32];
                 snprintf(buffer, sizeof(buffer), "Display: %.0f%%", id(backlight_man).state * 5.0f);
                 return std::string(buffer);
-      on_click:
-        then:
-          - logger.log: "page_brightness on_click"
-          - lvgl.widget.update:
-              id: lvgl_checkbox_backlight_auto
-              state:
-                checked: !lambda return !lv_obj_has_state(id(lvgl_checkbox_backlight_auto), LV_STATE_CHECKED);
-      on_key:
-        then:
-          - logger.log: "page_brightness on_key"
           - lambda: |-
-              uint32_t key = lv_event_get_key(event);
-              lv_obj_send_event(id(lvgl_slider_backlight), LV_EVENT_KEY, &key);
+              lv_group_focus_obj(id(lvgl_slider_backlight));
       widgets:
         - obj:
             id: lvgl_obj_page_brightness
@@ -800,8 +789,20 @@ lvgl:
                   min_value: 2
                   max_value: 20
                   value: 15
+                  on_key:
+                    then:
+                      - logger.log: "brightness slider on_key"
+                      - if:
+                          condition:
+                            lambda: return lv_event_get_key(event) == LV_KEY_ENTER;
+                          then:
+                            - lvgl.widget.update:
+                                id: lvgl_checkbox_backlight_auto
+                                state:
+                                  checked: !lambda return !lv_obj_has_state(id(lvgl_checkbox_backlight_auto), LV_STATE_CHECKED);
               - checkbox:
                   id: lvgl_checkbox_backlight_auto
+                  click_focusable: false
                   event_bubble: true
                   align: CENTER
                   text: "Automatik"

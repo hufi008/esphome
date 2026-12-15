@@ -29,6 +29,7 @@ time:
         - component.update: sunrise_time
         - component.update: sunset_time
         - component.update: moon_phase
+        - script.execute: update_content
 
 mapping:
   - id: custom_moon_image
@@ -53,11 +54,7 @@ text_sensor:
     internal: true
     on_value:
       then:
-        - lvgl.label.update:
-            id: lvgl_label_info_sunrise
-            text: !lambda |-
-              if (x.empty()) return std::string("Aufgang --:--");
-              return str_sprintf("Aufgang %s", x.c_str());
+        - script.execute: update_content
 
   - platform: sun
     id: sunset_time
@@ -66,11 +63,7 @@ text_sensor:
     internal: true
     on_value:
       then:
-        - lvgl.label.update:
-            id: lvgl_label_info_sunset
-            text: !lambda |-
-              if (x.empty()) return std::string("Untergang --:--");
-              return str_sprintf("Untergang %s", x.c_str());
+        - script.execute: update_content
 
   - platform: my_moon
     id: moon_phase
@@ -80,26 +73,7 @@ text_sensor:
     internal: true
     on_value:
       then:
-        - lvgl.label.update:
-            id: lvgl_label_info_moon
-            text: !lambda |-
-              static const char *phases[] = {
-                "unknown", "new_moon", "waxing_crescent", "first_quarter",
-                "waxing_gibbous", "full_moon", "waning_gibbous",
-                "last_quarter", "waning_crescent"
-              };
-              static const char *labels[] = {
-                "Mondphase: Unbekannt", "Neumond", "Zunehmende Sichel",
-                "Erstes Viertel", "Zunehmender Mond", "Vollmond",
-                "Abnehmender Mond", "Letztes Viertel", "Abnehmende Sichel"
-              };
-              for (int i = 0; i < 9; i++) {
-                if (x == phases[i]) return std::string(labels[i]);
-              }
-              return std::string(labels[0]);
-        - lvgl.image.update:
-            id: lvgl_img_info_moon
-            src: !lambda return id(custom_moon_image)[x];
+        - script.execute: update_content
 
 interval:
   - interval: 1s
@@ -118,18 +92,7 @@ interval:
                   "", "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"
                 };
                 id(custom_clock_date) = str_sprintf("%s, %02d.%02d.%04d", weekdays[now.day_of_week], now.day_of_month, now.month, now.year);
-            - lvgl.label.update:
-                id: lvgl_label_info_time
-                text: !lambda return id(custom_clock_time);
-            - lvgl.label.update:
-                id: lvgl_label_off_time
-                text: !lambda return id(custom_clock_time);
-            - lvgl.label.update:
-                id: lvgl_label_info_date
-                text: !lambda return id(custom_clock_date);
-            - lvgl.label.update:
-                id: lvgl_label_off_date
-                text: !lambda return id(custom_clock_date);
+            - script.execute: update_content
       - if:
           condition:
             not:
@@ -139,15 +102,4 @@ interval:
             - lambda: |-
                 id(custom_clock_time) = "--:--:--";
                 id(custom_clock_date) = "Warte auf Zeit";
-            - lvgl.label.update:
-                id: lvgl_label_info_time
-                text: !lambda return id(custom_clock_time);
-            - lvgl.label.update:
-                id: lvgl_label_off_time
-                text: !lambda return id(custom_clock_time);
-            - lvgl.label.update:
-                id: lvgl_label_info_date
-                text: !lambda return id(custom_clock_date);
-            - lvgl.label.update:
-                id: lvgl_label_off_date
-                text: !lambda return id(custom_clock_date);
+            - script.execute: update_content

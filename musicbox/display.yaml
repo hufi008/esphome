@@ -253,9 +253,7 @@ lvgl:
       skip: true
       on_load:
         then:
-          - lvgl.label.update:
-              id: lvgl_label_status_title
-              text: "BOOTING..."
+          - script.execute: update_content
       widgets:
         - obj:
             x: 0
@@ -318,9 +316,7 @@ lvgl:
       skip: true
       on_load:
         then:
-          - lvgl.label.update:
-              id: lvgl_label_status_title
-              text: "AUS"
+          - script.execute: update_content
       widgets:
         - obj:
             x: 0
@@ -364,9 +360,7 @@ lvgl:
     - id: lvgl_page_media
       on_load:
         then:
-          - lvgl.label.update:
-              id: lvgl_label_status_title
-              text: "MUSICBOX"
+          - script.execute: update_content
           - lambda: |-
               auto *media_controls = id(lvgl_obj_media_controls);
               auto *group = lv_group_get_default();
@@ -634,9 +628,7 @@ lvgl:
     - id: lvgl_page_sleeptimer
       on_load:
         then:
-          - lvgl.label.update:
-              id: lvgl_label_status_title
-              text: "SLEEPTIMER"
+          - script.execute: update_content
           - lambda: |-
               lv_group_focus_obj(id(lvgl_dropdown_sleep_timer).obj);
       widgets:
@@ -711,26 +703,7 @@ lvgl:
                       checked: !lambda return !lv_obj_has_state(id(lvgl_checkbox_backlight_auto), LV_STATE_CHECKED);
       on_load:
         then:
-          - lvgl.label.update:
-              id: lvgl_label_status_title
-              text: "HELLIGKEIT"
-          - lvgl.label.update:
-              id: lvgl_label_brightness_mode
-              text: !lambda |
-                return id(backlight_auto).state ? std::string("Automatik") : std::string("Manuell");
-          - lvgl.label.update:
-              id: lvgl_label_illuminance
-              text: !lambda |
-                if (isnan(id(illuminance_id).state)) return std::string("Umgebung: -- lx");
-                char buffer[32];
-                snprintf(buffer, sizeof(buffer), "Umgebung: %.0f lx", id(illuminance_id).state);
-                return std::string(buffer);
-          - lvgl.label.update:
-              id: lvgl_label_brightness_value
-              text: !lambda |
-                char buffer[32];
-                snprintf(buffer, sizeof(buffer), "Display: %.0f%%", id(backlight_man).state * 5.0f);
-                return std::string(buffer);
+          - script.execute: update_content
           - lambda: |-
               lv_group_focus_obj(id(lvgl_slider_backlight));
       widgets:
@@ -799,9 +772,7 @@ lvgl:
     - id: lvgl_page_library
       on_load:
         then:
-          - lvgl.label.update:
-              id: lvgl_label_status_title
-              text: "LIBRARY"
+          - script.execute: update_content
       widgets:
         - obj:
             id: lvgl_obj_page_library
@@ -817,9 +788,7 @@ lvgl:
     - id: lvgl_page_settings
       on_load:
         then:
-          - lvgl.label.update:
-              id: lvgl_label_status_title
-              text: "EINSTELLUNGEN"
+          - script.execute: update_content
       widgets:
         - obj:
             id: lvgl_obj_page_settings
@@ -835,9 +804,7 @@ lvgl:
     - id: lvgl_page_info
       on_load:
         then:
-          - lvgl.label.update:
-              id: lvgl_label_status_title
-              text: "INFO"
+          - script.execute: update_content
       widgets:
         - obj:
             id: lvgl_obj_page_info

@@ -373,6 +373,8 @@ lvgl:
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "MUSICBOX"
+          - lambda: |-
+              lv_group_focus_obj(id(lvgl_button_play_pause));
       widgets:
         - obj:
             x: 0
@@ -385,23 +387,6 @@ lvgl:
             pad_all: 0
             scrollable: false
             gesture_bubble: false
-            on_click:
-              then:
-                - media_player.toggle: sendspin_player
-            on_key:
-              then:
-                - if:
-                    condition:
-                      lambda: return lv_event_get_key(event) == LV_KEY_RIGHT;
-                    then:
-                      - media_player.volume_up: sendspin_player
-                      - script.execute: sleep_timer
-                - if:
-                    condition:
-                      lambda: return lv_event_get_key(event) == LV_KEY_LEFT;
-                    then:
-                      - media_player.volume_down: sendspin_player
-                      - script.execute: sleep_timer
             layout:
               type: GRID
               grid_rows:
@@ -584,6 +569,7 @@ lvgl:
                   widgets:
                     - button:
                         id: lvgl_button_prev
+                        click_focusable: false
                         width: 28%
                         height: 32
                         on_click:
@@ -603,6 +589,23 @@ lvgl:
                         width: 36%
                         height: 32
                         event_bubble: true
+                        on_click:
+                          then:
+                            - media_player.toggle: sendspin_player
+                        on_key:
+                          then:
+                            - if:
+                                condition:
+                                  lambda: return lv_event_get_key(event) == LV_KEY_RIGHT;
+                                then:
+                                  - media_player.volume_up: sendspin_player
+                                  - script.execute: sleep_timer
+                            - if:
+                                condition:
+                                  lambda: return lv_event_get_key(event) == LV_KEY_LEFT;
+                                then:
+                                  - media_player.volume_down: sendspin_player
+                                  - script.execute: sleep_timer
                         widgets:
                           - image:
                               id: lvgl_img_play_pause
@@ -614,6 +617,7 @@ lvgl:
                               image_recolor_opa: COVER
                     - button:
                         id: lvgl_button_next
+                        click_focusable: false
                         width: 28%
                         height: 32
                         on_click:

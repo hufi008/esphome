@@ -78,8 +78,8 @@ image:
         id: img_status_wifi_3
       - file: mdi:wifi-strength-4
         id: img_status_wifi_4
-      - file: mdi:home-assistant
-        id: img_status_ha
+      - file: mdi:api
+        id: img_status_api
       - file: mdi:music-note
         id: img_status_ma
       - file: mdi:cast-audio
@@ -216,8 +216,8 @@ lvgl:
                 image_recolor: 0xFFFFFF
                 image_recolor_opa: COVER
             - image:
-                id: lvgl_img_status_ha
-                src: img_status_ha
+                id: lvgl_img_status_api
+                src: img_status_api
                 width: 20
                 height: 20
                 align: RIGHT_MID

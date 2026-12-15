@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.107"
+    version: "0.1.108"
   on_boot:
     - priority: -100
       then:
@@ -115,12 +115,12 @@ script:
           condition:
             lambda: return id(api_id).is_connected();
           then:
-            - lvgl.widget.show: lvgl_img_status_ha
+            - lvgl.widget.show: lvgl_img_status_api
       - if:
           condition:
             lambda: return !id(api_id).is_connected();
           then:
-            - lvgl.widget.hide: lvgl_img_status_ha
+            - lvgl.widget.hide: lvgl_img_status_api
 
   - id: update_content
     then:

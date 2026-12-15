@@ -78,7 +78,7 @@ image:
         id: img_status_wifi_3
       - file: mdi:wifi-strength-4
         id: img_status_wifi_4
-      - file: mdi:api
+      - file: mdi:home-assistant
         id: img_status_api
       - file: mdi:music-note
         id: img_status_ma
@@ -796,7 +796,12 @@ lvgl:
             height: 100%
             widgets:
               - label:
-                  text: "EINSTELLUNGEN\n\nFunktion folgt"
+                  text: !lambda |-
+                    return str_sprintf("EINSTELLUNGEN\n\nPROJ %s\nIDF: %s\nESP: %s",
+                      ESPHOME_PROJECT_VERSION,
+                      esp_get_idf_version(),
+                      ESPHOME_VERSION
+                    );
                   align: CENTER
                   text_align: CENTER
                   text_font: font_large

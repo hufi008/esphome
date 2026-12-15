@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.106"
+    version: "0.1.107"
   on_boot:
     - priority: -100
       then:
@@ -230,7 +230,7 @@ script:
                 ? id(img_pause) : id(img_play);
       - lvgl.image.update:
           id: lvgl_img_album_art
-          src: album_art;
+          src: album_art
       - lvgl.label.update:
           id: lvgl_label_sleep_timer
           text: !lambda |-
@@ -325,6 +325,20 @@ media_player:
       - script.execute: update_content
 
 text_sensor:
+  - id: !extend track_title
+    on_value:
+      then:
+        - script.execute: update_content
+  - id: !extend track_artist
+    on_value:
+      then:
+        - script.execute: update_content
+  - id: !extend track_album
+    on_value:
+      then:
+        - script.execute: update_content
+
+sensor:
   - id: !extend wifi_signal_id
     on_value:
       then:

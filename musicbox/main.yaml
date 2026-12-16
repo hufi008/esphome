@@ -4,12 +4,14 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.130"
+    version: "0.1.131"
   on_boot:
     - priority: -100
       then:
+        - lambda: id(backlight_pwm).set_level(0.0f);
         - lvgl.page.show: lvgl_page_boot
-        - delay: 1500ms
+        - lambda: id(backlight_pwm).set_level(1.0f);
+        - delay: 5000ms
         - switch.turn_on: power_switch
         - script.execute: update_symbols
 

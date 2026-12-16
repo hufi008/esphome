@@ -885,7 +885,7 @@ lvgl:
       on_load:
         then:
           - script.execute: update_content
-          - lambda: lv_group_focus_obj(id(lvgl_roller_library));
+          - lambda: lv_group_focus_obj(id(lvgl_roller_library).obj);
       widgets:
         - obj:
             id: lvgl_obj_page_library
@@ -928,7 +928,7 @@ lvgl:
                     then:
                       - lambda: |-
                           id(library_select_category).execute(
-                              lv_roller_get_selected(id(lvgl_roller_library)));
+                              id(lvgl_roller_library).get_selected_index());
 
     - id: lvgl_page_settings
       on_load:

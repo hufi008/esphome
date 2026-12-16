@@ -68,6 +68,7 @@ packages:
   display: !include ../common/ILI9341_FT6336U.yaml
   illuminance: !include ../common/bh1750.yaml
   hardware: !include ../musicbox/hardware.yaml
+  library: !include ../musicbox/library.yaml
   display_ui: !include ../musicbox/display.yaml
   musicbox: !include ../musicbox/main.yaml
   info_sources: !include ../musicbox/info_sources.yaml

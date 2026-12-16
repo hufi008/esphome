@@ -1,0 +1,20 @@
+# musicbox/library.yaml
+# Library navigation and selection logic.
+
+script:
+  - id: library_select_category
+    mode: restart
+    parameters:
+      index: int
+    then:
+      - lambda: |-
+          static const char *categories[] = {
+            "Hörbücher",
+            "Wiedergabelisten",
+            "Radiostationen",
+            "Interpreten",
+            "Alben",
+            "Titel"
+          };
+          if (index < 0 || index >= 6) return;
+          ESP_LOGI("library", "Selected category: %s", categories[index]);

@@ -237,17 +237,32 @@ lvgl:
                 y: 0
                 clickable: true
                 scrollable: false
-            - image:
-                id: lvgl_img_status_wifi
-                src: img_status_wifi_4
-                width: 20
-                height: 20
-                align: RIGHT_MID
+            - button:
+                id: lvgl_button_status_wifi
                 x: -8
                 y: 0
-                hidden: true
-                image_recolor: 0xFFFFFF
-                image_recolor_opa: COVER
+                width: 24
+                height: 24
+                align: RIGHT_MID
+                bg_color: 0x404B55
+                bg_opa: TRANSP
+                border_width: 0
+                radius: 0
+                pad_all: 0
+                click_focusable: false
+                on_click:
+                  then:
+                    - switch.turn_off: power_switch
+                widgets:
+                  - image:
+                      id: lvgl_img_status_wifi
+                      src: img_status_wifi_4
+                      width: 20
+                      height: 20
+                      align: CENTER
+                      hidden: true
+                      image_recolor: 0xFFFFFF
+                      image_recolor_opa: COVER
             - image:
                 id: lvgl_img_status_api
                 src: img_status_api

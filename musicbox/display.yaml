@@ -86,6 +86,8 @@ image:
         id: img_status_sendspin
       - file: mdi:volume-mute
         id: img_status_mute
+      - file: mdi:volume-high
+        id: img_status_volume
       - file: mdi:chevron-left
         id: img_status_page_previous
       - file: mdi:chevron-right
@@ -268,17 +270,41 @@ lvgl:
                 hidden: true
                 image_recolor: 0xFFFFFF
                 image_recolor_opa: COVER
-            - image:
-                id: lvgl_img_status_mute
-                src: img_status_mute
-                width: 20
-                height: 20
-                align: RIGHT_MID
+            - button:
+                id: lvgl_button_status_mute
                 x: -96
                 y: 0
-                hidden: true
-                image_recolor: 0xFFFFFF
-                image_recolor_opa: COVER
+                width: 24
+                height: 24
+                align: RIGHT_MID
+                bg_color: 0x404B55
+                bg_opa: TRANSP
+                border_width: 0
+                radius: 0
+                pad_all: 0
+                click_focusable: false
+                on_click:
+                  then:
+                    - if:
+                        condition:
+                          media_player.is_muted: audio_player
+                        then:
+                          - media_player.unmute: audio_player
+                    - if:
+                        condition:
+                          not:
+                            media_player.is_muted: audio_player
+                        then:
+                          - media_player.mute: audio_player
+                widgets:
+                  - image:
+                      id: lvgl_img_status_mute
+                      src: img_status_volume
+                      width: 20
+                      height: 20
+                      align: CENTER
+                      image_recolor: 0xFFFFFF
+                      image_recolor_opa: COVER
             - image:
                 id: lvgl_img_status_sendspin
                 src: img_status_sendspin

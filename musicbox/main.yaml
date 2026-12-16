@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.134"
+    version: "0.1.135"
   on_boot:
     - priority: -100
       then:
@@ -176,6 +176,54 @@ script:
       - lvgl.label.update:
           id: lvgl_label_off_date
           text: !lambda return id(custom_clock_date);
+      - lvgl.label.update:
+          id: lvgl_label_info_weather
+          text: !lambda |-
+            static const char *states[] = {
+              "sunny", "clear-night", "clear_night", "partlycloudy",
+              "partly-cloudy", "cloudy", "fog", "rainy", "pouring",
+              "hail", "snowy", "snowy-rainy", "lightning",
+              "lightning-rainy", "windy", "windy-variant", "exceptional"
+            };
+            static const char *labels[] = {
+              "Sonnig", "Klar", "Klar", "Leicht bewölkt",
+              "Leicht bewölkt", "Bewölkt", "Nebel", "Regen",
+              "Starker Regen", "Hagel", "Schnee", "Schneeregen",
+              "Gewitter", "Gewitter mit Regen", "Windig", "Windig",
+              "Unwetter"
+            };
+            const std::string condition = id(weather_condition).state;
+            for (size_t index = 0; index < 17; index++) {
+              if (condition == states[index]) return std::string(labels[index]);
+            }
+            return condition.empty() ? std::string("Wetter: --") : condition;
+      - lvgl.image.update:
+          id: lvgl_img_info_weather
+          src: !lambda return id(custom_weather_image)[id(weather_condition).state];
+      - lvgl.label.update:
+          id: lvgl_label_info_temperature
+          text: !lambda |-
+            const float value = id(weather_temperature).state;
+            if (isnan(value)) return std::string("--.- °C");
+            return str_sprintf("%.1f °C", value);
+      - lvgl.label.update:
+          id: lvgl_label_info_pressure
+          text: !lambda |-
+            const float value = id(weather_pressure).state;
+            if (isnan(value)) return std::string("Luft -- hPa");
+            return str_sprintf("Luft %.0f hPa", value);
+      - lvgl.label.update:
+          id: lvgl_label_info_humidity
+          text: !lambda |-
+            const float value = id(weather_humidity).state;
+            if (isnan(value)) return std::string("Feuchte --%");
+            return str_sprintf("Feuchte %.0f%%", value);
+      - lvgl.label.update:
+          id: lvgl_label_info_wind
+          text: !lambda |-
+            const float value = id(weather_wind_speed).state;
+            if (isnan(value)) return std::string("Wind -- km/h");
+            return str_sprintf("Wind %.0f km/h", value);
       - lvgl.label.update:
           id: lvgl_label_info_sunrise
           text: !lambda |-

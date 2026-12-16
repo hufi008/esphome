@@ -115,6 +115,34 @@ image:
         id: img_sunrise
       - file: mdi:weather-sunset-down
         id: img_sunset
+      - file: mdi:weather-sunny
+        id: img_weather_sunny
+      - file: mdi:weather-night
+        id: img_weather_clear_night
+      - file: mdi:weather-partly-cloudy
+        id: img_weather_partlycloudy
+      - file: mdi:weather-cloudy
+        id: img_weather_cloudy
+      - file: mdi:weather-fog
+        id: img_weather_fog
+      - file: mdi:weather-rainy
+        id: img_weather_rainy
+      - file: mdi:weather-pouring
+        id: img_weather_pouring
+      - file: mdi:weather-hail
+        id: img_weather_hail
+      - file: mdi:weather-snowy
+        id: img_weather_snowy
+      - file: mdi:weather-snowy-rainy
+        id: img_weather_snowy_rainy
+      - file: mdi:weather-lightning
+        id: img_weather_lightning
+      - file: mdi:weather-lightning-rainy
+        id: img_weather_lightning_rainy
+      - file: mdi:weather-windy
+        id: img_weather_windy
+      - file: mdi:weather-exceptional
+        id: img_weather_exceptional
       - file: mdi:help-circle-outline
         id: img_moon_unknown
       - file: mdi:moon-new
@@ -909,32 +937,94 @@ lvgl:
             height: ${display_height - statusbar_height}
             bg_opa: TRANSP
             border_width: 0
-            pad_all: 6
+            pad_all: 4
             scrollable: false
             layout:
               type: FLEX
               flex_flow: COLUMN
               flex_align_main: CENTER
               flex_align_cross: CENTER
-              pad_row: 3
+              pad_row: 2
             widgets:
               - label:
                   id: lvgl_label_info_time
                   text: "--:--:--"
                   width: 100%
                   text_align: CENTER
-                  text_font: font_giant
+                  text_font: font_huge
                   text_color: 0xFFFFFF
               - label:
                   id: lvgl_label_info_date
                   text: "Warte auf Zeit"
                   width: 100%
                   text_align: CENTER
-                  text_font: font_medium
+                  text_font: font_small
                   text_color: 0xAFC8D8
               - obj:
                   width: 100%
-                  height: 38
+                  height: 30
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: SPACE_EVENLY
+                    flex_align_cross: CENTER
+                  widgets:
+                    - image:
+                        id: lvgl_img_info_weather
+                        src: img_weather_exceptional
+                        width: 26
+                        height: 26
+                        image_recolor: 0xFFFFFF
+                        image_recolor_opa: COVER
+                    - label:
+                        id: lvgl_label_info_weather
+                        text: "Wetter: --"
+                        width: 58%
+                        text_font: font_small
+                        text_color: 0xFFFFFF
+                        long_mode: SCROLL
+                    - label:
+                        id: lvgl_label_info_temperature
+                        text: "--.- °C"
+                        width: 25%
+                        text_align: RIGHT
+                        text_font: font_small
+                        text_color: 0xFFC66D
+              - obj:
+                  width: 100%
+                  height: 20
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: SPACE_BETWEEN
+                    flex_align_cross: CENTER
+                  widgets:
+                    - label:
+                        id: lvgl_label_info_pressure
+                        text: "Luft -- hPa"
+                        text_font: font_small
+                        text_color: 0xB0B0B0
+                    - label:
+                        id: lvgl_label_info_humidity
+                        text: "Feuchte --%"
+                        text_font: font_small
+                        text_color: 0x6CB7E8
+                    - label:
+                        id: lvgl_label_info_wind
+                        text: "Wind -- km/h"
+                        text_font: font_small
+                        text_color: 0x8CCF9B
+              - obj:
+                  width: 100%
+                  height: 32
                   bg_opa: TRANSP
                   border_width: 0
                   pad_all: 0
@@ -960,8 +1050,8 @@ lvgl:
                         widgets:
                           - image:
                               src: img_sunrise
-                              width: 28
-                              height: 28
+                              width: 24
+                              height: 24
                               image_recolor: 0xFFC66D
                               image_recolor_opa: COVER
                           - label:
@@ -984,8 +1074,8 @@ lvgl:
                         widgets:
                           - image:
                               src: img_sunset
-                              width: 28
-                              height: 28
+                              width: 24
+                              height: 24
                               image_recolor: 0xFF9A72
                               image_recolor_opa: COVER
                           - label:
@@ -995,7 +1085,7 @@ lvgl:
                               text_color: 0xFF9A72
               - obj:
                   width: 100%
-                  height: 40
+                  height: 30
                   bg_opa: TRANSP
                   border_width: 0
                   pad_all: 0
@@ -1010,8 +1100,8 @@ lvgl:
                     - image:
                         id: lvgl_img_info_moon
                         src: img_moon_unknown
-                        width: 28
-                        height: 28
+                        width: 26
+                        height: 26
                         image_recolor: 0xFFFFFF
                         image_recolor_opa: COVER
                     - label:
@@ -1019,4 +1109,3 @@ lvgl:
                         text: "Mondphase: Unbekannt"
                         text_font: font_small
                         text_color: 0xB0C7E8
-                        long_mode: SCROLL

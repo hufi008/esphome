@@ -32,6 +32,28 @@ time:
         - script.execute: update_content
 
 mapping:
+  - id: custom_weather_image
+    from: string
+    to: image
+    default_value: img_weather_exceptional
+    entries:
+      sunny: img_weather_sunny
+      clear-night: img_weather_clear_night
+      clear_night: img_weather_clear_night
+      partlycloudy: img_weather_partlycloudy
+      partly-cloudy: img_weather_partlycloudy
+      cloudy: img_weather_cloudy
+      fog: img_weather_fog
+      rainy: img_weather_rainy
+      pouring: img_weather_pouring
+      hail: img_weather_hail
+      snowy: img_weather_snowy
+      snowy-rainy: img_weather_snowy_rainy
+      lightning: img_weather_lightning
+      lightning-rainy: img_weather_lightning_rainy
+      windy: img_weather_windy
+      windy-variant: img_weather_windy
+
   - id: custom_moon_image
     from: string
     to: image
@@ -47,8 +69,17 @@ mapping:
       waning_crescent: img_moon_waning_crescent
 
 text_sensor:
+  - platform: homeassistant
+    id: weather_condition
+    name: "Wetter"
+    entity_id: weather.home
+    on_value:
+      then:
+        - script.execute: update_content
+
   - platform: sun
     id: sunrise_time
+    name: "Aufgang"
     type: sunrise
     format: "%H:%M"
     internal: true
@@ -58,6 +89,7 @@ text_sensor:
 
   - platform: sun
     id: sunset_time
+    name: "Untergang"
     type: sunset
     format: "%H:%M"
     internal: true
@@ -70,7 +102,6 @@ text_sensor:
     name: "Mondphase"
     time_id: my_time
     update_interval: 60s
-    internal: true
     on_value:
       then:
         - script.execute: update_content
@@ -103,3 +134,57 @@ interval:
                 id(custom_clock_time) = "--:--:--";
                 id(custom_clock_date) = "Warte auf Zeit";
             - script.execute: update_content
+
+sensor:
+  - platform: homeassistant
+    id: weather_temperature
+    entity_id: ${weather_forecast_id}
+    attribute: temperature
+    unit_of_measurement: "°C"
+    internal: true
+    on_value:
+      then:
+        - script.execute: update_content
+  - platform: homeassistant
+    id: weather_humidity
+    entity_id: ${weather_forecast_id}
+    attribute: humidity
+    unit_of_measurement: "%"
+    internal: true
+    on_value:
+      then:
+        - script.execute: update_content
+  - platform: homeassistant
+    id: weather_pressure
+    entity_id: ${weather_forecast_id}
+    attribute: pressure
+    unit_of_measurement: "hPa"
+    internal: true
+    on_value:
+      then:
+        - script.execute: update_content
+  - platform: homeassistant
+    id: weather_wind_speed
+    entity_id: ${weather_forecast_id}
+    attribute: wind_speed
+    unit_of_measurement: "km/h"
+    internal: true
+    on_value:
+      then:
+        - script.execute: update_content
+  - platform: homeassistant
+    id: weather_wind_bearing
+    entity_id: ${weather_forecast_id}
+    attribute: wind_bearing
+    unit_of_measurement: "°"
+    internal: true
+  - platform: homeassistant
+    id: weather_wind_gust_speed
+    entity_id: ${weather_forecast_id}
+    attribute: wind_gust_speed
+    internal: true
+  - platform: homeassistant
+    id: weather_uv_index
+    entity_id: ${weather_forecast_id}
+    attribute: uv_index
+    internal: true

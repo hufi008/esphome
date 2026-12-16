@@ -5,6 +5,16 @@ time:
     id: my_time
     timezone: "Europe/Berlin"
 
+button:
+  - platform: restart
+    name: "Restart"
+    icon: mdi:restart
+    on_press:
+      then:
+        - safe_mode.mark_successful
+  - platform: factory_reset
+    name: "Factory Reset NVS"
+
 i2s_audio:
   - id: i2s_out
     i2s_lrclk_pin: ${pin_max98357_lrc}
@@ -24,8 +34,8 @@ speaker:
 sensor:
   - platform: wifi_signal
     id: wifi_signal_id
+    name: "Signalstärke"
     update_interval: 30s
-    internal: true
 
   - platform: rotary_encoder
     id: my_encoder_pulse
@@ -43,13 +53,21 @@ sensor:
 
   - platform: sendspin
     id: track_progress
+    name: "SendSpin Track Progress"
     type: track_progress
-    internal: true
     update_interval: 1s
   - platform: sendspin
     id: track_duration
+    name: "SendSpin Track Duration"
     type: track_duration
-    internal: true
+  - platform: sendspin
+    id: track_year
+    name: "SendSpin Year"
+    type: year
+  - platform: sendspin
+    id: track_number
+    name: "SendSpin Track"
+    type: track
 
 binary_sensor:
   - platform: gpio
@@ -119,16 +137,23 @@ media_player:
 text_sensor:
   - platform: sendspin
     id: track_title
+    name: "Track Title"
     type: title
-    internal: true
   - platform: sendspin
     id: track_artist
+    name: "Artist"
     type: artist
-    internal: true
   - platform: sendspin
     id: track_album
+    name: "Album"
     type: album
-    internal: true
+  - platform: wifi_info
+    ip_address:
+      name: "IP Address"
+    ssid:
+      name: "SSID"
+    power_save_mode:
+      name: "Wifi Power Save Mode"
 
 number:
   - platform: lvgl

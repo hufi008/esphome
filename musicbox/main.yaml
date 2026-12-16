@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.132"
+    version: "0.1.133"
   on_boot:
     - priority: -100
       then:
@@ -245,8 +245,13 @@ script:
       - lvgl.image.update:
           id: lvgl_img_play_pause
           src: !lambda |-
-            return id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING
-                ? id(img_pause) : id(img_play);
+            const bool playing =
+                id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING;
+            const float duration = id(track_duration).state;
+            const bool has_duration = !isnan(duration) && duration > 0.0f;
+            return playing
+                ? (has_duration ? id(img_pause) : id(img_stop))
+                : id(img_play);
       - lvgl.image.update:
           id: lvgl_img_album_art
           src: album_art

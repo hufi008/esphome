@@ -290,11 +290,7 @@ lvgl:
                           media_player.is_muted: audio_player
                         then:
                           - media_player.unmute: audio_player
-                    - if:
-                        condition:
-                          not:
-                            media_player.is_muted: audio_player
-                        then:
+                        else:
                           - media_player.mute: audio_player
                 widgets:
                   - image:

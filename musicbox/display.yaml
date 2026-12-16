@@ -190,13 +190,7 @@ lvgl:
                 click_focusable: false
                 on_click:
                   then:
-                    - if:
-                        condition:
-                          switch.is_off: power_switch
-                        then:
-                          - switch.turn_on: power_switch
-                        else:
-                          - script.execute: rotary_page_previous
+                    - script.execute: rotary_page_previous
                 widgets:
                   - image:
                       src: img_status_page_previous
@@ -220,13 +214,7 @@ lvgl:
                 click_focusable: false
                 on_click:
                   then:
-                    - if:
-                        condition:
-                          switch.is_off: power_switch
-                        then:
-                          - switch.turn_on: power_switch
-                        else:
-                          - script.execute: rotary_page_next
+                    - script.execute: rotary_page_next
                 widgets:
                   - image:
                       src: img_status_page_next
@@ -421,13 +409,11 @@ lvgl:
                 lambda: return lv_event_get_key(event) == LV_KEY_RIGHT;
               then:
                 - media_player.volume_up: sendspin_player
-                - script.execute: sleep_timer
           - if:
               condition:
                 lambda: return lv_event_get_key(event) == LV_KEY_LEFT;
               then:
                 - media_player.volume_down: sendspin_player
-                - script.execute: sleep_timer
       widgets:
         - obj:
             id: lvgl_obj_page_media
@@ -734,6 +720,10 @@ lvgl:
                   text_align: CENTER
 
     - id: lvgl_page_brightness
+      on_load:
+        then:
+          - script.execute: update_content
+          - lambda: lv_group_focus_obj(id(lvgl_slider_backlight));
       on_key:
         then:
           - if:
@@ -744,10 +734,6 @@ lvgl:
                     id: lvgl_checkbox_backlight_auto
                     state:
                       checked: !lambda return !lv_obj_has_state(id(lvgl_checkbox_backlight_auto), LV_STATE_CHECKED);
-      on_load:
-        then:
-          - script.execute: update_content
-          - lambda: lv_group_focus_obj(id(lvgl_slider_backlight));
       widgets:
         - obj:
             id: lvgl_obj_page_brightness

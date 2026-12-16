@@ -926,14 +926,15 @@ lvgl:
                     text_color: 0xFFFFFF
                   on_click:
                     then:
-                      - lambda: |-
-                          if (id(current_library_category).empty()) {
-                            id(library_select_category).execute(
-                                id(lvgl_roller_library).get_selected_index());
-                          }
-                          if (!id(current_library_category).empty()) {
-                            id(library_select_item).execute();
-                          }
+                      - if:
+                          condition:
+                            lambda: return id(current_library_category).empty();
+                          then:
+                            - lambda: |-
+                                id(library_select_category).execute(
+                                    id(lvgl_roller_library).get_selected_index());
+                          else:
+                            - script.execute: library_select_item
 
     - id: lvgl_page_settings
       on_load:

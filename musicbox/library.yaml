@@ -58,10 +58,10 @@ script:
       - homeassistant.action:
           action: music_assistant.get_library
           data:
-            media_type: radio
-            favorite: true
-            order_by: name
-            limit: 25
+            media_type: "radio"
+            favorite: "true"
+            order_by: "name"
+            limit: "25"
           data_template:
             config_entry_id: "{{ config_entry_id('${media_player_entity_id}') }}"
           capture_response: true

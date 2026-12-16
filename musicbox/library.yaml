@@ -79,7 +79,7 @@ script:
             config_entry_id: "{{ config_entry_id('${media_player_entity_id}') }}"
             media_type: "{{ my_media_type }}"
           variables:
-            my_media_type: |-
+            my_media_type: !lambda |-
               return category.c_str();
           capture_response: true
           on_success:

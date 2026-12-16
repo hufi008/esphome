@@ -105,6 +105,8 @@ image:
         id: img_play
       - file: mdi:pause
         id: img_pause
+      - file: mdi:stop
+        id: img_stop
       - file: mdi:skip-next
         id: img_next
       - file: mdi:chevron-down

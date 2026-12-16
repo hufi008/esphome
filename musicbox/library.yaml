@@ -169,5 +169,6 @@ script:
             media_id: !lambda return media_id;
           on_success:
             - logger.log: "Library: playback request successful"
+            - lvgl.page.show: lvgl_page_media
           on_error:
             - logger.log: "Library: playback request failed"

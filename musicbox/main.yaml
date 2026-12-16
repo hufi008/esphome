@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.146"
+    version: "0.1.147"
   on_boot:
     - priority: -100
       then:
@@ -146,8 +146,8 @@ script:
           id: lvgl_label_status_title
           text: !lambda |-
             static const char *titles[] = {
-              "BOOTING...", "AUS", "MUSICBOX", "SLEEPTIMER",
-              "HELLIGKEIT", "LIBRARY", "EINSTELLUNGEN", "INFO"
+              "BOOTING...", "AUS", "MUSICBOX", "HELLIGKEIT",
+              "SLEEPTIMER", "EINSTELLUNGEN", "INFO", "LIBRARY"
             };
             const size_t page = id(my_lvgl).get_current_page();
             return page < 8 ? std::string(titles[page]) : std::string("MUSICBOX");

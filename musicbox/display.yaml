@@ -739,70 +739,6 @@ lvgl:
                               image_recolor: 0xFFFFFF
                               image_recolor_opa: COVER
 
-    - id: lvgl_page_sleeptimer
-      on_load:
-        then:
-          - script.execute: update_content
-          - lambda: lv_group_focus_obj(id(lvgl_dropdown_sleep_timer).obj);
-      widgets:
-        - obj:
-            id: lvgl_obj_page_sleeptimer
-            clickable: false
-            x: 0
-            y: ${statusbar_height}
-            width: 100%
-            height: ${display_height - statusbar_height}
-            bg_opa: TRANSP
-            border_width: 0
-            pad_all: 8
-            scrollable: false
-            layout:
-              type: FLEX
-              flex_flow: COLUMN
-              flex_align_main: START
-              flex_align_cross: CENTER
-              pad_row: 6
-            widgets:
-              - label:
-                  text: "Ausschalten nach"
-                  text_font: font_medium
-              - obj:
-                  width: 75%
-                  height: 42
-                  bg_opa: TRANSP
-                  border_width: 0
-                  pad_all: 0
-                  scrollable: false
-                  widgets:
-                    - dropdown:
-                        id: lvgl_dropdown_sleep_timer
-                        width: 100%
-                        height: 42
-                        text_font: font_medium
-                        dir: BOTTOM
-                        options:
-                          - "Aus"
-                          - "15 Minuten"
-                          - "30 Minuten"
-                          - "45 Minuten"
-                          - "60 Minuten"
-                        dropdown_list:
-                          max_height: 140
-                          text_font: font_small
-                        indicator:
-                          text_font: montserrat_16
-
-              - label:
-                  text: "Der Countdown läuft während der Wiedergabe."
-                  text_font: font_small
-                  text_color: 0xAFC8D8
-                  text_align: CENTER
-              - label:
-                  text: "Jede Bedienung setzt ihn zurück."
-                  text_font: font_small
-                  text_color: 0xAFC8D8
-                  text_align: CENTER
-
     - id: lvgl_page_brightness
       on_load:
         then:
@@ -881,52 +817,69 @@ lvgl:
                   text_font: font_small
                   text_color: 0xAFC8D8
 
-    - id: lvgl_page_library
+    - id: lvgl_page_sleeptimer
       on_load:
         then:
           - script.execute: update_content
-          - lambda: lv_group_focus_obj(id(lvgl_roller_library).obj);
+          - lambda: lv_group_focus_obj(id(lvgl_dropdown_sleep_timer).obj);
       widgets:
         - obj:
-            id: lvgl_obj_page_library
+            id: lvgl_obj_page_sleeptimer
+            clickable: false
             x: 0
             y: ${statusbar_height}
-            width: ${display_width}
+            width: 100%
             height: ${display_height - statusbar_height}
             bg_opa: TRANSP
             border_width: 0
             pad_all: 8
             scrollable: false
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: START
+              flex_align_cross: CENTER
+              pad_row: 6
             widgets:
-              - roller:
-                  id: lvgl_roller_library
-                  x: 3%
-                  y: 0
-                  width: 94%
-                  height: 100%
-                  group: my_lvgl_group
-                  mode: NORMAL
-                  visible_row_count: 5
-                  selected_index: 0
-                  text_font: font_large
-                  text_color: 0xFFFFFF
+              - label:
+                  text: "Ausschalten nach"
+                  text_font: font_medium
+              - obj:
+                  width: 75%
+                  height: 42
                   bg_opa: TRANSP
                   border_width: 0
-                  clickable: true
-                  options:
-                    - "Hörbücher"
-                    - "Wiedergabelisten"
-                    - "Radiostationen"
-                    - "Interpreten"
-                    - "Alben"
-                    - "Titel"
-                  selected:
-                    bg_color: 0x315A78
-                    bg_opa: COVER
-                    text_color: 0xFFFFFF
-                  on_click:
-                    then:
-                      - script.execute: library_select
+                  pad_all: 0
+                  scrollable: false
+                  widgets:
+                    - dropdown:
+                        id: lvgl_dropdown_sleep_timer
+                        width: 100%
+                        height: 42
+                        text_font: font_medium
+                        dir: BOTTOM
+                        options:
+                          - "Aus"
+                          - "15 Minuten"
+                          - "30 Minuten"
+                          - "45 Minuten"
+                          - "60 Minuten"
+                        dropdown_list:
+                          max_height: 140
+                          text_font: font_small
+                        indicator:
+                          text_font: montserrat_16
+
+              - label:
+                  text: "Der Countdown läuft während der Wiedergabe."
+                  text_font: font_small
+                  text_color: 0xAFC8D8
+                  text_align: CENTER
+              - label:
+                  text: "Jede Bedienung setzt ihn zurück."
+                  text_font: font_small
+                  text_color: 0xAFC8D8
+                  text_align: CENTER
 
     - id: lvgl_page_settings
       on_load:
@@ -1138,3 +1091,50 @@ lvgl:
                         text: "Mondphase: Unbekannt"
                         text_font: font_small
                         text_color: 0xB0C7E8
+
+    - id: lvgl_page_library
+      on_load:
+        then:
+          - script.execute: update_content
+          - lambda: lv_group_focus_obj(id(lvgl_roller_library).obj);
+      widgets:
+        - obj:
+            id: lvgl_obj_page_library
+            x: 0
+            y: ${statusbar_height}
+            width: ${display_width}
+            height: ${display_height - statusbar_height}
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 8
+            scrollable: false
+            widgets:
+              - roller:
+                  id: lvgl_roller_library
+                  x: 3%
+                  y: 0
+                  width: 94%
+                  height: 100%
+                  group: my_lvgl_group
+                  mode: NORMAL
+                  visible_row_count: 5
+                  selected_index: 0
+                  text_font: font_large
+                  text_color: 0xFFFFFF
+                  bg_opa: TRANSP
+                  border_width: 0
+                  clickable: true
+                  options:
+                    - "Hörbücher"
+                    - "Wiedergabelisten"
+                    - "Radiostationen"
+                    - "Interpreten"
+                    - "Alben"
+                    - "Titel"
+                  selected:
+                    bg_color: 0x315A78
+                    bg_opa: COVER
+                    text_color: 0xFFFFFF
+                  on_click:
+                    then:
+                      - script.execute: library_select

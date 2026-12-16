@@ -190,7 +190,7 @@ lvgl:
                 align: LEFT_MID
                 bg_color: 0x404B55
                 bg_opa: TRANSP
-                border_width: 1
+                border_width: 0
                 radius: 0
                 pad_all: 0
                 click_focusable: false
@@ -214,7 +214,7 @@ lvgl:
                 align: RIGHT_MID
                 bg_color: 0x404B55
                 bg_opa: TRANSP
-                border_width: 1
+                border_width: 0
                 radius: 0
                 pad_all: 0
                 click_focusable: false
@@ -238,7 +238,7 @@ lvgl:
                 x: 30
                 y: 0
                 width: 140
-                border_width: 1
+                border_width: 0
                 clickable: true
                 scrollable: false
 
@@ -252,7 +252,7 @@ lvgl:
                 align: RIGHT_MID
                 bg_color: 0x404B55
                 bg_opa: TRANSP
-                border_width: 1
+                border_width: 0
                 radius: 0
                 pad_all: 0
                 click_focusable: false
@@ -276,7 +276,7 @@ lvgl:
                 width: 24
                 height: 24
                 align: RIGHT_MID
-                border_width: 1
+                border_width: 0
                 image_recolor: 0xFFFFFF
                 image_recolor_opa: COVER
             - image:
@@ -287,7 +287,7 @@ lvgl:
                 width: 24
                 height: 24
                 align: RIGHT_MID
-                border_width: 1
+                border_width: 0
                 image_recolor: 0xFFFFFF
                 image_recolor_opa: COVER
             - image:
@@ -298,7 +298,7 @@ lvgl:
                 width: 24
                 height: 24
                 align: RIGHT_MID
-                border_width: 1
+                border_width: 0
                 image_recolor: 0xFFFFFF
                 image_recolor_opa: COVER
             - button:
@@ -310,7 +310,7 @@ lvgl:
                 align: RIGHT_MID
                 bg_color: 0x404B55
                 bg_opa: TRANSP
-                border_width: 1
+                border_width: 0
                 radius: 0
                 pad_all: 0
                 click_focusable: false

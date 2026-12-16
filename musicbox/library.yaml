@@ -1,7 +1,102 @@
 # musicbox/library.yaml
-# Library navigation and selection logic.
+# Library navigation and Music Assistant library access.
+
+globals:
+  - id: current_library_category
+    type: std::string
+    restore_value: no
+    initial_value: '""'
+  - id: current_library_names
+    type: std::vector<std::string>
+    restore_value: no
+    initial_value: 'std::vector<std::string>()'
+  - id: current_library_uris
+    type: std::vector<std::string>
+    restore_value: no
+    initial_value: 'std::vector<std::string>()'
 
 script:
+  - id: library_update_roller
+    then:
+      - lambda: |-
+          static std::vector<std::string> persistent_names;
+          persistent_names = id(current_library_names);
+
+          esphome::FixedVector<const char *> options_vector;
+          options_vector.init(persistent_names.size());
+          for (const std::string &name : persistent_names) {
+            options_vector.push_back(name.c_str());
+          }
+
+          id(lvgl_roller_library).set_options(std::move(options_vector));
+          id(lvgl_roller_library).set_selected_index(0, LV_ANIM_OFF);
+
+  - id: library_show_root
+    then:
+      - lambda: |-
+          id(current_library_category).clear();
+          id(current_library_names) = {
+            "Hörbücher",
+            "Wiedergabelisten",
+            "Radiostationen",
+            "Interpreten",
+            "Alben",
+            "Titel"
+          };
+          id(current_library_uris).clear();
+      - script.execute: library_update_roller
+
+  - id: library_request_radio
+    mode: restart
+    then:
+      - lambda: |-
+          id(current_library_category) = "radio";
+          id(current_library_names).clear();
+          id(current_library_uris).clear();
+          id(current_library_names).push_back("Lade Radiostationen...");
+      - script.execute: library_update_roller
+      - homeassistant.action:
+          action: music_assistant.get_library
+          data_template:
+            config_entry_id: "{{ config_entry_id('${media_player_entity_id}') }}"
+            media_type: radio
+            favorite: true
+            order_by: name
+            limit: 25
+          capture_response: true
+          on_success:
+            - lambda: |-
+                JsonArrayConst incoming_data =
+                    response["items"].as<JsonArrayConst>();
+
+                id(current_library_names).clear();
+                id(current_library_uris).clear();
+                id(current_library_names).push_back("..");
+                id(current_library_uris).push_back("");
+
+                for (JsonObjectConst item : incoming_data) {
+                  id(current_library_names).push_back(
+                      item["name"].as<std::string>());
+                  id(current_library_uris).push_back(
+                      item["uri"].as<std::string>());
+                }
+
+                if (incoming_data.size() == 0) {
+                  id(current_library_names).push_back("Keine Favoriten");
+                  id(current_library_uris).push_back("");
+                }
+
+                ESP_LOGI("library", "Loaded %u radio stations",
+                         static_cast<unsigned int>(incoming_data.size()));
+            - script.execute: library_update_roller
+          on_error:
+            - lambda: |-
+                ESP_LOGW("library", "Could not load radio stations");
+                id(current_library_names).clear();
+                id(current_library_uris).clear();
+                id(current_library_names).push_back("Fehler beim Laden");
+            - script.execute: library_update_roller
+
   - id: library_select_category
     mode: restart
     parameters:
@@ -18,3 +113,25 @@ script:
           };
           if (index < 0 || index >= 6) return;
           ESP_LOGI("library", "Selected category: %s", categories[index]);
+          if (index == 2) {
+            id(library_request_radio).execute();
+          }
+
+  - id: library_select_item
+    then:
+      - lambda: |-
+          const size_t index =
+              id(lvgl_roller_library).get_selected_index();
+
+          if (id(current_library_category) != "radio") return;
+
+          if (index == 0) {
+            id(library_show_root).execute();
+            return;
+          }
+
+          if (index >= id(current_library_uris).size()) return;
+
+          ESP_LOGI("library", "Selected radio station: %s (%s)",
+                   id(current_library_names)[index].c_str(),
+                   id(current_library_uris)[index].c_str());

@@ -82,7 +82,6 @@ text_sensor:
     name: "Aufgang"
     type: sunrise
     format: "%H:%M"
-    internal: true
     on_value:
       then:
         - script.execute: update_content
@@ -92,7 +91,6 @@ text_sensor:
     name: "Untergang"
     type: sunset
     format: "%H:%M"
-    internal: true
     on_value:
       then:
         - script.execute: update_content

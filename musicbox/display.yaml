@@ -141,7 +141,7 @@ image:
         id: img_weather_lightning_rainy
       - file: mdi:weather-windy
         id: img_weather_windy
-      - file: mdi:weather-exceptional
+      - file: mdi:weather-sunny-off
         id: img_weather_exceptional
       - file: mdi:help-circle-outline
         id: img_moon_unknown

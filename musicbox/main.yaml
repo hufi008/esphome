@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.126"
+    version: "0.1.127"
   on_boot:
     - priority: -100
       then:
@@ -335,6 +335,10 @@ media_player:
       - lambda: |-
           ESP_LOGD("sleep_timer", "audio_player state changed");
       - script.execute: sleep_timer
+    on_mute:
+      - lvgl.widget.show: lvgl_img_status_mute
+    on_unmute:
+      - lvgl.widget.hide: lvgl_img_status_mute
     on_volume:
       - lambda: id(current_volume) = x;
       - script.execute: update_content

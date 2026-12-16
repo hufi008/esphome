@@ -84,6 +84,8 @@ image:
         id: img_status_ma
       - file: mdi:cast-audio
         id: img_status_sendspin
+      - file: mdi:volume-mute
+        id: img_status_mute
       - file: mdi:chevron-left
         id: img_status_page_previous
       - file: mdi:chevron-right
@@ -201,7 +203,7 @@ lvgl:
                       image_recolor_opa: COVER
             - button:
                 id: lvgl_button_status_next
-                x: -98
+                x: -120
                 y: 0
                 width: 24
                 height: 24
@@ -262,6 +264,17 @@ lvgl:
                 height: 20
                 align: RIGHT_MID
                 x: -52
+                y: 0
+                hidden: true
+                image_recolor: 0xFFFFFF
+                image_recolor_opa: COVER
+            - image:
+                id: lvgl_img_status_mute
+                src: img_status_mute
+                width: 20
+                height: 20
+                align: RIGHT_MID
+                x: -96
                 y: 0
                 hidden: true
                 image_recolor: 0xFFFFFF

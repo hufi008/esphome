@@ -84,6 +84,10 @@ image:
         id: img_status_ma
       - file: mdi:cast-audio
         id: img_status_sendspin
+      - file: mdi:chevron-left
+        id: img_status_page_previous
+      - file: mdi:chevron-right
+        id: img_status_page_next
   # Content icons.
   - platform: file
     defaults:
@@ -170,38 +174,74 @@ lvgl:
           border_width: 0
           clickable: true
           scrollable: false
-          on_swipe_left:
-            - logger.log: "SWIPE-TOP: nach links erkannt"
-            - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-            - if:
-                condition:
-                  switch.is_off: power_switch
-                then:
-                  - switch.turn_on: power_switch
-                else:
-                  - script.execute: rotary_page_next
-          on_swipe_right:
-            - logger.log: "SWIPE-TOP: nach rechts erkannt"
-            - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-            - if:
-                condition:
-                  switch.is_off: power_switch
-                then:
-                  - switch.turn_on: power_switch
-                else:
-                  - script.execute: rotary_page_previous
-          on_swipe_down:
-            - logger.log: "SWIPE-TOP: nach unten erkannt"
-            - lambda: 'lv_indev_wait_release(lv_indev_get_act());'
-            - switch.turn_off: power_switch
           widgets:
+            - button:
+                id: lvgl_button_status_previous
+                x: 2
+                y: 0
+                width: 24
+                height: 24
+                align: LEFT_MID
+                bg_color: 0x404B55
+                bg_opa: TRANSP
+                border_width: 0
+                radius: 0
+                pad_all: 0
+                click_focusable: false
+                on_click:
+                  then:
+                    - if:
+                        condition:
+                          switch.is_off: power_switch
+                        then:
+                          - switch.turn_on: power_switch
+                        else:
+                          - script.execute: rotary_page_previous
+                widgets:
+                  - image:
+                      src: img_status_page_previous
+                      width: 20
+                      height: 20
+                      align: CENTER
+                      image_recolor: 0xFFFFFF
+                      image_recolor_opa: COVER
+            - button:
+                id: lvgl_button_status_next
+                x: -98
+                y: 0
+                width: 24
+                height: 24
+                align: RIGHT_MID
+                bg_color: 0x404B55
+                bg_opa: TRANSP
+                border_width: 0
+                radius: 0
+                pad_all: 0
+                click_focusable: false
+                on_click:
+                  then:
+                    - if:
+                        condition:
+                          switch.is_off: power_switch
+                        then:
+                          - switch.turn_on: power_switch
+                        else:
+                          - script.execute: rotary_page_next
+                widgets:
+                  - image:
+                      src: img_status_page_next
+                      width: 20
+                      height: 20
+                      align: CENTER
+                      image_recolor: 0xFFFFFF
+                      image_recolor_opa: COVER
             - label:
                 id: lvgl_label_status_title
                 text: "MUSICBOX"
                 text_color: 0xFFFFFF
                 text_font: font_small
                 align: LEFT_MID
-                x: 8
+                x: 32
                 y: 0
                 clickable: true
                 scrollable: false

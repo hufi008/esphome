@@ -185,6 +185,13 @@ image:
     resize: ${cover_image_dimension}
     current_image:
       id: album_art
+    on_image_display:
+      - lvgl.image.update:
+          id: lvgl_img_album_art
+          src: album_art
+      - lvgl.widget.show: lvgl_img_album_art
+    on_image_clear:
+      - lvgl.widget.hide: lvgl_img_album_art
 
 select:
   - platform: lvgl

@@ -57,17 +57,20 @@ script:
       - script.execute: library_update_roller
       - homeassistant.action:
           action: music_assistant.get_library
-          data_template:
-            config_entry_id: "{{ config_entry_id('${media_player_entity_id}') }}"
+          data:
             media_type: radio
             favorite: true
             order_by: name
             limit: 25
+          data_template:
+            config_entry_id: "{{ config_entry_id('${media_player_entity_id}') }}"
           capture_response: true
           on_success:
             - lambda: |-
+                JsonObjectConst action_response =
+                    response["response"].as<JsonObjectConst>();
                 JsonArrayConst incoming_data =
-                    response["items"].as<JsonArrayConst>();
+                    action_response["items"].as<JsonArrayConst>();
 
                 id(current_library_names).clear();
                 id(current_library_uris).clear();

@@ -3,6 +3,7 @@
 substitutions:
   device_name: "esphome-web-47a1fc"
   friendly_name: "MusicBox 1"
+  weather_forecast_id: weather.forecast_home
 
   # ========================================================
   # --- LINKE SEITE: (3V3) ILI9341/TOUCH, Drehimpulsgeber --

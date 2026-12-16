@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.125"
+    version: "0.1.126"
   on_boot:
     - priority: -100
       then:
@@ -39,8 +39,6 @@ gesture_rotary:
     - script.execute: rotary_page_next
   on_anticlockwise_while_pressed:
     - script.execute: rotary_page_previous
-  on_release:
-    - script.execute: sleep_timer
 
 mapping:
   - id: custom_wifi_image
@@ -238,11 +236,12 @@ script:
       - lvgl.label.update:
           id: lvgl_label_sleep_timer
           text: !lambda |-
-            if (id(sleep_timer_duration) == 0 ||
-                id(audio_player).state != media_player::MEDIA_PLAYER_STATE_PLAYING)
+            if (id(sleep_timer_duration) == 0)
               return std::string("Sleep: Off");
             const uint32_t duration_ms = id(sleep_timer_duration) * 1000U;
-            const uint32_t elapsed_ms = millis() - id(sleep_timer_start);
+            const bool playing =
+                id(audio_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING;
+            const uint32_t elapsed_ms = playing ? millis() - id(sleep_timer_start) : 0U;
             const uint32_t remaining_ms = elapsed_ms < duration_ms ? duration_ms - elapsed_ms : 0U;
             const uint32_t remaining_seconds = (remaining_ms + 999U) / 1000U;
             return str_sprintf("Sleep: %.0f:%02.0f",
@@ -251,15 +250,27 @@ script:
 
   - id: rotary_page_next
     then:
-      - lvgl.page.next:
-          animation: OUT_LEFT
-          time: 300ms
+      - if:
+          condition:
+            switch.is_off: power_switch
+          then:
+            - switch.turn_on: power_switch
+          else:
+            - lvgl.page.next:
+                animation: OUT_LEFT
+                time: 300ms
 
   - id: rotary_page_previous
     then:
-      - lvgl.page.previous:
-          animation: OUT_RIGHT
-          time: 300ms
+      - if:
+          condition:
+            switch.is_off: power_switch
+          then:
+            - switch.turn_on: power_switch
+          else:
+            - lvgl.page.previous:
+                animation: OUT_RIGHT
+                time: 300ms
 
   - id: update_backlight
     then:

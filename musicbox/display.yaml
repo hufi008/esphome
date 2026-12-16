@@ -673,11 +673,10 @@ lvgl:
       on_load:
         then:
           - script.execute: update_content
-          - lambda: lv_group_focus_obj(id(lvgl_obj_page_sleeptimer));
+          - lambda: lv_group_focus_obj(id(lvgl_dropdown_sleep_timer).obj);
       widgets:
         - obj:
             id: lvgl_obj_page_sleeptimer
-            group: my_lvgl_group
             clickable: false
             x: 0
             y: ${statusbar_height}
@@ -748,11 +747,10 @@ lvgl:
       on_load:
         then:
           - script.execute: update_content
-          - lambda: lv_group_focus_obj(id(lvgl_obj_page_brightness));
+          - lambda: lv_group_focus_obj(id(lvgl_slider_backlight));
       widgets:
         - obj:
             id: lvgl_obj_page_brightness
-            group: my_lvgl_group
             clickable: false
             event_bubble: true
             x: 0

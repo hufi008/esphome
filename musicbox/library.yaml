@@ -86,8 +86,7 @@ script:
                   id(current_library_uris).push_back("");
                 }
 
-                ESP_LOGI("library", "Loaded %u radio stations",
-                         static_cast<unsigned int>(incoming_data.size()));
+                ESP_LOGI("library", "Loaded %zu radio stations", incoming_data.size());
             - script.execute: library_update_roller
           on_error:
             - lambda: |-

@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.149"
+    version: "0.1.150"
   on_boot:
     - priority: -100
       then:
@@ -378,6 +378,7 @@ ota:
   - id: !extend ota_esphome
     on_begin:
       then:
+        - media_player.stop: sendspin_player
         - lvgl.widget.show: lvgl_obj_ota
         - lvgl.label.update:
             id: lvgl_label_ota_progress

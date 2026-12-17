@@ -73,7 +73,7 @@ text_sensor:
     internal: true
     update_interval: never
     lambda: |-
-      const auto now = id(my_time).now();
+      auto now = id(my_time).now();
       if (!now.is_valid()) return {};
       const std::string value = now.strftime("%H:%M");
       if (value == id(clock_time).state) return {};
@@ -84,7 +84,7 @@ text_sensor:
     internal: true
     update_interval: never
     lambda: |-
-      const auto now = id(my_time).now();
+      auto now = id(my_time).now();
       if (!now.is_valid()) return {};
       static const char *weekdays[] = {
         "", "Sonntag", "Montag", "Dienstag", "Mittwoch",

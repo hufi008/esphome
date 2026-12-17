@@ -44,10 +44,10 @@ class SendspinPalette : public SendspinChild {
   void add_on_background_light_callback(std::function<void(const Color &)> &&callback) {
     this->background_light_callbacks_.add(std::move(callback));
   }
-  void add_on_on_dark_callback(std::function<void(const Color &)> &&callback) {
+  void add_on_dark_callback(std::function<void(const Color &)> &&callback) {
     this->on_dark_callbacks_.add(std::move(callback));
   }
-  void add_on_on_light_callback(std::function<void(const Color &)> &&callback) {
+  void add_on_light_callback(std::function<void(const Color &)> &&callback) {
     this->on_light_callbacks_.add(std::move(callback));
   }
 

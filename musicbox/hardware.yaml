@@ -105,9 +105,14 @@ output:
 #       - logger.log: "TOUCH: Release"
 
 sendspin:
+  id: sendspin_hub
   task_stack_in_psram: true
   manufacturer: "HUFI"
   model: "MusicBox"
+
+sendspin_palette:
+  id: music_palette
+  sendspin_id: sendspin_hub
 
 media_source:
   - platform: sendspin

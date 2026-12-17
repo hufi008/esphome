@@ -170,6 +170,14 @@ image:
     files:
       - file: mdi:music-box
         id: img_boot_logo
+  - id: !extend sendspin_artwork
+    on_image_display:
+      - lvgl.image.update:
+          id: lvgl_img_album_art
+          src: album_art
+      - lvgl.widget.show: lvgl_img_album_art
+    on_image_clear:
+      - lvgl.widget.hide: lvgl_img_album_art
 lvgl:
   id: my_lvgl
   default_group: my_lvgl_group
@@ -410,7 +418,9 @@ lvgl:
       skip: true
       on_load:
         then:
-          - script.execute: update_content
+          - lvgl.label.update:
+              id: lvgl_label_status_title
+              text: "BOOTING..."
           - lambda: lv_group_focus_obj(id(lvgl_obj_page_boot));
       widgets:
         - obj:
@@ -476,7 +486,9 @@ lvgl:
       skip: true
       on_load:
         then:
-          - script.execute: update_content
+          - lvgl.label.update:
+              id: lvgl_label_status_title
+              text: "AUS"
           - lambda: lv_group_focus_obj(id(lvgl_obj_page_off));
       widgets:
         - obj:
@@ -506,7 +518,7 @@ lvgl:
             widgets:
               - label:
                   id: lvgl_label_off_time
-                  text: "--:--:--"
+                  text: "--:--"
                   width: 100%
                   text_align: CENTER
                   text_font: font_giant
@@ -522,7 +534,9 @@ lvgl:
     - id: lvgl_page_media
       on_load:
         then:
-          - script.execute: update_content
+          - lvgl.label.update:
+              id: lvgl_label_status_title
+              text: "MUSICBOX"
           - lambda: lv_group_focus_obj(id(lvgl_obj_page_media));
       on_key:
         then:
@@ -785,7 +799,9 @@ lvgl:
     - id: lvgl_page_brightness
       on_load:
         then:
-          - script.execute: update_content
+          - lvgl.label.update:
+              id: lvgl_label_status_title
+              text: "HELLIGKEIT"
           - lambda: lv_group_focus_obj(id(lvgl_slider_backlight));
       on_key:
         then:
@@ -863,7 +879,9 @@ lvgl:
     - id: lvgl_page_sleeptimer
       on_load:
         then:
-          - script.execute: update_content
+          - lvgl.label.update:
+              id: lvgl_label_status_title
+              text: "SLEEPTIMER"
           - lambda: lv_group_focus_obj(id(lvgl_dropdown_sleep_timer).obj);
       widgets:
         - obj:
@@ -927,7 +945,9 @@ lvgl:
     - id: lvgl_page_settings
       on_load:
         then:
-          - script.execute: update_content
+          - lvgl.label.update:
+              id: lvgl_label_status_title
+              text: "EINSTELLUNGEN"
           - lambda: lv_group_focus_obj(id(lvgl_obj_page_settings));
       widgets:
         - obj:
@@ -950,7 +970,9 @@ lvgl:
     - id: lvgl_page_info
       on_load:
         then:
-          - script.execute: update_content
+          - lvgl.label.update:
+              id: lvgl_label_status_title
+              text: "INFO"
           - lambda: lv_group_focus_obj(id(lvgl_obj_page_info));
       widgets:
         - obj:
@@ -973,7 +995,7 @@ lvgl:
             widgets:
               - label:
                   id: lvgl_label_info_time
-                  text: "--:--:--"
+                  text: "--:--"
                   width: 100%
                   text_align: CENTER
                   text_font: font_huge
@@ -1138,7 +1160,9 @@ lvgl:
     - id: lvgl_page_library
       on_load:
         then:
-          - script.execute: update_content
+          - lvgl.label.update:
+              id: lvgl_label_status_title
+              text: "LIBRARY"
           - lambda: lv_group_focus_obj(id(lvgl_roller_library).obj);
       widgets:
         - obj:
@@ -1181,3 +1205,304 @@ lvgl:
                   on_click:
                     then:
                       - script.execute: library_select
+
+# Event-driven content updates. Each source updates only its dependent widgets.
+text_sensor:
+  - id: !extend track_title
+    filters:
+      - lambda: |-
+          if (x == id(track_title).state) return {};
+          return x;
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_track_title
+            text: !lambda return x;
+
+  - id: !extend track_artist
+    filters:
+      - lambda: |-
+          if (x == id(track_artist).state) return {};
+          return x;
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_track_artist
+            text: !lambda return x;
+
+  - id: !extend track_album
+    filters:
+      - lambda: |-
+          if (x == id(track_album).state) return {};
+          return x;
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_media_album
+            text: !lambda return x;
+
+  - id: !extend weather_condition
+    filters:
+      - lambda: |-
+          if (x == id(weather_condition).state) return {};
+          return x;
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_info_weather
+            text: !lambda |-
+              static const char *states[] = {
+                "sunny", "clear-night", "clear_night", "partlycloudy",
+                "partly-cloudy", "cloudy", "fog", "rainy", "pouring",
+                "hail", "snowy", "snowy-rainy", "lightning",
+                "lightning-rainy", "windy", "windy-variant", "exceptional"
+              };
+              static const char *labels[] = {
+                "Sonnig", "Klar", "Klar", "Leicht bewölkt",
+                "Leicht bewölkt", "Bewölkt", "Nebel", "Regen",
+                "Starker Regen", "Hagel", "Schnee", "Schneeregen",
+                "Gewitter", "Gewitter mit Regen", "Windig", "Windig",
+                "Unwetter"
+              };
+              for (size_t index = 0; index < 17; index++) {
+                if (x == states[index]) return std::string(labels[index]);
+              }
+              return x.empty() ? std::string("Wetter: --") : x;
+        - lvgl.image.update:
+            id: lvgl_img_info_weather
+            src: !lambda return id(custom_weather_image)[x];
+
+  - id: !extend sunrise_time
+    filters:
+      - lambda: |-
+          if (x == id(sunrise_time).state) return {};
+          return x;
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_info_sunrise
+            text: !lambda return str_sprintf("Aufgang %s", x.c_str());
+
+  - id: !extend sunset_time
+    filters:
+      - lambda: |-
+          if (x == id(sunset_time).state) return {};
+          return x;
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_info_sunset
+            text: !lambda return str_sprintf("Untergang %s", x.c_str());
+
+  - id: !extend moon_phase
+    filters:
+      - lambda: |-
+          if (x == id(moon_phase).state) return {};
+          return x;
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_info_moon
+            text: !lambda |-
+              static const char *phases[] = {
+                "unknown", "new_moon", "waxing_crescent", "first_quarter",
+                "waxing_gibbous", "full_moon", "waning_gibbous",
+                "last_quarter", "waning_crescent"
+              };
+              static const char *labels[] = {
+                "Mondphase: Unbekannt", "Neumond", "Zunehmende Sichel",
+                "Erstes Viertel", "Zunehmender Mond", "Vollmond",
+                "Abnehmender Mond", "Letztes Viertel", "Abnehmende Sichel"
+              };
+              for (size_t index = 0; index < 9; index++) {
+                if (x == phases[index]) return std::string(labels[index]);
+              }
+              return std::string(labels[0]);
+        - lvgl.image.update:
+            id: lvgl_img_info_moon
+            src: !lambda return id(custom_moon_image)[x];
+
+  - id: !extend clock_time
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_info_time
+            text: !lambda return x;
+        - lvgl.label.update:
+            id: lvgl_label_off_time
+            text: !lambda return x;
+
+  - id: !extend clock_date
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_info_date
+            text: !lambda return x;
+        - lvgl.label.update:
+            id: lvgl_label_off_date
+            text: !lambda return x;
+
+  - platform: template
+    id: sleep_timer_display
+    internal: true
+    update_interval: 1s
+    lambda: |-
+      if (id(sleep_timer_duration) == 0) {
+        const std::string value = "Sleep: Off";
+        if (value == id(sleep_timer_display).state) return {};
+        return {value};
+      }
+      const uint32_t duration_ms = id(sleep_timer_duration) * 1000U;
+      const bool playing =
+          id(audio_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING;
+      const uint32_t elapsed_ms = playing ? millis() - id(sleep_timer_start) : 0U;
+      const uint32_t remaining_ms = elapsed_ms < duration_ms ? duration_ms - elapsed_ms : 0U;
+      const uint32_t remaining_seconds = (remaining_ms + 999U) / 1000U;
+      const std::string value = str_sprintf("Sleep: %.0f:%02.0f",
+          floorf(remaining_seconds / 60.0f), fmodf(remaining_seconds, 60.0f));
+      if (value == id(sleep_timer_display).state) return {};
+      return {value};
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_sleep_timer
+            text: !lambda return x;
+
+sensor:
+  - id: !extend track_progress
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_progress
+            text: !lambda |-
+              if (isnan(x) || x < 0) return std::string("--:--");
+              return str_sprintf("%.0f:%02.0f", floorf(x / 60000.0f),
+                                 fmodf(x / 1000.0f, 60.0f));
+        - lvgl.bar.update:
+            id: track_progress_bar
+            value: !lambda |-
+              const float duration = id(track_duration).state;
+              if (isnan(x) || isnan(duration) || x < 0 || duration <= 0) return 0;
+              return lroundf(100.0f * x / duration);
+
+  - id: !extend track_duration
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_duration
+            text: !lambda |-
+              if (isnan(x) || x <= 0) return std::string("--:--");
+              return str_sprintf("%.0f:%02.0f", floorf(x / 60000.0f),
+                                 fmodf(x / 1000.0f, 60.0f));
+        - lvgl.bar.update:
+            id: track_progress_bar
+            value: !lambda |-
+              const float progress = id(track_progress).state;
+              if (isnan(x) || isnan(progress) || progress < 0 || x <= 0) return 0;
+              return lroundf(100.0f * progress / x);
+        - lvgl.image.update:
+            id: lvgl_img_play_pause
+            src: !lambda |-
+              const bool playing =
+                  id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING;
+              return playing ? (x > 0.0f ? id(img_pause) : id(img_stop)) : id(img_play);
+
+  - id: !extend illuminance_id
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_illuminance
+            text: !lambda |-
+              if (isnan(x)) return std::string("Umgebung: -- lx");
+              return str_sprintf("Umgebung: %.0f lx", x);
+        - if:
+            condition:
+              switch.is_on: backlight_auto
+            then:
+              - script.execute: update_backlight
+
+  - id: !extend weather_temperature
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_info_temperature
+            text: !lambda |-
+              if (isnan(x)) return std::string("--.- °C");
+              return str_sprintf("%.1f °C", x);
+
+  - id: !extend weather_pressure
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_info_pressure
+            text: !lambda |-
+              if (isnan(x)) return std::string("Luft -- hPa");
+              return str_sprintf("Luft %.0f hPa", x);
+
+  - id: !extend weather_humidity
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_info_humidity
+            text: !lambda |-
+              if (isnan(x)) return std::string("Feuchte --%");
+              return str_sprintf("Feuchte %.0f%%", x);
+
+  - id: !extend weather_wind_speed
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_info_wind
+            text: !lambda |-
+              if (isnan(x)) return std::string("Wind -- km/h");
+              return str_sprintf("Wind %.0f km/h", x);
+
+media_player:
+  - id: !extend sendspin_player
+    on_state:
+      - lvgl.image.update:
+          id: lvgl_img_play_pause
+          src: !lambda |-
+            const bool playing =
+                id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING;
+            const float duration = id(track_duration).state;
+            const bool has_duration = !isnan(duration) && duration > 0.0f;
+            return playing
+                ? (has_duration ? id(img_pause) : id(img_stop))
+                : id(img_play);
+
+  - id: !extend audio_player
+    on_volume:
+      - lvgl.label.update:
+          id: lvgl_label_volume
+          text: !lambda return str_sprintf("VOL %.0f%%", x * 100.0f);
+
+number:
+  - id: !extend backlight_man
+    on_value:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_brightness_value
+            text: !lambda return str_sprintf("Display: %.0f%%", x * 5.0f);
+        - if:
+            condition:
+              switch.is_on: backlight_auto
+            then:
+              - switch.turn_off: backlight_auto
+            else:
+              - script.execute: update_backlight
+
+switch:
+  - id: !extend backlight_auto
+    on_turn_on:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_brightness_mode
+            text: "Automatik"
+        - script.execute: update_backlight
+    on_turn_off:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_brightness_mode
+            text: "Manuell"
+        - script.execute: update_backlight

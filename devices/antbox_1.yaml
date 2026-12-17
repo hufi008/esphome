@@ -72,7 +72,6 @@ packages:
   library: !include ../musicbox/library.yaml
   display_ui: !include ../musicbox/display.yaml
   musicbox: !include ../musicbox/main.yaml
-  info_sources: !include ../musicbox/info_sources.yaml
 
 # Falsch Herum eingebaut :-(
 

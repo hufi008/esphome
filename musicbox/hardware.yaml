@@ -5,6 +5,33 @@ time:
     id: my_time
     timezone: "Europe/Berlin"
 
+  - id: !extend my_time
+    on_time:
+      - seconds: 0
+        minutes: /1
+        then:
+          - component.update: clock_time
+          - component.update: clock_weekday
+          - component.update: clock_date
+    on_time_sync:
+      then:
+        - lambda: |-
+            const auto now = id(my_time).now();
+            ESP_LOGI("info_sources", "Time synchronized: %04d-%02d-%02d %02d:%02d:%02d",
+                     now.year, now.month, now.day_of_month,
+                     now.hour, now.minute, now.second);
+        - component.update: clock_time
+        - component.update: clock_weekday
+        - component.update: clock_date
+        - component.update: sunrise_time
+        - component.update: sunset_time
+        - component.update: moon_phase
+
+sun:
+  id: sun_id
+  latitude: !secret latitude
+  longitude: !secret longitude
+
 button:
   - platform: restart
     name: "Restart"
@@ -32,6 +59,47 @@ speaker:
     buffer_duration: 500ms
 
 sensor:
+  - platform: homeassistant
+    id: weather_temperature
+    entity_id: ${weather_forecast_id}
+    attribute: temperature
+    unit_of_measurement: "°C"
+    internal: true
+  - platform: homeassistant
+    id: weather_humidity
+    entity_id: ${weather_forecast_id}
+    attribute: humidity
+    unit_of_measurement: "%"
+    internal: true
+  - platform: homeassistant
+    id: weather_pressure
+    entity_id: ${weather_forecast_id}
+    attribute: pressure
+    unit_of_measurement: "hPa"
+    internal: true
+  - platform: homeassistant
+    id: weather_wind_speed
+    entity_id: ${weather_forecast_id}
+    attribute: wind_speed
+    unit_of_measurement: "km/h"
+    internal: true
+  - platform: homeassistant
+    id: weather_wind_bearing
+    entity_id: ${weather_forecast_id}
+    attribute: wind_bearing
+    unit_of_measurement: "°"
+    internal: true
+  - platform: homeassistant
+    id: weather_wind_gust_speed
+    entity_id: ${weather_forecast_id}
+    attribute: wind_gust_speed
+    internal: true
+  - platform: homeassistant
+    id: weather_uv_index
+    entity_id: ${weather_forecast_id}
+    attribute: uv_index
+    internal: true
+
   - platform: wifi_signal
     id: wifi_signal_id
     name: "Signalstärke"
@@ -137,6 +205,64 @@ media_player:
       num_channels: 2
 
 text_sensor:
+  - platform: template
+    id: clock_time
+    internal: true
+    update_interval: never
+    lambda: |-
+      auto now = id(my_time).now();
+      if (!now.is_valid()) return {};
+      const std::string value = now.strftime("%H:%M");
+      if (value == id(clock_time).state) return {};
+      return {value};
+
+  - platform: template
+    id: clock_weekday
+    internal: true
+    update_interval: never
+    lambda: |-
+      auto now = id(my_time).now();
+      if (!now.is_valid()) return {};
+      const std::string value = str_sprintf("%d", now.day_of_week);
+      if (value == id(clock_weekday).state) return {};
+      return {value};
+
+  - platform: template
+    id: clock_date
+    internal: true
+    update_interval: never
+    lambda: |-
+      auto now = id(my_time).now();
+      if (!now.is_valid()) return {};
+      const std::string value = now.strftime("%d.%m.%Y");
+      if (value == id(clock_date).state) return {};
+      return {value};
+
+  - platform: homeassistant
+    id: weather_condition
+    name: "Wetter"
+    entity_id: weather.home
+
+  - platform: sun
+    id: sunrise_time
+    name: "Aufgang"
+    type: sunrise
+    format: "%H:%M"
+    update_interval: 60s
+
+  - platform: sun
+    id: sunset_time
+    name: "Untergang"
+    type: sunset
+    format: "%H:%M"
+    update_interval: 60s
+
+  - platform: my_moon
+    id: moon_phase
+    name: "Mondphase"
+    time_id: my_time
+    update_interval: 60s
+
   - platform: sendspin
     id: track_title
     name: "Track Title"

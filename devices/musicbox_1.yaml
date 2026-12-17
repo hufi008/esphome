@@ -55,4 +55,3 @@ packages:
   hardware: !include ../musicbox/hardware.yaml
   display_ui: !include ../musicbox/display.yaml
   musicbox: !include ../musicbox/main.yaml
-  info_sources: !include ../musicbox/info_sources.yaml

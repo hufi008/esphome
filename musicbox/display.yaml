@@ -179,6 +179,19 @@ image:
     on_image_clear:
       - lvgl.widget.hide: lvgl_img_album_art
 mapping:
+  - id: custom_weekday_label
+    from: string
+    to: string
+    default_value: "?"
+    entries:
+      "1": "Sonntag"
+      "2": "Montag"
+      "3": "Dienstag"
+      "4": "Mittwoch"
+      "5": "Donnerstag"
+      "6": "Freitag"
+      "7": "Samstag"
+
   - id: custom_weather_label
     from: string
     to: string
@@ -353,10 +366,16 @@ text_sensor:
       then:
         - lvgl.label.update:
             id: lvgl_label_info_date
-            text: !lambda return x;
+            text: !lambda |-
+              return str_sprintf("%s, %s",
+                  id(custom_weekday_label)[id(clock_weekday).state].c_str(),
+                  x.c_str());
         - lvgl.label.update:
             id: lvgl_label_off_date
-            text: !lambda return x;
+            text: !lambda |-
+              return str_sprintf("%s, %s",
+                  id(custom_weekday_label)[id(clock_weekday).state].c_str(),
+                  x.c_str());
 
   - platform: template
     id: sleeptimer_display

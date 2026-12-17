@@ -22,15 +22,15 @@ CONF_ON_PRIMARY = "on_primary"
 CONF_ON_ACCENT = "on_accent"
 CONF_ON_BACKGROUND_DARK = "on_background_dark"
 CONF_ON_BACKGROUND_LIGHT = "on_background_light"
-CONF_ON_ON_DARK = "on_on_dark"
-CONF_ON_ON_LIGHT = "on_on_light"
+CONF_ON_DARK = "on_dark"
+CONF_ON_LIGHT = "on_light"
 
 SendspinPalette = sendspin_ns.class_(
     "SendspinPalette",
     cg.Component,
     cg.Parented.template(SendspinHub),
 )
-Color = cg.global_ns.class_("Color")
+Color = cg.esphome_ns.class_("Color")
 
 _CALLBACK_AUTOMATIONS = (
     automation.CallbackAutomation(CONF_ON_PALETTE, "add_on_palette_callback"),
@@ -47,8 +47,8 @@ _CALLBACK_AUTOMATIONS = (
         "add_on_background_light_callback",
         [(Color, "x")],
     ),
-    automation.CallbackAutomation(CONF_ON_ON_DARK, "add_on_on_dark_callback", [(Color, "x")]),
-    automation.CallbackAutomation(CONF_ON_ON_LIGHT, "add_on_on_light_callback", [(Color, "x")]),
+    automation.CallbackAutomation(CONF_ON_DARK, "add_on_dark_callback", [(Color, "x")]),
+    automation.CallbackAutomation(CONF_ON_LIGHT, "add_on_light_callback", [(Color, "x")]),
 )
 
 
@@ -68,8 +68,8 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional(CONF_ON_ACCENT): automation.validate_automation({}),
             cv.Optional(CONF_ON_BACKGROUND_DARK): automation.validate_automation({}),
             cv.Optional(CONF_ON_BACKGROUND_LIGHT): automation.validate_automation({}),
-            cv.Optional(CONF_ON_ON_DARK): automation.validate_automation({}),
-            cv.Optional(CONF_ON_ON_LIGHT): automation.validate_automation({}),
+            cv.Optional(CONF_ON_DARK): automation.validate_automation({}),
+            cv.Optional(CONF_ON_LIGHT): automation.validate_automation({}),
         }
     ),
     cv.only_on_esp32,

@@ -4,10 +4,11 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.160"
+    version: "0.1.161"
   on_boot:
     - priority: -100
       then:
+        - light.turn_off: onboard_led
         - lambda: id(backlight_pwm).set_level(0.0f);
         - lvgl.page.show: lvgl_page_boot
         - lambda: id(backlight_pwm).set_level(1.0f);

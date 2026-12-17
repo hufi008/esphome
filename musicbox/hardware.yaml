@@ -186,7 +186,8 @@ sendspin_visualizer:
   scale: mel
   f_min: 40
   f_max: 16000
-  buffer_capacity: 4096
+  buffer_capacity: 32768
+  spectrum: false
 
 
 media_source:

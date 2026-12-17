@@ -19,6 +19,7 @@ CONF_SCALE = "scale"
 CONF_F_MIN = "f_min"
 CONF_F_MAX = "f_max"
 CONF_BUFFER_CAPACITY = "buffer_capacity"
+CONF_SPECTRUM = "spectrum"
 
 sendspin_ns = cg.esphome_ns.namespace("sendspin_")
 SendspinChild = sendspin_ns.class_(
@@ -83,6 +84,7 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional(CONF_BUFFER_CAPACITY, default=4096): cv.int_range(
                 min=1024, max=65535
             ),
+            cv.Optional(CONF_SPECTRUM, default=True): cv.boolean,
         }
     ).extend(cv.COMPONENT_SCHEMA),
     _validate_spectrum,
@@ -108,9 +110,18 @@ async def to_code(config: ConfigType) -> None:
         VisualizerSupportObject,
         ("buffer_capacity", config[CONF_BUFFER_CAPACITY]),
     )
+    visualizer_data_types = [
+        VisualizerDataType.enum("BEAT"),
+        VisualizerDataType.enum("LOUDNESS"),
+        VisualizerDataType.enum("F_PEAK"),
+        VisualizerDataType.enum("PEAK"),
+    ]
+    if config[CONF_SPECTRUM]:
+        visualizer_data_types.append(VisualizerDataType.enum("SPECTRUM"))
+
     stream = cg.StructInitializer(
         VisualizerStreamConfig,
-        ("types", VISUALIZER_DATA_TYPES),
+        ("types", visualizer_data_types),
         ("rate_max", config[CONF_RATE_MAX]),
         ("spectrum", spectrum),
     )

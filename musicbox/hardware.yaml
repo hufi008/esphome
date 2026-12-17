@@ -185,7 +185,7 @@ switch:
 image:
   - platform: sendspin
     id: sendspin_artwork
-    source: ARTIST
+    source: ALBUM
     format: JPEG
     type: RGB565
     resize: ${cover_image_dimension}

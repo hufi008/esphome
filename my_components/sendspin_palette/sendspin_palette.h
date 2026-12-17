@@ -14,7 +14,7 @@ namespace esphome::sendspin_ {
 /// Holds the latest Sendspin palette as one atomic snapshot.
 ///
 /// Missing colors remain empty; they are never substituted with a default color.
-class SendspinPalette : public SendspinChild {
+class SendspinPalette : public Component, public Parented<SendspinHub> {
  public:
   void setup() override;
   void dump_config() override;

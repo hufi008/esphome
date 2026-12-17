@@ -30,43 +30,6 @@ time:
         - component.update: moon_phase
 
 
-mapping:
-  - id: custom_weather_image
-    from: string
-    to: image
-    default_value: img_weather_exceptional
-    entries:
-      sunny: img_weather_sunny
-      clear-night: img_weather_clear_night
-      clear_night: img_weather_clear_night
-      partlycloudy: img_weather_partlycloudy
-      partly-cloudy: img_weather_partlycloudy
-      cloudy: img_weather_cloudy
-      fog: img_weather_fog
-      rainy: img_weather_rainy
-      pouring: img_weather_pouring
-      hail: img_weather_hail
-      snowy: img_weather_snowy
-      snowy-rainy: img_weather_snowy_rainy
-      lightning: img_weather_lightning
-      lightning-rainy: img_weather_lightning_rainy
-      windy: img_weather_windy
-      windy-variant: img_weather_windy
-
-  - id: custom_moon_image
-    from: string
-    to: image
-    default_value: img_moon_unknown
-    entries:
-      new_moon: img_moon_new_moon
-      waxing_crescent: img_moon_waxing_crescent
-      first_quarter: img_moon_first_quarter
-      waxing_gibbous: img_moon_waxing_gibbous
-      full_moon: img_moon_full_moon
-      waning_gibbous: img_moon_waning_gibbous
-      last_quarter: img_moon_last_quarter
-      waning_crescent: img_moon_waning_crescent
-
 text_sensor:
   - platform: template
     id: clock_time
@@ -105,12 +68,14 @@ text_sensor:
     name: "Aufgang"
     type: sunrise
     format: "%H:%M"
+    update_interval: 60s
 
   - platform: sun
     id: sunset_time
     name: "Untergang"
     type: sunset
     format: "%H:%M"
+    update_interval: 60s
 
   - platform: my_moon
     id: moon_phase

@@ -5,7 +5,7 @@ esphome:
   min_version: 2026.12.0
   project:
     name: "hufi.musicbox"
-    version: "0.2.6"
+    version: "0.2.7"
   on_boot:
     - priority: -100
       then:
@@ -58,8 +58,17 @@ script:
     mode: restart
     then:
       - lambda: |-
-          ESP_LOGD("sleep_timer", "start: duration=%lu seconds",
-                   id(sleep_timer_duration));
+          const uint32_t duration_seconds = id(sleep_timer_duration);
+          if (duration_seconds == 0) {
+            id(sleep_timer_display).publish_state("Sleep: Off");
+          } else {
+            id(sleep_timer_display).publish_state(
+                str_sprintf("Sleep: %.0f:%02.0f",
+                            floorf(duration_seconds / 60.0f),
+                            fmodf(duration_seconds, 60.0f)));
+          }
+          ESP_LOGD("sleep_timer", "start: duration=%u seconds",
+                   duration_seconds);
       - if:
           condition:
             lambda: |-
@@ -76,6 +85,16 @@ script:
                            millis() - id(sleep_timer_start) < duration_ms;
                 then:
                   - delay: 1s
+                  - lambda: |-
+                      const uint32_t duration_ms = id(sleep_timer_duration) * 1000U;
+                      const uint32_t elapsed_ms = millis() - id(sleep_timer_start);
+                      const uint32_t remaining_ms =
+                          elapsed_ms < duration_ms ? duration_ms - elapsed_ms : 0U;
+                      const uint32_t remaining_seconds = (remaining_ms + 999U) / 1000U;
+                      id(sleep_timer_display).publish_state(
+                          str_sprintf("Sleep: %.0f:%02.0f",
+                                      floorf(remaining_seconds / 60.0f),
+                                      fmodf(remaining_seconds, 60.0f)));
             - lambda: |-
                 ESP_LOGD("sleep_timer", "countdown loop ended");
             - if:

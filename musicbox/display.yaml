@@ -4,6 +4,64 @@
 substitutions:
   statusbar_height: 30
 
+# Sendspin palette drives all visual outputs: LVGL and the LED strip.
+sendspin_palette:
+  id: music_palette
+  sendspin_id: sendspin_hub
+  on_primary:
+    then:
+      - if:
+          condition:
+            switch.is_on: palette_led_enabled
+          then:
+            - light.turn_on:
+                id: onboard_led
+                effect: None
+                red: !lambda return x.r / 255.0f;
+                green: !lambda return x.g / 255.0f;
+                blue: !lambda return x.b / 255.0f;
+                brightness: 25%
+  on_primary_clear:
+    then:
+      - light.turn_off: onboard_led
+  on_background_dark:
+    then:
+      - lvgl.page.update:
+          id: lvgl_page_media
+          bg_color: !lambda |-
+            return lv_color_make(x.r, x.g, x.b);
+  on_background_dark_clear:
+    then:
+      - lvgl.page.update:
+          id: lvgl_page_media
+          bg_color: !lambda |-
+            return lv_color_make(0x30, 0x30, 0x30);
+  on_dark:
+    then:
+      - lvgl.label.update:
+          id: lvgl_label_track_title
+          text_color: !lambda |-
+            return lv_color_make(x.r, x.g, x.b);
+      - lvgl.label.update:
+          id: lvgl_label_track_artist
+          text_color: !lambda |-
+            return lv_color_make(x.r, x.g, x.b);
+      - lvgl.label.update:
+          id: lvgl_label_media_album
+          text_color: !lambda |-
+            return lv_color_make(x.r, x.g, x.b);
+  on_dark_clear:
+    then:
+      - lvgl.label.update:
+          id: lvgl_label_track_title
+          text_color: 0xD0D0D0
+      - lvgl.label.update:
+          id: lvgl_label_track_artist
+          text_color: 0xD0D0D0
+      - lvgl.label.update:
+          id: lvgl_label_media_album
+          text_color: 0xD0D0D0
+
 font:
   - file:
       type: gfonts
@@ -178,6 +236,82 @@ image:
       - lvgl.widget.show: lvgl_img_album_art
     on_image_clear:
       - lvgl.widget.hide: lvgl_img_album_art
+mapping:
+  - id: custom_weather_label
+    from: string
+    to: string
+    default_value: "Wetter: --"
+    entries:
+      sunny: "Sonnig"
+      clear-night: "Klar"
+      clear_night: "Klar"
+      partlycloudy: "Leicht bewölkt"
+      partly-cloudy: "Leicht bewölkt"
+      cloudy: "Bewölkt"
+      fog: "Nebel"
+      rainy: "Regen"
+      pouring: "Starker Regen"
+      hail: "Hagel"
+      snowy: "Schnee"
+      snowy-rainy: "Schneeregen"
+      lightning: "Gewitter"
+      lightning-rainy: "Gewitter mit Regen"
+      windy: "Windig"
+      windy-variant: "Windig"
+      exceptional: "Unwetter"
+
+  - id: custom_weather_image
+    from: string
+    to: image
+    default_value: img_weather_exceptional
+    entries:
+      sunny: img_weather_sunny
+      clear-night: img_weather_clear_night
+      clear_night: img_weather_clear_night
+      partlycloudy: img_weather_partlycloudy
+      partly-cloudy: img_weather_partlycloudy
+      cloudy: img_weather_cloudy
+      fog: img_weather_fog
+      rainy: img_weather_rainy
+      pouring: img_weather_pouring
+      hail: img_weather_hail
+      snowy: img_weather_snowy
+      snowy-rainy: img_weather_snowy_rainy
+      lightning: img_weather_lightning
+      lightning-rainy: img_weather_lightning_rainy
+      windy: img_weather_windy
+      windy-variant: img_weather_windy
+
+  - id: custom_moon_label
+    from: string
+    to: string
+    default_value: "Mondphase: Unbekannt"
+    entries:
+      "0": "Mondphase: Unbekannt"
+      "1": "Neumond"
+      "2": "Zunehmende Sichel"
+      "3": "Erstes Viertel"
+      "4": "Zunehmender Mond"
+      "5": "Vollmond"
+      "6": "Abnehmender Mond"
+      "7": "Letztes Viertel"
+      "8": "Abnehmende Sichel"
+
+  - id: custom_moon_image
+    from: string
+    to: image
+    default_value: img_moon_unknown
+    entries:
+      "1": img_moon_new_moon
+      "2": img_moon_waxing_crescent
+      "3": img_moon_first_quarter
+      "4": img_moon_waxing_gibbous
+      "5": img_moon_full_moon
+      "6": img_moon_waning_gibbous
+      "7": img_moon_last_quarter
+      "8": img_moon_waning_crescent
+
+
 text_sensor:
   - id: !extend track_title
     filters:
@@ -221,24 +355,7 @@ text_sensor:
       then:
         - lvgl.label.update:
             id: lvgl_label_info_weather
-            text: !lambda |-
-              static const char *states[] = {
-                "sunny", "clear-night", "clear_night", "partlycloudy",
-                "partly-cloudy", "cloudy", "fog", "rainy", "pouring",
-                "hail", "snowy", "snowy-rainy", "lightning",
-                "lightning-rainy", "windy", "windy-variant", "exceptional"
-              };
-              static const char *labels[] = {
-                "Sonnig", "Klar", "Klar", "Leicht bewölkt",
-                "Leicht bewölkt", "Bewölkt", "Nebel", "Regen",
-                "Starker Regen", "Hagel", "Schnee", "Schneeregen",
-                "Gewitter", "Gewitter mit Regen", "Windig", "Windig",
-                "Unwetter"
-              };
-              for (size_t index = 0; index < 17; index++) {
-                if (x == states[index]) return std::string(labels[index]);
-              }
-              return x.empty() ? std::string("Wetter: --") : x;
+            text: !lambda return id(custom_weather_label)[x];
         - lvgl.image.update:
             id: lvgl_img_info_weather
             src: !lambda return id(custom_weather_image)[x];
@@ -274,21 +391,7 @@ text_sensor:
       then:
         - lvgl.label.update:
             id: lvgl_label_info_moon
-            text: !lambda |-
-              static const char *phases[] = {
-                "unknown", "new_moon", "waxing_crescent", "first_quarter",
-                "waxing_gibbous", "full_moon", "waning_gibbous",
-                "last_quarter", "waning_crescent"
-              };
-              static const char *labels[] = {
-                "Mondphase: Unbekannt", "Neumond", "Zunehmende Sichel",
-                "Erstes Viertel", "Zunehmender Mond", "Vollmond",
-                "Abnehmender Mond", "Letztes Viertel", "Abnehmende Sichel"
-              };
-              for (size_t index = 0; index < 9; index++) {
-                if (x == phases[index]) return std::string(labels[index]);
-              }
-              return std::string(labels[0]);
+            text: !lambda return id(custom_moon_label)[x];
         - lvgl.image.update:
             id: lvgl_img_info_moon
             src: !lambda return id(custom_moon_image)[x];
@@ -316,23 +419,8 @@ text_sensor:
   - platform: template
     id: sleep_timer_display
     internal: true
-    update_interval: 1s
-    lambda: |-
-      if (id(sleep_timer_duration) == 0) {
-        const std::string value = "Sleep: Off";
-        if (value == id(sleep_timer_display).state) return {};
-        return {value};
-      }
-      const uint32_t duration_ms = id(sleep_timer_duration) * 1000U;
-      const bool playing =
-          id(audio_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING;
-      const uint32_t elapsed_ms = playing ? millis() - id(sleep_timer_start) : 0U;
-      const uint32_t remaining_ms = elapsed_ms < duration_ms ? duration_ms - elapsed_ms : 0U;
-      const uint32_t remaining_seconds = (remaining_ms + 999U) / 1000U;
-      const std::string value = str_sprintf("Sleep: %.0f:%02.0f",
-          floorf(remaining_seconds / 60.0f), fmodf(remaining_seconds, 60.0f));
-      if (value == id(sleep_timer_display).state) return {};
-      return {value};
+    update_interval: never
+    lambda: return {};
     on_value:
       then:
         - lvgl.label.update:
@@ -371,12 +459,6 @@ sensor:
               const float progress = id(track_progress).state;
               if (isnan(x) || isnan(progress) || progress < 0 || x <= 0) return 0;
               return lroundf(100.0f * progress / x);
-        - lvgl.image.update:
-            id: lvgl_img_play_pause
-            src: !lambda |-
-              const bool playing =
-                  id(sendspin_player).state == media_player::MEDIA_PLAYER_STATE_PLAYING;
-              return playing ? (x > 0.0f ? id(img_pause) : id(img_stop)) : id(img_play);
 
   - id: !extend illuminance_id
     on_value:
@@ -1537,64 +1619,3 @@ lvgl:
                   on_click:
                     then:
                       - script.execute: library_select
-
-# Event-driven content updates. Each source updates only its dependent widgets.
-
-# Sendspin palette drives all visual outputs: LVGL and the LED strip.
-sendspin_palette:
-  id: music_palette
-  sendspin_id: sendspin_hub
-  on_primary:
-    then:
-      - if:
-          condition:
-            switch.is_on: palette_led_enabled
-          then:
-            - light.turn_on:
-                id: onboard_led
-                effect: None
-                red: !lambda return x.r / 255.0f;
-                green: !lambda return x.g / 255.0f;
-                blue: !lambda return x.b / 255.0f;
-                brightness: 25%
-  on_primary_clear:
-    then:
-      - light.turn_off: onboard_led
-  on_background_dark:
-    then:
-      - lvgl.page.update:
-          id: lvgl_page_media
-          bg_color: !lambda |-
-            return lv_color_make(x.r, x.g, x.b);
-  on_background_dark_clear:
-    then:
-      - lvgl.page.update:
-          id: lvgl_page_media
-          bg_color: !lambda |-
-            return lv_color_make(0x30, 0x30, 0x30);
-  on_dark:
-    then:
-      - lvgl.label.update:
-          id: lvgl_label_track_title
-          text_color: !lambda |-
-            return lv_color_make(x.r, x.g, x.b);
-      - lvgl.label.update:
-          id: lvgl_label_track_artist
-          text_color: !lambda |-
-            return lv_color_make(x.r, x.g, x.b);
-      - lvgl.label.update:
-          id: lvgl_label_media_album
-          text_color: !lambda |-
-            return lv_color_make(x.r, x.g, x.b);
-  on_dark_clear:
-    then:
-      - lvgl.label.update:
-          id: lvgl_label_track_title
-          text_color: 0xD0D0D0
-      - lvgl.label.update:
-          id: lvgl_label_track_artist
-          text_color: 0xD0D0D0
-      - lvgl.label.update:
-          id: lvgl_label_media_album
-          text_color: 0xD0D0D0
-

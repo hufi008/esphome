@@ -187,6 +187,9 @@ sendspin_visualizer:
   f_min: 40
   f_max: 16000
   buffer_capacity: 32768
+  loudness: false
+  f_peak: true
+  peak: true
   spectrum: false
 
 

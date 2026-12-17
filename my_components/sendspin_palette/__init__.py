@@ -28,7 +28,6 @@ CONF_ON_LIGHT = "on_light"
 SendspinPalette = sendspin_ns.class_(
     "SendspinPalette",
     cg.Component,
-    cg.Parented.template(SendspinHub),
 )
 Color = cg.esphome_ns.class_("Color")
 

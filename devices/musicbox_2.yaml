@@ -83,7 +83,7 @@ external_components:
   - source:
       type: local
       path: ../my_components
-    components: [gesture_rotary]
+    components: [gesture_rotary, sendspin_visualizer]
 
 packages:
   # Holt die Grundfunktionen (WLAN, API, etc.)

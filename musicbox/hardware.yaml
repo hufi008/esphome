@@ -1,9 +1,5 @@
 # musicbox/hardware.yaml
 
-# -------------------------------------------------------------------
-# Virtual
-# -------------------------------------------------------------------
-
 time:
   - platform: sntp
     id: my_time
@@ -19,134 +15,27 @@ button:
   - platform: factory_reset
     name: "Factory Reset NVS"
 
-number:
-  - platform: lvgl
-    id: ha_volume_man
-    name: "Lautstärke"
-    widget: lvgl_slider_volume    
-    restore_value: true
-  - platform: lvgl
-    id: ha_backlight_man
-    name: "Display Helligkeit"
-    widget: lvgl_slider_backlight
-    restore_value: true
+i2s_audio:
+  - id: i2s_out
+    i2s_lrclk_pin: ${pin_max98357_lrc}
+    i2s_bclk_pin: ${pin_max98357_bclk}
 
-switch:
-  - platform: lvgl
-    id: ha_switch_power
-    name: "Eingeschaltet"
-    icon: mdi:power
-    widget: lvgl_button_power
-    restore_mode: RESTORE_DEFAULT_OFF
-  - platform: lvgl
-    id: ha_backlight_auto
-    name: "Display Automatik"
-    icon: mdi:brightness-auto    
-    widget: lvgl_checkbox_backlight_auto
-    restore_mode: RESTORE_DEFAULT_OFF
-
-sun:
-  latitude: !secret latitude
-  longitude: !secret longitude
-
-external_components:
-  - source:
-      type: local
-      path: ../my_components
-    components: 
-      - my_moon
-      - sendspin
-      - color_sensor
-      - visualizer
-
-color_sensor:
-- platform: sendspin
-  id: sendspin_color_primary
-  type: primary
-- platform: sendspin
-  id: sendspin_color_bg_dark
-  type: background_dark
-- platform: sendspin
-  id: sendspin_color_on_dark
-  type: on_dark
-
-visualizer:
-  - platform: sendspin
-    id: sendspin_visualizer
-    rate_max: 20Hz
-    n_disp_bins: 8
-    scale: mel
-    f_min: 40
-    f_max: 16000
-
-# -------------------------------------------------------------------
-# Sensoren
-# -------------------------------------------------------------------
-text_sensor:
-  # 📡 Spiegelt die Wetter- und Umweltdaten aus deinem Home Assistant
-  - platform: homeassistant
-    id: ha_weather
-    name: "WetterH"
-    entity_id: weather.home
-  - platform: sun
-    id: my_sunrise
-    name: "Aufgang"
-    type: sunrise
-    format: "%H:%M"
-  - platform: sun
-    id: my_sunset
-    name: "Untergang"
-    type: sunset
-    format: "%H:%M"
-  - platform: my_moon
-    id: my_moonphase
-    name: "MondphaseY"
-    update_interval: 10min
-
-  - platform: wifi_info
-    ip_address:
-      name: "IP Address"
-    ssid:
-      name: "SSID"
-    # scan_results:
-    #   name: Latest Scan Results
-    power_save_mode:
-      name: Wifi Power Save Mode
+speaker:
+  - platform: i2s_audio
+    id: my_speaker
+    dac_type: external
+    i2s_dout_pin: ${pin_max98357_din}
+    i2s_audio_id: i2s_out
+    sample_rate: 48000
+    channel: stereo
+    timeout: never
+    buffer_duration: 500ms
 
 sensor:
-  - platform: homeassistant
-    id: weather_temperature
-    entity_id: ${weather_forecast_id}
-    attribute: temperature
-    unit_of_measurement: "°C"
-  - platform: homeassistant
-    id: weather_humidity
-    entity_id: ${weather_forecast_id}
-    attribute: humidity
-    unit_of_measurement: "%"
-  - platform: homeassistant
-    id: weather_pressure
-    entity_id: ${weather_forecast_id}
-    attribute: pressure
-    unit_of_measurement: "hPa"
-  - platform: homeassistant
-    id: weather_wind_speed
-    entity_id: ${weather_forecast_id}
-    attribute: wind_speed
-    unit_of_measurement: "km/h"
-  - platform: homeassistant
-    id: weather_wind_bearing
-    entity_id: ${weather_forecast_id}
-    attribute: wind_bearing
-    unit_of_measurement: "°"
-  - platform: homeassistant
-    id: weather_wind_gust_speed
-    entity_id: ${weather_forecast_id}
-    attribute: wind_gust_speed
-  - platform: homeassistant
-    id: weather_uv_index
-    entity_id: ${weather_forecast_id}
-    attribute: uv_index
+  - platform: wifi_signal
+    id: wifi_signal_id
+    name: "Signalstärke"
+    update_interval: 30s
 
   - platform: rotary_encoder
     id: my_encoder_pulse
@@ -161,6 +50,24 @@ sensor:
     filters:
       - debounce: 50ms
       - throttle: 50ms
+
+  - platform: sendspin
+    id: track_progress
+    name: "SendSpin Track Progress"
+    type: track_progress
+    update_interval: 1s
+  - platform: sendspin
+    id: track_duration
+    name: "SendSpin Track Duration"
+    type: track_duration
+  - platform: sendspin
+    id: track_year
+    name: "SendSpin Year"
+    type: year
+  - platform: sendspin
+    id: track_number
+    name: "SendSpin Track"
+    type: track
 
 binary_sensor:
   - platform: gpio
@@ -178,7 +85,199 @@ output:
     id: backlight_pwm
     min_power: 5%
     max_power: 95%
-    frequency: 20000Hz # Angenehme Frequenz, um kein hörbares Spulenfiepen zu erzeugen
+    frequency: 20000Hz
 
+# touchscreen:
+#   - id: !extend my_touch
+#     on_touch:
+#       - lambda: |-
+#           ESP_LOGI("TOUCH", "Touch start id=%d x=%d y=%d",
+#                    touch.id, touch.x, touch.y);
+#     on_update:
+#       - lambda: |-
+#           for (auto touch : touches) {
+#             if (touch.state <= 2) {
+#               ESP_LOGI("TOUCH", "Touch update id=%d x=%d y=%d state=%d",
+#                        touch.id, touch.x, touch.y, touch.state);
+#             }
+#           }
+#     on_release:
+#       - logger.log: "TOUCH: Release"
 
+sendspin:
+  id: sendspin_hub
+  task_stack_in_psram: true
+  manufacturer: "HUFI"
+  model: "MusicBox"
 
+sendspin_palette:
+  id: music_palette
+  sendspin_id: sendspin_hub
+  on_primary:
+    then:
+      - if:
+          condition:
+            switch.is_on: palette_led_enabled
+          then:
+            - light.turn_on:
+                id: onboard_led
+                effect: None
+                red: !lambda return x.r / 255.0f;
+                green: !lambda return x.g / 255.0f;
+                blue: !lambda return x.b / 255.0f;
+                brightness: 25%
+  on_primary_clear:
+    then:
+      - light.turn_off: onboard_led
+  on_background_dark:
+    then:
+      - lvgl.page.update:
+          id: lvgl_page_media
+          bg_color: !lambda |-
+            return lv_color_make(x.r, x.g, x.b);
+  on_background_dark_clear:
+    then:
+      - lvgl.page.update:
+          id: lvgl_page_media
+          bg_color: !lambda |-
+            return lv_color_make(0x30, 0x30, 0x30);
+  on_dark:
+    then:
+      - lvgl.label.update:
+          id: lvgl_label_track_title
+          text_color: !lambda |-
+            return lv_color_make(x.r, x.g, x.b);
+      - lvgl.label.update:
+          id: lvgl_label_track_artist
+          text_color: !lambda |-
+            return lv_color_make(x.r, x.g, x.b);
+      - lvgl.label.update:
+          id: lvgl_label_media_album
+          text_color: !lambda |-
+            return lv_color_make(x.r, x.g, x.b);
+  on_dark_clear:
+    then:
+      - lvgl.label.update:
+          id: lvgl_label_track_title
+          text_color: 0xD0D0D0
+      - lvgl.label.update:
+          id: lvgl_label_track_artist
+          text_color: 0xD0D0D0
+      - lvgl.label.update:
+          id: lvgl_label_media_album
+          text_color: 0xD0D0D0
+
+media_source:
+  - platform: sendspin
+    id: sendspin_media_source
+    task_stack_in_psram: true
+    buffer_size: 262144
+    decode_memory: internal
+
+media_player:
+  - platform: sendspin
+    id: sendspin_player
+    name: "MusicBox Group"
+
+  - platform: speaker_source
+    id: audio_player
+    name: "MusicBox Audio"
+    disabled_by_default: true
+    volume_initial: 100%
+    media_pipeline:
+      speaker: my_speaker
+      sources:
+        - sendspin_media_source
+      format: FLAC
+      sample_rate: 48000
+      num_channels: 2
+
+text_sensor:
+  - platform: sendspin
+    id: track_title
+    name: "Track Title"
+    type: title
+  - platform: sendspin
+    id: track_artist
+    name: "Artist"
+    type: artist
+  - platform: sendspin
+    id: track_album
+    name: "Album"
+    type: album
+  - platform: wifi_info
+    ip_address:
+      name: "IP Address"
+    ssid:
+      name: "SSID"
+    power_save_mode:
+      name: "Wifi Power Save Mode"
+
+number:
+  - platform: lvgl
+    id: backlight_man
+    name: "Display Helligkeit"
+    widget: lvgl_slider_backlight
+    restore_value: true
+    trigger: on_change
+
+switch:
+  - platform: lvgl
+    id: backlight_auto
+    name: "Display Automatik"
+    icon: mdi:brightness-auto
+    widget: lvgl_checkbox_backlight_auto
+    restore_mode: RESTORE_DEFAULT_OFF
+
+  - platform: template
+    id: palette_led_enabled
+    name: "Sendspin Farb-LED"
+    icon: mdi:led-on
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    on_turn_on:
+      then:
+        - if:
+            condition:
+              lambda: return id(music_palette).primary().has_value();
+            then:
+              - light.turn_on:
+                  id: onboard_led
+                  effect: None
+                  red: !lambda return id(music_palette).primary()->r / 255.0f;
+                  green: !lambda return id(music_palette).primary()->g / 255.0f;
+                  blue: !lambda return id(music_palette).primary()->b / 255.0f;
+                  brightness: 25%
+    on_turn_off:
+      then:
+        - light.turn_off: onboard_led
+
+  - platform: template
+    id: power_switch
+    name: "MusicBox Power"
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+
+image:
+  - platform: sendspin
+    id: sendspin_artwork
+    source: ALBUM
+    format: JPEG
+    type: RGB565
+    resize: ${cover_image_dimension}
+    current_image:
+      id: album_art
+    on_image_display:
+      - lvgl.image.update:
+          id: lvgl_img_album_art
+          src: album_art
+      - lvgl.widget.show: lvgl_img_album_art
+    on_image_clear:
+      - lvgl.widget.hide: lvgl_img_album_art
+
+select:
+  - platform: lvgl
+    id: sleep_timer_duration_select
+    name: "Sleeptimer"
+    widget: lvgl_dropdown_sleep_timer
+    restore_value: true

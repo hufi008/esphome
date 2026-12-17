@@ -1,0 +1,174 @@
+# musicbox/library.yaml
+# Music Assistant library navigation.
+
+globals:
+  - id: current_library_path
+    type: std::string
+    restore_value: no
+    initial_value: '""'
+  - id: current_library_names
+    type: std::vector<std::string>
+    restore_value: no
+    initial_value: 'std::vector<std::string>()'
+  - id: current_library_uris
+    type: std::vector<std::string>
+    restore_value: no
+    initial_value: 'std::vector<std::string>()'
+
+script:
+  - id: library_set_path
+    mode: restart
+    parameters:
+      path: std::string
+    then:
+      - lambda: |-
+          id(current_library_path) = path;
+          id(current_library_names).clear();
+          id(current_library_uris).clear();
+          ESP_LOGI("library", "Set path: '%s'", path.c_str());
+      - if:
+          condition:
+            lambda: return id(current_library_path).empty();
+          then:
+            - script.execute: library_fill_root
+      - if:
+          condition:
+            lambda: return !id(current_library_path).empty();
+          then:
+            - script.execute:
+                id: library_request_items
+                category: !lambda return id(current_library_path);
+
+  - id: library_fill_root
+    then:
+      - lambda: |-
+          id(current_library_names) = {
+            "Hörbücher",
+            "Wiedergabelisten",
+            "Radiostationen",
+            "Interpreten",
+            "Alben",
+            "Titel"
+          };
+          id(current_library_uris) = {
+            "special://audiobook",
+            "special://playlist",
+            "special://radio",
+            "special://artist",
+            "special://album",
+            "special://track"
+          };
+      - script.execute: library_update_roller
+
+  - id: library_request_items
+    mode: restart
+    parameters:
+      category: std::string
+    then:
+      - lambda: |-
+          id(current_library_names).push_back("Lade Daten...");
+          ESP_LOGI("library", "Requesting path: '%s'", category.c_str());
+      - script.execute: library_update_roller
+      - homeassistant.action:
+          action: music_assistant.get_library
+          data:
+            favorite: "true"
+            order_by: "sort_name"
+            limit: "25"
+          data_template:
+            config_entry_id: "{{ config_entry_id('${media_player_entity_id}') }}"
+            media_type: "{{ my_media_type }}"
+          variables:
+            my_media_type: !lambda |-
+              return category.c_str();
+          capture_response: true
+          on_success:
+            - lambda: |-
+                JsonObjectConst action_response =
+                    response["response"].as<JsonObjectConst>();
+                JsonArrayConst incoming_data =
+                    action_response["items"].as<JsonArrayConst>();
+
+                id(current_library_names).clear();
+                id(current_library_uris).clear();
+                id(current_library_names).push_back("..");
+                id(current_library_uris).push_back("special://");
+
+                for (JsonObjectConst item : incoming_data) {
+                  const std::string name =
+                      item["name"].is<std::string>()
+                          ? item["name"].as<std::string>()
+                          : "Unknown";
+                  const std::string uri =
+                      item["uri"].is<std::string>()
+                          ? item["uri"].as<std::string>()
+                          : "";
+
+                  id(current_library_names).push_back(name);
+                  id(current_library_uris).push_back(uri);
+                }
+
+                ESP_LOGI("library", "Loaded %zu items for '%s'",
+                         incoming_data.size(), id(current_library_path).c_str());
+            - script.execute: library_update_roller
+          on_error:
+            - lambda: |-
+                ESP_LOGW("library", "Request failed for '%s'",
+                         id(current_library_path).c_str());
+                id(current_library_names) = {"Fehler beim Laden"};
+                id(current_library_uris) = {""};
+            - script.execute: library_update_roller
+
+  - id: library_select
+    then:
+      - lambda: |-
+          const size_t index =
+              id(lvgl_roller_library).get_selected_index();
+
+          if (index >= id(current_library_uris).size()) return;
+
+          const std::string uri = id(current_library_uris)[index];
+          const std::string name = id(current_library_names)[index];
+
+          ESP_LOGI("library", "Selected [%zu] %s -> %s",
+                   index, name.c_str(), uri.c_str());
+
+          if (uri.empty()) return;
+
+          if (uri.rfind("special://", 0) == 0) {
+            id(library_set_path).execute(uri.substr(10));
+            return;
+          }
+
+          id(library_play_media).execute(uri);
+
+  - id: library_update_roller
+    then:
+      - lambda: |-
+          static std::vector<std::string> persistent_names;
+          persistent_names = id(current_library_names);
+
+          esphome::FixedVector<const char *> options_vector;
+          options_vector.init(persistent_names.size());
+          for (const std::string &name : persistent_names) {
+            options_vector.push_back(name.c_str());
+          }
+
+          id(lvgl_roller_library).set_options(std::move(options_vector));
+          id(lvgl_roller_library).set_selected_index(0, LV_ANIM_OFF);
+
+  - id: library_play_media
+    mode: single
+    parameters:
+      media_id: std::string
+    then:
+      - homeassistant.action:
+          action: music_assistant.play_media
+          data:
+            entity_id: ${media_player_entity_id}_2
+            media_id: !lambda return media_id;
+          on_success:
+            - logger.log: "Library: playback request successful"
+            - lvgl.page.show: lvgl_page_media
+          on_error:
+            - logger.log: "Library: playback request failed"

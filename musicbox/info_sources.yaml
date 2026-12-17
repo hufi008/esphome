@@ -1,0 +1,188 @@
+# musicbox/info_sources.yaml
+# Local information sources used by the MusicBox Info and Off pages.
+# No Home Assistant entities are used here.
+
+globals:
+  - id: custom_clock_time
+    type: std::string
+    restore_value: no
+    initial_value: '""'
+  - id: custom_clock_date
+    type: std::string
+    restore_value: no
+    initial_value: '""'
+
+sun:
+  id: sun_id
+  latitude: !secret latitude
+  longitude: !secret longitude
+
+time:
+  - id: !extend my_time
+    on_time_sync:
+      then:
+        - lambda: |-
+            const auto now = id(my_time).now();
+            ESP_LOGI("info_sources", "Time synchronized: %04d-%02d-%02d %02d:%02d:%02d",
+                     now.year, now.month, now.day_of_month,
+                     now.hour, now.minute, now.second);
+        - component.update: sunrise_time
+        - component.update: sunset_time
+        - component.update: moon_phase
+        - script.execute: update_content
+
+mapping:
+  - id: custom_weather_image
+    from: string
+    to: image
+    default_value: img_weather_exceptional
+    entries:
+      sunny: img_weather_sunny
+      clear-night: img_weather_clear_night
+      clear_night: img_weather_clear_night
+      partlycloudy: img_weather_partlycloudy
+      partly-cloudy: img_weather_partlycloudy
+      cloudy: img_weather_cloudy
+      fog: img_weather_fog
+      rainy: img_weather_rainy
+      pouring: img_weather_pouring
+      hail: img_weather_hail
+      snowy: img_weather_snowy
+      snowy-rainy: img_weather_snowy_rainy
+      lightning: img_weather_lightning
+      lightning-rainy: img_weather_lightning_rainy
+      windy: img_weather_windy
+      windy-variant: img_weather_windy
+
+  - id: custom_moon_image
+    from: string
+    to: image
+    default_value: img_moon_unknown
+    entries:
+      new_moon: img_moon_new_moon
+      waxing_crescent: img_moon_waxing_crescent
+      first_quarter: img_moon_first_quarter
+      waxing_gibbous: img_moon_waxing_gibbous
+      full_moon: img_moon_full_moon
+      waning_gibbous: img_moon_waning_gibbous
+      last_quarter: img_moon_last_quarter
+      waning_crescent: img_moon_waning_crescent
+
+text_sensor:
+  - platform: homeassistant
+    id: weather_condition
+    name: "Wetter"
+    entity_id: weather.home
+    on_value:
+      then:
+        - script.execute: update_content
+
+  - platform: sun
+    id: sunrise_time
+    name: "Aufgang"
+    type: sunrise
+    format: "%H:%M"
+    on_value:
+      then:
+        - script.execute: update_content
+
+  - platform: sun
+    id: sunset_time
+    name: "Untergang"
+    type: sunset
+    format: "%H:%M"
+    on_value:
+      then:
+        - script.execute: update_content
+
+  - platform: my_moon
+    id: moon_phase
+    name: "Mondphase"
+    time_id: my_time
+    update_interval: 60s
+    on_value:
+      then:
+        - script.execute: update_content
+
+interval:
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            time.has_time:
+              id: my_time
+          then:
+            - lambda: |-
+                const auto now = id(my_time).now();
+
+                id(custom_clock_time) = str_sprintf("%02d:%02d:%02d", now.hour, now.minute, now.second);
+
+                static const char *weekdays[] = {
+                  "", "Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"
+                };
+                id(custom_clock_date) = str_sprintf("%s, %02d.%02d.%04d", weekdays[now.day_of_week], now.day_of_month, now.month, now.year);
+            - script.execute: update_content
+      - if:
+          condition:
+            not:
+              time.has_time:
+                id: my_time
+          then:
+            - lambda: |-
+                id(custom_clock_time) = "--:--:--";
+                id(custom_clock_date) = "Warte auf Zeit";
+            - script.execute: update_content
+
+sensor:
+  - platform: homeassistant
+    id: weather_temperature
+    entity_id: ${weather_forecast_id}
+    attribute: temperature
+    unit_of_measurement: "°C"
+    internal: true
+    on_value:
+      then:
+        - script.execute: update_content
+  - platform: homeassistant
+    id: weather_humidity
+    entity_id: ${weather_forecast_id}
+    attribute: humidity
+    unit_of_measurement: "%"
+    internal: true
+    on_value:
+      then:
+        - script.execute: update_content
+  - platform: homeassistant
+    id: weather_pressure
+    entity_id: ${weather_forecast_id}
+    attribute: pressure
+    unit_of_measurement: "hPa"
+    internal: true
+    on_value:
+      then:
+        - script.execute: update_content
+  - platform: homeassistant
+    id: weather_wind_speed
+    entity_id: ${weather_forecast_id}
+    attribute: wind_speed
+    unit_of_measurement: "km/h"
+    internal: true
+    on_value:
+      then:
+        - script.execute: update_content
+  - platform: homeassistant
+    id: weather_wind_bearing
+    entity_id: ${weather_forecast_id}
+    attribute: wind_bearing
+    unit_of_measurement: "°"
+    internal: true
+  - platform: homeassistant
+    id: weather_wind_gust_speed
+    entity_id: ${weather_forecast_id}
+    attribute: wind_gust_speed
+    internal: true
+  - platform: homeassistant
+    id: weather_uv_index
+    entity_id: ${weather_forecast_id}
+    attribute: uv_index
+    internal: true

@@ -1,0 +1,1183 @@
+# musicbox/display.yaml
+# Fonts and LVGL user interface.
+
+substitutions:
+  statusbar_height: 30
+
+font:
+  - file:
+      type: gfonts
+      family: Roboto Condensed
+      weight: 400
+    id: font_small
+    size: ${font_size_small}
+    glyphs:
+      - äöüÄÖÜß°»«
+    glyphsets:
+      - GF_Latin_Kernel
+    ignore_missing_glyphs: true
+  - file:
+      type: gfonts
+      family: Roboto Condensed
+      weight: 400
+    id: font_medium
+    size: ${font_size_medium}
+    glyphs:
+      - äöüÄÖÜß°»«
+    glyphsets:
+      - GF_Latin_Kernel
+    ignore_missing_glyphs: true
+  - file:
+      type: gfonts
+      family: Roboto Condensed
+      weight: 400
+    id: font_large
+    size: ${font_size_large}
+    glyphs:
+      - äöüÄÖÜß°»«
+    glyphsets:
+      - GF_Latin_Kernel
+    ignore_missing_glyphs: true
+  - file:
+      type: gfonts
+      family: Roboto Condensed
+      weight: 400
+    id: font_huge
+    size: ${font_size_huge}
+    glyphs:
+      - äöüÄÖÜß°»«
+    glyphsets:
+      - GF_Latin_Kernel
+    ignore_missing_glyphs: true
+  - file:
+      type: gfonts
+      family: Roboto Condensed
+      weight: 400
+    id: font_giant
+    size: ${font_size_giant}
+    glyphs:
+      - äöüÄÖÜß°»«
+    glyphsets:
+      - GF_Latin_Kernel
+    ignore_missing_glyphs: true
+
+# Display icons are image assets, kept separate from text fonts.
+image:
+  # Statusbar icons.
+  - platform: file
+    defaults:
+      type: GRAYSCALE
+      transparency: alpha_channel
+      resize: 20x20
+    files:
+      - file: mdi:wifi-strength-1
+        id: img_status_wifi_1
+      - file: mdi:wifi-strength-2
+        id: img_status_wifi_2
+      - file: mdi:wifi-strength-3
+        id: img_status_wifi_3
+      - file: mdi:wifi-strength-4
+        id: img_status_wifi_4
+      - file: mdi:home-assistant
+        id: img_status_api
+      - file: mdi:music-note
+        id: img_status_ma
+      - file: mdi:cast-audio
+        id: img_status_sendspin
+      - file: mdi:volume-mute
+        id: img_status_mute
+      - file: mdi:volume-high
+        id: img_status_volume
+      - file: mdi:chevron-left
+        id: img_status_page_previous
+      - file: mdi:chevron-right
+        id: img_status_page_next
+  # Content icons.
+  - platform: file
+    defaults:
+      type: GRAYSCALE
+      transparency: alpha_channel
+      resize: 28x28
+    files:
+      - file: mdi:skip-previous
+        id: img_previous
+      - file: mdi:play
+        id: img_play
+      - file: mdi:pause
+        id: img_pause
+      - file: mdi:stop
+        id: img_stop
+      - file: mdi:skip-next
+        id: img_next
+      - file: mdi:chevron-down
+        id: img_dropdown
+      - file: mdi:weather-sunset-up
+        id: img_sunrise
+      - file: mdi:weather-sunset-down
+        id: img_sunset
+      - file: mdi:weather-sunny
+        id: img_weather_sunny
+      - file: mdi:weather-night
+        id: img_weather_clear_night
+      - file: mdi:weather-partly-cloudy
+        id: img_weather_partlycloudy
+      - file: mdi:weather-cloudy
+        id: img_weather_cloudy
+      - file: mdi:weather-fog
+        id: img_weather_fog
+      - file: mdi:weather-rainy
+        id: img_weather_rainy
+      - file: mdi:weather-pouring
+        id: img_weather_pouring
+      - file: mdi:weather-hail
+        id: img_weather_hail
+      - file: mdi:weather-snowy
+        id: img_weather_snowy
+      - file: mdi:weather-snowy-rainy
+        id: img_weather_snowy_rainy
+      - file: mdi:weather-lightning
+        id: img_weather_lightning
+      - file: mdi:weather-lightning-rainy
+        id: img_weather_lightning_rainy
+      - file: mdi:weather-windy
+        id: img_weather_windy
+      - file: mdi:weather-sunny-off
+        id: img_weather_exceptional
+      - file: mdi:help-circle-outline
+        id: img_moon_unknown
+      - file: mdi:moon-new
+        id: img_moon_new_moon
+      - file: mdi:moon-waxing-crescent
+        id: img_moon_waxing_crescent
+      - file: mdi:moon-first-quarter
+        id: img_moon_first_quarter
+      - file: mdi:moon-waxing-gibbous
+        id: img_moon_waxing_gibbous
+      - file: mdi:moon-full
+        id: img_moon_full_moon
+      - file: mdi:moon-waning-gibbous
+        id: img_moon_waning_gibbous
+      - file: mdi:moon-last-quarter
+        id: img_moon_last_quarter
+      - file: mdi:moon-waning-crescent
+        id: img_moon_waning_crescent
+  # Boot logo.
+  - platform: file
+    defaults:
+      type: GRAYSCALE
+      transparency: alpha_channel
+      resize: 64x64
+    files:
+      - file: mdi:music-box
+        id: img_boot_logo
+lvgl:
+  id: my_lvgl
+  default_group: my_lvgl_group
+  buffer_size: 100%
+  displays:
+    - my_display
+  touchscreens:
+    - my_touch
+  on_idle:
+    - timeout: 500ms
+      then:
+        - script.execute: sleep_timer
+  theme:
+    dark_mode: true
+    label:
+      text_color: 0xFFFFFF
+      text_font: font_medium
+    button:
+      bg_color: 0x23384A
+      bg_opa: COVER
+      radius: 8
+      border_width: 0
+      text_color: 0xFFFFFF
+      text_font: font_medium
+      pressed:
+        bg_color: 0x315A78
+  top_layer:
+    widgets:
+      - obj:
+          x: 0
+          y: 0
+          width: ${display_width}
+          height: ${statusbar_height}
+          bg_color: 0x404B55
+          bg_opa: COVER
+          border_width: 0
+          clickable: true
+          scrollable: false
+          radius: 4
+          pad_all: 0
+          widgets:
+            - button:
+                id: lvgl_button_status_previous
+                x: 2
+                y: 0
+                width: 24
+                height: 24
+                align: LEFT_MID
+                bg_color: 0x404B55
+                bg_opa: TRANSP
+                border_width: 0
+                radius: 0
+                pad_all: 0
+                click_focusable: false
+                on_click:
+                  then:
+                    - script.execute: rotary_page_previous
+                widgets:
+                  - image:
+                      src: img_status_page_previous
+                      width: 20
+                      height: 20
+                      align: CENTER
+                      image_recolor: 0xFFFFFF
+                      image_recolor_opa: COVER
+            - button:
+                id: lvgl_button_status_next
+                x: -124
+                y: 0
+                width: 24
+                height: 24
+                align: RIGHT_MID
+                bg_color: 0x404B55
+                bg_opa: TRANSP
+                border_width: 0
+                radius: 0
+                pad_all: 0
+                click_focusable: false
+                on_click:
+                  then:
+                    - script.execute: rotary_page_next
+                widgets:
+                  - image:
+                      src: img_status_page_next
+                      width: 20
+                      height: 20
+                      align: CENTER
+                      image_recolor: 0xFFFFFF
+                      image_recolor_opa: COVER
+            - label:
+                id: lvgl_label_status_title
+                text: "MUSICBOX"
+                text_color: 0xFFFFFF
+                text_font: font_small
+                align: LEFT_MID
+                x: 30
+                y: 0
+                width: 140
+                border_width: 0
+                clickable: true
+                scrollable: false
+
+            # Status Symbols
+            - button:
+                id: lvgl_button_status_wifi
+                x: -2
+                y: 0
+                width: 24
+                height: 24
+                align: RIGHT_MID
+                bg_color: 0x404B55
+                bg_opa: TRANSP
+                border_width: 0
+                radius: 0
+                pad_all: 0
+                click_focusable: false
+                on_click:
+                  then:
+                    - switch.turn_off: power_switch
+                widgets:
+                  - image:
+                      id: lvgl_img_status_wifi
+                      src: img_status_wifi_4
+                      width: 20
+                      height: 20
+                      align: CENTER
+                      image_recolor: 0xFFFFFF
+                      image_recolor_opa: COVER
+            - image:
+                id: lvgl_img_status_api
+                x: -26
+                y: 0
+                src: img_status_api
+                width: 24
+                height: 24
+                align: RIGHT_MID
+                border_width: 0
+                image_recolor: 0xFFFFFF
+                image_recolor_opa: COVER
+            - image:
+                id: lvgl_img_status_ma
+                x: -50
+                y: 0
+                src: img_status_ma
+                width: 24
+                height: 24
+                align: RIGHT_MID
+                border_width: 0
+                image_recolor: 0xFFFFFF
+                image_recolor_opa: COVER
+            - image:
+                id: lvgl_img_status_sendspin
+                x: -74
+                y: 0
+                src: img_status_sendspin
+                width: 24
+                height: 24
+                align: RIGHT_MID
+                border_width: 0
+                image_recolor: 0xFFFFFF
+                image_recolor_opa: COVER
+            - button:
+                id: lvgl_button_status_mute
+                x: -98
+                y: 0
+                width: 24
+                height: 24
+                align: RIGHT_MID
+                bg_color: 0x404B55
+                bg_opa: TRANSP
+                border_width: 0
+                radius: 0
+                pad_all: 0
+                click_focusable: false
+                on_click:
+                  then:
+                    - if:
+                        condition:
+                          media_player.is_muted: audio_player
+                        then:
+                          - media_player.unmute: audio_player
+                        else:
+                          - media_player.mute: audio_player
+                widgets:
+                  - image:
+                      id: lvgl_img_status_mute
+                      src: img_status_volume
+                      width: 20
+                      height: 20
+                      align: CENTER
+                      image_recolor: 0xFFFFFF
+                      image_recolor_opa: COVER
+      - obj:
+          id: lvgl_obj_ota
+          x: 0
+          y: 0
+          width: ${display_width}
+          height: ${display_height}
+          hidden: true
+          clickable: true
+          scrollable: false
+          bg_color: 0x101820
+          bg_opa: COVER
+          border_width: 0
+          pad_all: 20
+          layout:
+            type: FLEX
+            flex_flow: COLUMN
+            flex_align_main: CENTER
+            flex_align_cross: CENTER
+            pad_row: 14
+          widgets:
+            - label:
+                text: "FIRMWARE-UPDATE"
+                width: 100%
+                text_align: CENTER
+                text_font: font_large
+                text_color: 0xFFFFFF
+            - label:
+                id: lvgl_label_ota_progress
+                text: "Firmware wird übertragen …"
+                width: 100%
+                text_align: CENTER
+                text_font: font_medium
+                text_color: 0xAFC8D8
+            - bar:
+                id: lvgl_bar_ota_progress
+                width: 85%
+                height: 22
+                min_value: 0
+                max_value: 100
+                value: 0
+                bg_color: 0x35424D
+                indicator:
+                  bg_color: 0x35A7D8
+  pages:
+    - id: lvgl_page_boot
+      skip: true
+      on_load:
+        then:
+          - script.execute: update_content
+          - lambda: lv_group_focus_obj(id(lvgl_obj_page_boot));
+      widgets:
+        - obj:
+            id: lvgl_obj_page_boot
+            group: my_lvgl_group
+            x: 0
+            y: ${statusbar_height}
+            width: ${display_width}
+            height: ${display_height - statusbar_height}
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 8
+            scrollable: false
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: SPACE_BETWEEN
+              flex_align_cross: CENTER
+            widgets:
+              - label:
+                  text: "Musicbox"
+                  width: 100%
+                  text_align: CENTER
+                  text_font: font_large
+                  text_color: 0x00D2FF
+              - obj:
+                  width: 100%
+                  height: 130
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  widgets:
+                    - spinner:
+                        width: 120
+                        height: 120
+                        arc_length: 60deg
+                        arc_width: 4
+                        indicator:
+                          arc_color: 0x0000FF
+                          arc_width: 4
+                        align: CENTER
+                    - image:
+                        src: img_boot_logo
+                        width: 64
+                        height: 64
+                        align: CENTER
+                        image_recolor: 0x0000FF
+                        image_recolor_opa: COVER
+              - label:
+                  width: 100%
+                  text_align: CENTER
+                  text_font: font_small
+                  text_color: 0x00D2FF
+                  text: !lambda |-
+                    return str_sprintf("PROJ %s | IDF: %s | ESP: %s",
+                      ESPHOME_PROJECT_VERSION,
+                      esp_get_idf_version(),
+                      ESPHOME_VERSION
+                    );
+
+    - id: lvgl_page_off
+      skip: true
+      on_load:
+        then:
+          - script.execute: update_content
+          - lambda: lv_group_focus_obj(id(lvgl_obj_page_off));
+      widgets:
+        - obj:
+            id: lvgl_obj_page_off
+            group: my_lvgl_group
+            x: 0
+            y: ${statusbar_height}
+            width: ${display_width}
+            height: ${display_height - statusbar_height}
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 6
+            clickable: true
+            scrollable: false
+            on_click:
+              then:
+                - switch.turn_on: power_switch
+            on_key:
+              then:
+                - switch.turn_on: power_switch
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              pad_row: 4
+            widgets:
+              - label:
+                  id: lvgl_label_off_time
+                  text: "--:--:--"
+                  width: 100%
+                  text_align: CENTER
+                  text_font: font_giant
+                  text_color: 0xFFFFFF
+              - label:
+                  id: lvgl_label_off_date
+                  text: "Warte auf Zeit"
+                  width: 100%
+                  text_align: CENTER
+                  text_font: font_medium
+                  text_color: 0xAFC8D8
+
+    - id: lvgl_page_media
+      on_load:
+        then:
+          - script.execute: update_content
+          - lambda: lv_group_focus_obj(id(lvgl_obj_page_media));
+      on_key:
+        then:
+          - if:
+              condition:
+                lambda: return lv_event_get_key(event) == LV_KEY_ENTER;
+              then:
+                - media_player.toggle: sendspin_player
+          - if:
+              condition:
+                lambda: return lv_event_get_key(event) == LV_KEY_RIGHT;
+              then:
+                - media_player.volume_up: sendspin_player
+          - if:
+              condition:
+                lambda: return lv_event_get_key(event) == LV_KEY_LEFT;
+              then:
+                - media_player.volume_down: sendspin_player
+      widgets:
+        - obj:
+            id: lvgl_obj_page_media
+            group: my_lvgl_group
+            x: 0
+            y: ${statusbar_height}
+            width: ${display_width}
+            height: ${display_height - statusbar_height}
+            bg_opa: TRANSP
+            border_width: 0
+            radius: 0
+            pad_all: 0
+            scrollable: false
+            event_bubble: true
+
+            layout:
+              type: GRID
+              grid_rows:
+                - 30px
+                - FR(1)
+                - 24px
+                - 30px
+                - 34px
+              grid_columns:
+                - 60%
+                - 40%
+              pad_row: 1
+              pad_column: 1
+            widgets:
+              # Track title across the complete display width.
+              - label:
+                  id: lvgl_label_track_title
+                  text: "Warte auf Titel ..."
+                  text_font: font_large
+                  text_align: CENTER
+                  long_mode: SCROLL
+                  grid_cell_row_pos: 0
+                  grid_cell_column_pos: 0
+                  grid_cell_column_span: 2
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: CENTER
+
+              # Album artwork fills the complete left-hand content area.
+              - image:
+                  id: lvgl_img_album_art
+                  src: album_art
+                  grid_cell_row_pos: 1
+                  grid_cell_column_pos: 0
+                  grid_cell_row_span: 4
+                  grid_cell_x_align: CENTER
+                  grid_cell_y_align: CENTER
+
+              # Artist and album/station information use the remaining space.
+              - obj:
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 2
+                  scrollable: false
+                  layout:
+                    type: FLEX
+                    flex_flow: COLUMN
+                    flex_align_main: CENTER
+                    flex_align_cross: CENTER
+                  grid_cell_row_pos: 1
+                  grid_cell_column_pos: 1
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: STRETCH
+                  widgets:
+                    - label:
+                        id: lvgl_label_track_artist
+                        text: ""
+                        width: 100%
+                        text_align: CENTER
+                        long_mode: SCROLL_CIRCULAR
+                        text_font: font_medium
+                    - label:
+                        id: lvgl_label_media_album
+                        text: ""
+                        width: 100%
+                        text_align: CENTER
+                        long_mode: SCROLL_CIRCULAR
+                        text_font: font_small
+                        text_color: 0xB0B0B0
+
+              # Sleep timer and volume readout.
+              - obj:
+                  width: 100%
+                  height: 20
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: SPACE_BETWEEN
+                    flex_align_cross: CENTER
+                  grid_cell_row_pos: 2
+                  grid_cell_column_pos: 1
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: CENTER
+                  widgets:
+                    - label:
+                        id: lvgl_label_sleep_timer
+                        text: "Sleep: Off"
+                        text_font: font_small
+                        text_color: 0xAFC8D8
+                    - label:
+                        id: lvgl_label_volume
+                        text: "VOL --%"
+                        text_font: font_small
+                        text_color: 0xFFFFFF
+
+              # Elapsed time, duration and progress bar.
+              - obj:
+                  width: 100%
+                  height: 28
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  layout:
+                    type: FLEX
+                    flex_flow: COLUMN
+                    flex_align_main: CENTER
+                    flex_align_cross: CENTER
+                    pad_row: 0
+                  grid_cell_row_pos: 3
+                  grid_cell_column_pos: 1
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: CENTER
+                  widgets:
+                    - obj:
+                        width: 100%
+                        height: 18
+                        bg_opa: TRANSP
+                        border_width: 0
+                        pad_all: 0
+                        scrollable: false
+                        layout:
+                          type: FLEX
+                          flex_flow: ROW
+                          flex_align_main: SPACE_BETWEEN
+                          flex_align_cross: CENTER
+                        widgets:
+                          - label:
+                              id: lvgl_label_progress
+                              text: "--:--"
+                              text_font: font_small
+                              text_color: 0xAFC8D8
+                          - label:
+                              id: lvgl_label_duration
+                              text: "--:--"
+                              text_font: font_small
+                              text_color: 0xAFC8D8
+                    - bar:
+                        id: track_progress_bar
+                        width: 100%
+                        height: 3
+                        min_value: 0
+                        max_value: 100
+                        value: 0
+                        bg_color: 0x40505C
+                        indicator:
+                          bg_color: 0x35A7D8
+
+              # Playback controls anchored to the bottom.
+              - obj:
+                  id: lvgl_obj_media_controls
+                  clickable: false
+                  event_bubble: true
+                  width: 100%
+                  height: 40
+                  bg_color: 0x182630
+                  bg_opa: COVER
+                  border_width: 0
+                  radius: 6
+                  pad_all: 3
+                  scrollable: false
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: SPACE_EVENLY
+                    flex_align_cross: CENTER
+                  grid_cell_row_pos: 4
+                  grid_cell_column_pos: 1
+                  grid_cell_x_align: STRETCH
+                  grid_cell_y_align: CENTER
+                  widgets:
+                    - button:
+                        id: lvgl_button_prev
+                        click_focusable: false
+                        width: 28%
+                        height: 32
+                        on_click:
+                          then:
+                            - media_player.previous:
+                                id: sendspin_player
+                        widgets:
+                          - image:
+                              src: img_previous
+                              width: 28
+                              height: 28
+                              align: CENTER
+                              image_recolor: 0xFFFFFF
+                              image_recolor_opa: COVER
+                    - button:
+                        id: lvgl_button_play_pause
+                        width: 36%
+                        height: 32
+                        click_focusable: false
+                        on_click:
+                          then:
+                            - media_player.toggle: sendspin_player
+                        widgets:
+                          - image:
+                              id: lvgl_img_play_pause
+                              src: img_play
+                              width: 28
+                              height: 28
+                              align: CENTER
+                              image_recolor: 0xFFFFFF
+                              image_recolor_opa: COVER
+                    - button:
+                        id: lvgl_button_next
+                        click_focusable: false
+                        width: 28%
+                        height: 32
+                        on_click:
+                          then:
+                            - media_player.next:
+                                id: sendspin_player
+                        widgets:
+                          - image:
+                              src: img_next
+                              width: 28
+                              height: 28
+                              align: CENTER
+                              image_recolor: 0xFFFFFF
+                              image_recolor_opa: COVER
+
+    - id: lvgl_page_brightness
+      on_load:
+        then:
+          - script.execute: update_content
+          - lambda: lv_group_focus_obj(id(lvgl_slider_backlight));
+      on_key:
+        then:
+          - if:
+              condition:
+                lambda: return lv_event_get_key(event) == LV_KEY_ENTER;
+              then:
+                - lvgl.widget.update:
+                    id: lvgl_checkbox_backlight_auto
+                    state:
+                      checked: !lambda return !lv_obj_has_state(id(lvgl_checkbox_backlight_auto), LV_STATE_CHECKED);
+      widgets:
+        - obj:
+            id: lvgl_obj_page_brightness
+            clickable: false
+            event_bubble: true
+            x: 0
+            y: ${statusbar_height}
+            width: 100%
+            height: ${display_height - statusbar_height}
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 8
+            scrollable: false
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              pad_row: 8
+            widgets:
+              - label:
+                  id: lvgl_label_brightness_mode
+                  text: "Manuell"
+                  width: 100%
+                  text_align: CENTER
+                  text_font: font_large
+                  text_color: 0xFFFFFF
+              - label:
+                  id: lvgl_label_illuminance
+                  text: "Umgebung: -- lx"
+                  width: 100%
+                  text_align: CENTER
+                  text_font: font_medium
+                  text_color: 0xAFC8D8
+              - label:
+                  id: lvgl_label_brightness_value
+                  text: "Display: 75%"
+                  width: 100%
+                  text_align: CENTER
+                  text_font: font_large
+                  text_color: 0x35A7D8
+              - slider:
+                  id: lvgl_slider_backlight
+                  event_bubble: true
+                  width: 85%
+                  height: 24
+                  align: CENTER
+                  min_value: 2
+                  max_value: 20
+                  value: 15
+              - checkbox:
+                  id: lvgl_checkbox_backlight_auto
+                  click_focusable: false
+                  align: CENTER
+                  text: "Automatik"
+                  text_font: font_medium
+              - label:
+                  text: "Drehen: Helligkeit  |  Drücken: Auto"
+                  width: 100%
+                  text_align: CENTER
+                  text_font: font_small
+                  text_color: 0xAFC8D8
+
+    - id: lvgl_page_sleeptimer
+      on_load:
+        then:
+          - script.execute: update_content
+          - lambda: lv_group_focus_obj(id(lvgl_dropdown_sleep_timer).obj);
+      widgets:
+        - obj:
+            id: lvgl_obj_page_sleeptimer
+            clickable: false
+            x: 0
+            y: ${statusbar_height}
+            width: 100%
+            height: ${display_height - statusbar_height}
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 8
+            scrollable: false
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: START
+              flex_align_cross: CENTER
+              pad_row: 6
+            widgets:
+              - label:
+                  text: "Ausschalten nach"
+                  text_font: font_medium
+              - obj:
+                  width: 75%
+                  height: 42
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  widgets:
+                    - dropdown:
+                        id: lvgl_dropdown_sleep_timer
+                        width: 100%
+                        height: 42
+                        text_font: font_medium
+                        dir: BOTTOM
+                        options:
+                          - "Aus"
+                          - "15 Minuten"
+                          - "30 Minuten"
+                          - "45 Minuten"
+                          - "60 Minuten"
+                        dropdown_list:
+                          max_height: 140
+                          text_font: font_small
+                        indicator:
+                          text_font: montserrat_16
+
+              - label:
+                  text: "Der Countdown läuft während der Wiedergabe."
+                  text_font: font_small
+                  text_color: 0xAFC8D8
+                  text_align: CENTER
+              - label:
+                  text: "Jede Bedienung setzt ihn zurück."
+                  text_font: font_small
+                  text_color: 0xAFC8D8
+                  text_align: CENTER
+
+    - id: lvgl_page_settings
+      on_load:
+        then:
+          - script.execute: update_content
+          - lambda: lv_group_focus_obj(id(lvgl_obj_page_settings));
+      widgets:
+        - obj:
+            id: lvgl_obj_page_settings
+            group: my_lvgl_group
+            width: 100%
+            height: 100%
+            widgets:
+              - label:
+                  text: !lambda |-
+                    return str_sprintf("EINSTELLUNGEN\n\nPROJ %s\nIDF: %s\nESP: %s",
+                      ESPHOME_PROJECT_VERSION,
+                      esp_get_idf_version(),
+                      ESPHOME_VERSION
+                    );
+                  align: CENTER
+                  text_align: CENTER
+                  text_font: font_large
+
+    - id: lvgl_page_info
+      on_load:
+        then:
+          - script.execute: update_content
+          - lambda: lv_group_focus_obj(id(lvgl_obj_page_info));
+      widgets:
+        - obj:
+            id: lvgl_obj_page_info
+            group: my_lvgl_group
+            x: 0
+            y: ${statusbar_height}
+            width: ${display_width}
+            height: ${display_height - statusbar_height}
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 4
+            scrollable: false
+            layout:
+              type: FLEX
+              flex_flow: COLUMN
+              flex_align_main: CENTER
+              flex_align_cross: CENTER
+              pad_row: 2
+            widgets:
+              - label:
+                  id: lvgl_label_info_time
+                  text: "--:--:--"
+                  width: 100%
+                  text_align: CENTER
+                  text_font: font_huge
+                  text_color: 0xFFFFFF
+              - label:
+                  id: lvgl_label_info_date
+                  text: "Warte auf Zeit"
+                  width: 100%
+                  text_align: CENTER
+                  text_font: font_small
+                  text_color: 0xAFC8D8
+              - obj:
+                  width: 100%
+                  height: 30
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: SPACE_EVENLY
+                    flex_align_cross: CENTER
+                  widgets:
+                    - image:
+                        id: lvgl_img_info_weather
+                        src: img_weather_exceptional
+                        width: 26
+                        height: 26
+                        image_recolor: 0xFFFFFF
+                        image_recolor_opa: COVER
+                    - label:
+                        id: lvgl_label_info_weather
+                        text: "Wetter: --"
+                        width: 58%
+                        text_font: font_small
+                        text_color: 0xFFFFFF
+                        long_mode: SCROLL
+                    - label:
+                        id: lvgl_label_info_temperature
+                        text: "--.- °C"
+                        width: 25%
+                        text_align: RIGHT
+                        text_font: font_small
+                        text_color: 0xFFC66D
+              - obj:
+                  width: 100%
+                  height: 20
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: SPACE_BETWEEN
+                    flex_align_cross: CENTER
+                  widgets:
+                    - label:
+                        id: lvgl_label_info_pressure
+                        text: "Luft -- hPa"
+                        text_font: font_small
+                        text_color: 0xB0B0B0
+                    - label:
+                        id: lvgl_label_info_humidity
+                        text: "Feuchte --%"
+                        text_font: font_small
+                        text_color: 0x6CB7E8
+                    - label:
+                        id: lvgl_label_info_wind
+                        text: "Wind -- km/h"
+                        text_font: font_small
+                        text_color: 0x8CCF9B
+              - obj:
+                  width: 100%
+                  height: 32
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: SPACE_EVENLY
+                    flex_align_cross: CENTER
+                  widgets:
+                    - obj:
+                        width: 48%
+                        height: 100%
+                        bg_opa: TRANSP
+                        border_width: 0
+                        pad_all: 0
+                        scrollable: false
+                        layout:
+                          type: FLEX
+                          flex_flow: ROW
+                          flex_align_main: CENTER
+                          flex_align_cross: CENTER
+                        widgets:
+                          - image:
+                              src: img_sunrise
+                              width: 24
+                              height: 24
+                              image_recolor: 0xFFC66D
+                              image_recolor_opa: COVER
+                          - label:
+                              id: lvgl_label_info_sunrise
+                              text: "Aufgang --:--"
+                              text_font: font_small
+                              text_color: 0xFFC66D
+                    - obj:
+                        width: 48%
+                        height: 100%
+                        bg_opa: TRANSP
+                        border_width: 0
+                        pad_all: 0
+                        scrollable: false
+                        layout:
+                          type: FLEX
+                          flex_flow: ROW
+                          flex_align_main: CENTER
+                          flex_align_cross: CENTER
+                        widgets:
+                          - image:
+                              src: img_sunset
+                              width: 24
+                              height: 24
+                              image_recolor: 0xFF9A72
+                              image_recolor_opa: COVER
+                          - label:
+                              id: lvgl_label_info_sunset
+                              text: "Untergang --:--"
+                              text_font: font_small
+                              text_color: 0xFF9A72
+              - obj:
+                  width: 100%
+                  height: 30
+                  bg_opa: TRANSP
+                  border_width: 0
+                  pad_all: 0
+                  scrollable: false
+                  layout:
+                    type: FLEX
+                    flex_flow: ROW
+                    flex_align_main: CENTER
+                    flex_align_cross: CENTER
+                    pad_column: 6
+                  widgets:
+                    - image:
+                        id: lvgl_img_info_moon
+                        src: img_moon_unknown
+                        width: 26
+                        height: 26
+                        image_recolor: 0xFFFFFF
+                        image_recolor_opa: COVER
+                    - label:
+                        id: lvgl_label_info_moon
+                        text: "Mondphase: Unbekannt"
+                        text_font: font_small
+                        text_color: 0xB0C7E8
+
+    - id: lvgl_page_library
+      on_load:
+        then:
+          - script.execute: update_content
+          - lambda: lv_group_focus_obj(id(lvgl_roller_library).obj);
+      widgets:
+        - obj:
+            id: lvgl_obj_page_library
+            x: 0
+            y: ${statusbar_height}
+            width: ${display_width}
+            height: ${display_height - statusbar_height}
+            bg_opa: TRANSP
+            border_width: 0
+            pad_all: 8
+            scrollable: false
+            widgets:
+              - roller:
+                  id: lvgl_roller_library
+                  x: 3%
+                  y: 0
+                  width: 94%
+                  height: 100%
+                  group: my_lvgl_group
+                  mode: NORMAL
+                  visible_row_count: 5
+                  selected_index: 0
+                  text_font: font_large
+                  text_color: 0xFFFFFF
+                  bg_opa: TRANSP
+                  border_width: 0
+                  clickable: true
+                  options:
+                    - "Hörbücher"
+                    - "Wiedergabelisten"
+                    - "Radiostationen"
+                    - "Interpreten"
+                    - "Alben"
+                    - "Titel"
+                  selected:
+                    bg_color: 0x315A78
+                    bg_opa: COVER
+                    text_color: 0xFFFFFF
+                  on_click:
+                    then:
+                      - script.execute: library_select

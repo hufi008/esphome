@@ -4,64 +4,6 @@
 substitutions:
   statusbar_height: 30
 
-# Sendspin palette drives all visual outputs: LVGL and the LED strip.
-sendspin_palette:
-  id: music_palette
-  sendspin_id: sendspin_hub
-  on_primary:
-    then:
-      - if:
-          condition:
-            switch.is_on: palette_led_enabled
-          then:
-            - light.turn_on:
-                id: onboard_led
-                effect: None
-                red: !lambda return x.r / 255.0f;
-                green: !lambda return x.g / 255.0f;
-                blue: !lambda return x.b / 255.0f;
-                brightness: 25%
-  on_primary_clear:
-    then:
-      - light.turn_off: onboard_led
-  on_background_dark:
-    then:
-      - lvgl.page.update:
-          id: lvgl_page_media
-          bg_color: !lambda |-
-            return lv_color_make(x.r, x.g, x.b);
-  on_background_dark_clear:
-    then:
-      - lvgl.page.update:
-          id: lvgl_page_media
-          bg_color: !lambda |-
-            return lv_color_make(0x30, 0x30, 0x30);
-  on_dark:
-    then:
-      - lvgl.label.update:
-          id: lvgl_label_track_title
-          text_color: !lambda |-
-            return lv_color_make(x.r, x.g, x.b);
-      - lvgl.label.update:
-          id: lvgl_label_track_artist
-          text_color: !lambda |-
-            return lv_color_make(x.r, x.g, x.b);
-      - lvgl.label.update:
-          id: lvgl_label_media_album
-          text_color: !lambda |-
-            return lv_color_make(x.r, x.g, x.b);
-  on_dark_clear:
-    then:
-      - lvgl.label.update:
-          id: lvgl_label_track_title
-          text_color: 0xD0D0D0
-      - lvgl.label.update:
-          id: lvgl_label_track_artist
-          text_color: 0xD0D0D0
-      - lvgl.label.update:
-          id: lvgl_label_media_album
-          text_color: 0xD0D0D0
-
 font:
   - file:
       type: gfonts
@@ -417,7 +359,7 @@ text_sensor:
             text: !lambda return x;
 
   - platform: template
-    id: sleep_timer_display
+    id: sleeptimer_display
     internal: true
     update_interval: never
     lambda: return {};
@@ -438,7 +380,7 @@ sensor:
               return str_sprintf("%.0f:%02.0f", floorf(x / 60000.0f),
                                  fmodf(x / 1000.0f, 60.0f));
         - lvgl.bar.update:
-            id: track_progress_bar
+            id: lvgl_bar_track_progress
             value: !lambda |-
               const float duration = id(track_duration).state;
               if (isnan(x) || isnan(duration) || x < 0 || duration <= 0) return 0;
@@ -454,7 +396,7 @@ sensor:
               return str_sprintf("%.0f:%02.0f", floorf(x / 60000.0f),
                                  fmodf(x / 1000.0f, 60.0f));
         - lvgl.bar.update:
-            id: track_progress_bar
+            id: lvgl_bar_track_progress
             value: !lambda |-
               const float progress = id(track_progress).state;
               if (isnan(x) || isnan(progress) || progress < 0 || x <= 0) return 0;
@@ -581,6 +523,66 @@ switch:
     on_turn_off:
       then:
         - light.turn_off: onboard_led
+
+
+# Sendspin palette drives all visual outputs: LVGL and the LED strip.
+sendspin_palette:
+  id: music_palette
+  sendspin_id: sendspin_hub
+  on_primary:
+    then:
+      - if:
+          condition:
+            switch.is_on: palette_led_enabled
+          then:
+            - light.turn_on:
+                id: onboard_led
+                effect: None
+                red: !lambda return x.r / 255.0f;
+                green: !lambda return x.g / 255.0f;
+                blue: !lambda return x.b / 255.0f;
+                brightness: 25%
+  on_primary_clear:
+    then:
+      - light.turn_off: onboard_led
+  on_background_dark:
+    then:
+      - lvgl.page.update:
+          id: lvgl_page_media
+          bg_color: !lambda |-
+            return lv_color_make(x.r, x.g, x.b);
+  on_background_dark_clear:
+    then:
+      - lvgl.page.update:
+          id: lvgl_page_media
+          bg_color: !lambda |-
+            return lv_color_make(0x30, 0x30, 0x30);
+  on_dark:
+    then:
+      - lvgl.label.update:
+          id: lvgl_label_track_title
+          text_color: !lambda |-
+            return lv_color_make(x.r, x.g, x.b);
+      - lvgl.label.update:
+          id: lvgl_label_track_artist
+          text_color: !lambda |-
+            return lv_color_make(x.r, x.g, x.b);
+      - lvgl.label.update:
+          id: lvgl_label_media_album
+          text_color: !lambda |-
+            return lv_color_make(x.r, x.g, x.b);
+  on_dark_clear:
+    then:
+      - lvgl.label.update:
+          id: lvgl_label_track_title
+          text_color: 0xD0D0D0
+      - lvgl.label.update:
+          id: lvgl_label_track_artist
+          text_color: 0xD0D0D0
+      - lvgl.label.update:
+          id: lvgl_label_media_album
+          text_color: 0xD0D0D0
+
 
 lvgl:
   id: my_lvgl
@@ -1115,7 +1117,7 @@ lvgl:
                               text_font: font_small
                               text_color: 0xAFC8D8
                     - bar:
-                        id: track_progress_bar
+                        id: lvgl_bar_track_progress
                         width: 100%
                         height: 3
                         min_value: 0

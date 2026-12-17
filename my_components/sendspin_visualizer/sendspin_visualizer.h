@@ -15,7 +15,6 @@ class SendspinVisualizer final : public sendspin_::SendspinChild,
                                  public sendspin::VisualizerRoleListener {
  public:
   void setup() override;
-  void loop() override;
   void dump_config() override;
 
   void on_visualizer_stream_started(const sendspin::VisualizerStream &stream) override;
@@ -30,14 +29,6 @@ class SendspinVisualizer final : public sendspin_::SendspinChild,
   void on_peak(int64_t client_timestamp, uint8_t strength) override;
 
  protected:
-  uint32_t last_log_ms_{0};
-
-  std::atomic<uint32_t> spectrum_count_{0};
-  std::atomic<uint32_t> peak_count_{0};
-  std::atomic<uint32_t> beat_count_{0};
-  std::atomic<uint32_t> f_peak_count_{0};
-  std::atomic<uint32_t> loudness_count_{0};
-
   std::atomic<uint8_t> last_peak_{0};
   std::atomic<bool> last_beat_{false};
   std::atomic<uint16_t> last_frequency_hz_{0};

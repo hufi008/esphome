@@ -664,7 +664,7 @@ lvgl:
                         text_color: 0xAFC8D8
                     - label:
                         id: lvgl_label_volume
-                        text: "VOL --%"
+                        text: "VOL 100%"
                         text_font: font_small
                         text_color: 0xFFFFFF
 
@@ -802,6 +802,16 @@ lvgl:
           - lvgl.label.update:
               id: lvgl_label_status_title
               text: "HELLIGKEIT"
+          - lvgl.label.update:
+              id: lvgl_label_brightness_mode
+              text: !lambda |-
+                return id(backlight_auto).state
+                    ? std::string("Automatik")
+                    : std::string("Manuell");
+          - lvgl.label.update:
+              id: lvgl_label_brightness_value
+              text: !lambda |-
+                return str_sprintf("Display: %.0f%%", id(backlight_man).state * 5.0f);
           - lambda: lv_group_focus_obj(id(lvgl_slider_backlight));
       on_key:
         then:

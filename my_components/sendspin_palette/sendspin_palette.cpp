@@ -16,13 +16,10 @@ static std::optional<Color> to_esphome_color(const std::optional<sendspin::RgbCo
 }
 
 void SendspinPalette::setup() {
-  this->parent_->add_color_update_callback(
+  this->parent_->add_color_callback(
       [this](const sendspin::ServerColorStateObject &palette) {
         this->update_palette_(palette);
       });
-  this->parent_->add_color_clear_callback([this]() {
-    this->clear_palette_();
-  });
 }
 
 void SendspinPalette::update_palette_(const sendspin::ServerColorStateObject &palette) {
@@ -53,17 +50,15 @@ void SendspinPalette::update_palette_(const sendspin::ServerColorStateObject &pa
     this->on_light_callbacks_.call(this->on_light_.value());
   }
 
-  this->palette_callbacks_.call();
-}
+  const bool palette_is_empty =
+      !this->primary_.has_value() && !this->accent_.has_value() &&
+      !this->background_dark_.has_value() && !this->background_light_.has_value() &&
+      !this->on_dark_.has_value() && !this->on_light_.has_value();
+  if (palette_is_empty) {
+    this->clear_callbacks_.call();
+  }
 
-void SendspinPalette::clear_palette_() {
-  this->primary_.reset();
-  this->accent_.reset();
-  this->background_dark_.reset();
-  this->background_light_.reset();
-  this->on_dark_.reset();
-  this->on_light_.reset();
-  this->clear_callbacks_.call();
+  this->palette_callbacks_.call();
 }
 
 void SendspinPalette::dump_config() {

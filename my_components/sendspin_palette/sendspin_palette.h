@@ -53,7 +53,6 @@ class SendspinPalette : public SendspinChild {
 
  protected:
   void update_palette_(const sendspin::ServerColorStateObject &palette);
-  void clear_palette_();
 
   std::optional<Color> primary_;
   std::optional<Color> accent_;

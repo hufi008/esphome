@@ -4,7 +4,7 @@
 esphome:
   project:
     name: "hufi.musicbox"
-    version: "0.1.148"
+    version: "0.1.149"
   on_boot:
     - priority: -100
       then:
@@ -373,6 +373,47 @@ script:
                 }
 
                 id(backlight_pwm).set_level(brightness);
+
+ota:
+  - id: !extend ota_esphome
+    on_begin:
+      then:
+        - lvgl.widget.show: lvgl_obj_ota
+        - lvgl.label.update:
+            id: lvgl_label_ota_progress
+            text: "Firmware wird übertragen …"
+        - lvgl.bar.update:
+            id: lvgl_bar_ota_progress
+            value: 0
+        - lambda: id(my_lvgl).loop();
+    on_progress:
+      then:
+        - lvgl.bar.update:
+            id: lvgl_bar_ota_progress
+            value: !lambda return x;
+        - lvgl.label.update:
+            id: lvgl_label_ota_progress
+            text:
+              format: "Firmware wird übertragen: %.0f%%"
+              args: ["x"]
+        - lambda: id(my_lvgl).loop();
+    on_end:
+      then:
+        - lvgl.bar.update:
+            id: lvgl_bar_ota_progress
+            value: 100
+        - lvgl.label.update:
+            id: lvgl_label_ota_progress
+            text: "Update abgeschlossen – Neustart …"
+        - lambda: id(my_lvgl).loop();
+    on_error:
+      then:
+        - lvgl.label.update:
+            id: lvgl_label_ota_progress
+            text:
+              format: "Update fehlgeschlagen (Fehler %u)"
+              args: ["x"]
+        - lambda: id(my_lvgl).loop();
 
 wifi:
   on_connect:

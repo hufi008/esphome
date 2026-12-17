@@ -35,20 +35,38 @@ class SendspinPalette : public Component, public Parented<SendspinHub> {
   void add_on_primary_callback(std::function<void(const Color &)> &&callback) {
     this->primary_callbacks_.add(std::move(callback));
   }
+  void add_on_primary_clear_callback(std::function<void()> &&callback) {
+    this->primary_clear_callbacks_.add(std::move(callback));
+  }
   void add_on_accent_callback(std::function<void(const Color &)> &&callback) {
     this->accent_callbacks_.add(std::move(callback));
+  }
+  void add_on_accent_clear_callback(std::function<void()> &&callback) {
+    this->accent_clear_callbacks_.add(std::move(callback));
   }
   void add_on_background_dark_callback(std::function<void(const Color &)> &&callback) {
     this->background_dark_callbacks_.add(std::move(callback));
   }
+  void add_on_background_dark_clear_callback(std::function<void()> &&callback) {
+    this->background_dark_clear_callbacks_.add(std::move(callback));
+  }
   void add_on_background_light_callback(std::function<void(const Color &)> &&callback) {
     this->background_light_callbacks_.add(std::move(callback));
+  }
+  void add_on_background_light_clear_callback(std::function<void()> &&callback) {
+    this->background_light_clear_callbacks_.add(std::move(callback));
   }
   void add_on_dark_callback(std::function<void(const Color &)> &&callback) {
     this->on_dark_callbacks_.add(std::move(callback));
   }
+  void add_on_dark_clear_callback(std::function<void()> &&callback) {
+    this->on_dark_clear_callbacks_.add(std::move(callback));
+  }
   void add_on_light_callback(std::function<void(const Color &)> &&callback) {
     this->on_light_callbacks_.add(std::move(callback));
+  }
+  void add_on_light_clear_callback(std::function<void()> &&callback) {
+    this->on_light_clear_callbacks_.add(std::move(callback));
   }
 
  protected:
@@ -64,11 +82,17 @@ class SendspinPalette : public Component, public Parented<SendspinHub> {
   CallbackManager<void()> palette_callbacks_;
   CallbackManager<void()> clear_callbacks_;
   CallbackManager<void(const Color &)> primary_callbacks_;
+  CallbackManager<void()> primary_clear_callbacks_;
   CallbackManager<void(const Color &)> accent_callbacks_;
+  CallbackManager<void()> accent_clear_callbacks_;
   CallbackManager<void(const Color &)> background_dark_callbacks_;
+  CallbackManager<void()> background_dark_clear_callbacks_;
   CallbackManager<void(const Color &)> background_light_callbacks_;
+  CallbackManager<void()> background_light_clear_callbacks_;
   CallbackManager<void(const Color &)> on_dark_callbacks_;
+  CallbackManager<void()> on_dark_clear_callbacks_;
   CallbackManager<void(const Color &)> on_light_callbacks_;
+  CallbackManager<void()> on_light_clear_callbacks_;
 };
 
 }  // namespace esphome::sendspin_

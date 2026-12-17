@@ -65,6 +65,7 @@ external_components:
 
 packages:
   base: !include ../common/base-s3_devkitc_1.yaml
+  onboard_led: !include ../common/LedStripOnboard.yaml
   display: !include ../common/ILI9341_FT6336U.yaml
   illuminance: !include ../common/bh1750.yaml
   hardware: !include ../musicbox/hardware.yaml

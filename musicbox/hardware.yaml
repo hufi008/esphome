@@ -179,7 +179,7 @@ sendspin:
   model: "MusicBox"
 
 sendspin_visualizer:
-  id: sendspin_visualizer
+  id: my_sendspin_visualizer
   sendspin_id: sendspin_hub
   rate_max: 1
   n_disp_bins: 8

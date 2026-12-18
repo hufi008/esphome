@@ -1,0 +1,104 @@
+# Isolated native Sendspin player + PEAK visualizer test.
+
+esphome:
+  name: esphome-web-bd4978
+  friendly_name: "Sendspin Visualizer Test"
+  min_version: 2026.12.0
+  project:
+    name: "hufi.sendspin-visualizer-test"
+    version: "0.1.0"
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 16MB
+  cpu_frequency: 240MHz
+  flash_mode: dio
+  partitions: ../common/partitions_16MB.csv
+  framework:
+    type: esp-idf
+    version: 5.5.5
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+  level: DEBUG
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: NONE
+  output_power: 19.5dBm
+  ap:
+    ssid: "Sendspin Visualizer Test Fallback"
+    password: !secret wifi_ap_password
+
+captive_portal:
+
+external_components:
+  - source:
+      type: local
+      path: ../my_components
+    components: [sendspin_visualizer]
+
+i2s_audio:
+  - id: i2s_out
+    i2s_lrclk_pin: GPIO41
+    i2s_bclk_pin: GPIO40
+
+speaker:
+  - platform: i2s_audio
+    id: test_speaker
+    dac_type: external
+    i2s_dout_pin: GPIO39
+    i2s_audio_id: i2s_out
+    sample_rate: 48000
+    channel: stereo
+    timeout: never
+    buffer_duration: 500ms
+
+sendspin:
+  id: sendspin_hub
+  task_stack_in_psram: true
+  manufacturer: "HUFI"
+  model: "Sendspin Visualizer Test"
+
+sendspin_visualizer:
+  id: test_visualizer
+  sendspin_id: sendspin_hub
+  buffer_capacity: 1024
+
+media_source:
+  - platform: sendspin
+    id: sendspin_media_source
+    task_stack_in_psram: true
+    buffer_size: 262144
+    decode_memory: internal
+
+media_player:
+  - platform: sendspin
+    id: sendspin_player
+    name: "Sendspin Visualizer Test Group"
+
+  - platform: speaker_source
+    id: audio_player
+    name: "Sendspin Visualizer Test Audio"
+    disabled_by_default: true
+    volume_initial: 100%
+    media_pipeline:
+      speaker: test_speaker
+      sources:
+        - sendspin_media_source
+      format: FLAC
+      sample_rate: 48000
+      num_channels: 2

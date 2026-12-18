@@ -474,6 +474,7 @@ sensor:
 media_player:
   - id: !extend sendspin_player
     on_state:
+      - lambda: id(button_request_toggle_ack) = true;
       - lvgl.image.update:
           id: lvgl_img_play_pause
           src: !lambda |-
@@ -971,7 +972,7 @@ lvgl:
               condition:
                 lambda: return lv_event_get_key(event) == LV_KEY_ENTER;
               then:
-                - media_player.toggle: sendspin_player
+                - script.execute: button_request_toggle
           - if:
               condition:
                 lambda: return lv_event_get_key(event) == LV_KEY_RIGHT;
@@ -1209,7 +1210,7 @@ lvgl:
                         click_focusable: false
                         on_click:
                           then:
-                            - media_player.toggle: sendspin_player
+                            - script.execute: button_request_toggle
                         widgets:
                           - image:
                               id: lvgl_img_play_pause

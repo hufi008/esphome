@@ -67,7 +67,7 @@ async def to_code(config: ConfigType) -> None:
     stream = cg.StructInitializer(
         VisualizerStreamConfig,
         ("types", [VisualizerDataType.PEAK]),
-        ("rate_max", 1),
+        ("rate_max", 20),
     )
     role_config = cg.new_variable(
         cg.unique_global_id("visualizer_config", VisualizerRoleConfig),

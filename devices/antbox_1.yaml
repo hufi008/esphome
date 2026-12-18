@@ -53,6 +53,10 @@ substitutions:
 
 esphome:
 
+esp32:
+  framework:
+    version: 5.5.5
+
 wifi:
   power_save_mode: NONE
   output_power: 19.5dBm

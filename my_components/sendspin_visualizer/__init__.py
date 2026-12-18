@@ -4,6 +4,7 @@ import esphome.config_validation as cv
 from esphome.components.sendspin import (
     CONF_SENDSPIN_ID,
     SendspinHub,
+    request_visualizer_support,
     sendspin_library_ns,
 )
 from esphome.const import CONF_ID
@@ -32,7 +33,13 @@ VisualizerSupportObject = sendspin_library_ns.struct("VisualizerSupportObject")
 VisualizerStreamConfig = sendspin_library_ns.struct("VisualizerStreamConfig")
 
 
-CONFIG_SCHEMA = cv.Schema(
+def _request_roles(config: ConfigType) -> ConfigType:
+    request_visualizer_support()
+    return config
+
+
+CONFIG_SCHEMA = cv.All(
+    cv.Schema(
         {
             cv.GenerateID(): cv.declare_id(SendspinVisualizer),
             cv.GenerateID(CONF_SENDSPIN_ID): cv.use_id(SendspinHub),
@@ -40,7 +47,9 @@ CONFIG_SCHEMA = cv.Schema(
                 min=1024, max=65535
             ),
         }
-).extend(cv.COMPONENT_SCHEMA)
+    ).extend(cv.COMPONENT_SCHEMA),
+    _request_roles,
+)
 
 
 async def to_code(config: ConfigType) -> None:

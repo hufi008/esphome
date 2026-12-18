@@ -5,7 +5,7 @@ esphome:
   min_version: 2026.12.0
   project:
     name: "hufi.musicbox"
-    version: "0.3.1"
+    version: "0.3.2"
   on_boot:
     - priority: -100
       then:
@@ -124,7 +124,6 @@ script:
           condition:
             lambda: return id(button_request_toggle_ack);
           timeout: 2s
-          continue_on_timeout: true
       - if:
           condition:
             lambda: return id(button_request_toggle_ack);

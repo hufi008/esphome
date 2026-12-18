@@ -5,7 +5,7 @@ esphome:
   min_version: 2026.12.0
   project:
     name: "hufi.musicbox"
-    version: "0.2.28"
+    version: "0.2.29"
   on_boot:
     - priority: -100
       then:

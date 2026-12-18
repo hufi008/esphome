@@ -31,6 +31,7 @@ SendspinVisualizer = visualizer_ns.class_(
 VisualizerRoleConfig = sendspin_library_ns.struct("VisualizerRoleConfig")
 VisualizerSupportObject = sendspin_library_ns.struct("VisualizerSupportObject")
 VisualizerStreamConfig = sendspin_library_ns.struct("VisualizerStreamConfig")
+VisualizerDataType = sendspin_library_ns.enum("VisualizerDataType", is_class=True)
 
 
 def _request_roles(config: ConfigType) -> ConfigType:
@@ -66,6 +67,7 @@ async def to_code(config: ConfigType) -> None:
     # An empty types list registers the role without requesting visualization data.
     stream = cg.StructInitializer(
         VisualizerStreamConfig,
+        ("types", [VisualizerDataType.PEAK]),
         ("rate_max", 1),
     )
     role_config = cg.new_variable(

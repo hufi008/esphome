@@ -67,7 +67,7 @@ script:
                             floorf(duration_seconds / 60.0f),
                             fmodf(duration_seconds, 60.0f)));
           }
-          ESP_LOGD("sleep_timer", "start: duration=%u seconds",
+          ESP_LOGD("sleep_timer", "start: duration=%lu seconds",
                    duration_seconds);
       - if:
           condition:

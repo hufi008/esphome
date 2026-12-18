@@ -5,7 +5,7 @@ esphome:
   min_version: 2026.12.0
   project:
     name: "hufi.musicbox"
-    version: "0.3.3"
+    version: "0.3.4"
   on_boot:
     - priority: -100
       then:
@@ -283,19 +283,45 @@ wifi:
 api:
   on_client_connected:
     then:
+      - logger.log:
+          level: INFO
+          format: "API client connected: %s (%s)"
+          args: ["client_info.c_str()", "client_address.c_str()"]
       - if:
           condition:
             lambda: return client_info.starts_with("Home Assistant");
           then:
+            - logger.log:
+                level: INFO
+                format: "Home Assistant client detected: %s"
+                args: ["client_info.c_str()"]
             - lvgl.widget.show: lvgl_img_status_api
+          else:
+            - logger.log:
+                level: INFO
+                format: "API client is not Home Assistant: %s"
+                args: ["client_info.c_str()"]
       - script.execute: update_symbols
   on_client_disconnected:
     then:
+      - logger.log:
+          level: INFO
+          format: "API client disconnected: %s (%s)"
+          args: ["client_info.c_str()", "client_address.c_str()"]
       - if:
           condition:
             lambda: return client_info.starts_with("Home Assistant");
           then:
+            - logger.log:
+                level: INFO
+                format: "Home Assistant client disconnected: %s"
+                args: ["client_info.c_str()"]
             - lvgl.widget.hide: lvgl_img_status_api
+          else:
+            - logger.log:
+                level: INFO
+                format: "Disconnected API client is not Home Assistant: %s"
+                args: ["client_info.c_str()"]
       - script.execute: update_symbols
 
 media_player:

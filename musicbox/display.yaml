@@ -749,6 +749,7 @@ lvgl:
                 src: img_status_ma
                 width: 24
                 height: 24
+                hidden: true
                 align: RIGHT_MID
                 border_width: 0
                 image_recolor: 0xFFFFFF
@@ -760,6 +761,7 @@ lvgl:
                 src: img_status_sendspin
                 width: 24
                 height: 24
+                hidden: true
                 align: RIGHT_MID
                 border_width: 0
                 image_recolor: 0xFFFFFF

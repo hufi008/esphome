@@ -474,7 +474,6 @@ sensor:
 media_player:
   - id: !extend sendspin_player
     on_state:
-      - lambda: id(button_request_toggle_ack) = true;
       - lvgl.image.update:
           id: lvgl_img_play_pause
           src: !lambda |-

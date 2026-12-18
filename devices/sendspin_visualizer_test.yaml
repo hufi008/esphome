@@ -31,8 +31,10 @@ api:
     key: !secret api_encryption_key
 
 ota:
-  - platform: esphome
-    password: !secret ota_password
+  - id: ota_esphome
+    platform: esphome
+    allow_partition_access: true
+    encryption:
 
 wifi:
   ssid: !secret wifi_ssid

@@ -4,7 +4,6 @@ import esphome.config_validation as cv
 from esphome.components.sendspin import (
     CONF_SENDSPIN_ID,
     SendspinHub,
-    request_visualizer_support,
     sendspin_library_ns,
 )
 from esphome.const import CONF_ID
@@ -31,16 +30,9 @@ SendspinVisualizer = visualizer_ns.class_(
 VisualizerRoleConfig = sendspin_library_ns.struct("VisualizerRoleConfig")
 VisualizerSupportObject = sendspin_library_ns.struct("VisualizerSupportObject")
 VisualizerStreamConfig = sendspin_library_ns.struct("VisualizerStreamConfig")
-VisualizerDataType = sendspin_library_ns.enum("VisualizerDataType", is_class=True)
 
 
-def _request_roles(config: ConfigType) -> ConfigType:
-    request_visualizer_support()
-    return config
-
-
-CONFIG_SCHEMA = cv.All(
-    cv.Schema(
+CONFIG_SCHEMA = cv.Schema(
         {
             cv.GenerateID(): cv.declare_id(SendspinVisualizer),
             cv.GenerateID(CONF_SENDSPIN_ID): cv.use_id(SendspinHub),
@@ -48,9 +40,7 @@ CONFIG_SCHEMA = cv.All(
                 min=1024, max=65535
             ),
         }
-    ).extend(cv.COMPONENT_SCHEMA),
-    _request_roles,
-)
+).extend(cv.COMPONENT_SCHEMA)
 
 
 async def to_code(config: ConfigType) -> None:
@@ -64,10 +54,10 @@ async def to_code(config: ConfigType) -> None:
         VisualizerSupportObject,
         ("buffer_capacity", config[CONF_BUFFER_CAPACITY]),
     )
-    # An empty types list registers the role without requesting visualization data.
+    # Keep the role registered, but do not request visualization data.
     stream = cg.StructInitializer(
         VisualizerStreamConfig,
-        ("types", [VisualizerDataType.F_PEAK]),
+        ("types", []),
         ("rate_max", 1),
     )
     role_config = cg.new_variable(

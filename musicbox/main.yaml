@@ -5,12 +5,13 @@ esphome:
   min_version: 2026.12.0
   project:
     name: "hufi.musicbox"
-    version: "0.3.0"
+    version: "0.3.6"
   on_boot:
     - priority: -100
       then:
         - light.turn_off: onboard_led
         - lambda: id(backlight_pwm).set_level(0.0f);
+        - lvgl.widget.hide: lvgl_img_status_api
         - lvgl.page.show: lvgl_page_boot
         - lambda: id(backlight_pwm).set_level(1.0f);
         - delay: 5000ms
@@ -29,6 +30,10 @@ globals:
     type: uint32_t
     restore_value: no
     initial_value: "0"
+  - id: button_request_toggle_previous_state
+    type: media_player::MediaPlayerState
+    restore_value: no
+    initial_value: media_player::MEDIA_PLAYER_STATE_NONE
 
 gesture_rotary:
   id: my_gesture_rotary
@@ -107,13 +112,43 @@ script:
                   - switch.turn_off: power_switch
           
 
+  - id: button_request_toggle
+    mode: restart
+    then:
+      - lambda: id(button_request_toggle_previous_state) = id(sendspin_player).state;
+      - lvgl.image.update:
+          id: lvgl_img_play_pause
+          image_recolor: 0xFFC66D
+          image_recolor_opa: COVER
+      - media_player.toggle: sendspin_player
+      - wait_until:
+          condition:
+            lambda: return id(sendspin_player).state != id(button_request_toggle_previous_state);
+          timeout: 2s
+      - if:
+          condition:
+            lambda: return id(sendspin_player).state != id(button_request_toggle_previous_state);
+          then:
+            - lvgl.image.update:
+                id: lvgl_img_play_pause
+                image_recolor: 0xFFFFFF
+                image_recolor_opa: COVER
+      - if:
+          condition:
+            lambda: return id(sendspin_player).state == id(button_request_toggle_previous_state);
+          then:
+            - lvgl.image.update:
+                id: lvgl_img_play_pause
+                image_recolor: 0xFF4040
+                image_recolor_opa: COVER
+
   - id: update_symbols
     then:
       - lvgl.image.update:
           id: lvgl_img_status_wifi
           src: !lambda |-
             const float rssi = id(wifi_signal_id).state;
-            int level = isnan(rssi) ? 1 : floorf((rssi + 55.0f) / 5.0f) + 1;
+            int level = isnan(rssi) ? 1 : floorf((rssi + 60.0f) / 5.0f) + 1;
             level = clamp(level, 1, 4);
             return id(custom_wifi_image)[level];
       - if:
@@ -126,16 +161,6 @@ script:
             lambda: return !id(wifi_id).is_connected();
           then:
             - lvgl.widget.hide: lvgl_img_status_wifi
-      - if:
-          condition:
-            lambda: return id(api_id).is_connected();
-          then:
-            - lvgl.widget.show: lvgl_img_status_api
-      - if:
-          condition:
-            lambda: return !id(api_id).is_connected();
-          then:
-            - lvgl.widget.hide: lvgl_img_status_api
       - if:
           condition:
             media_player.is_muted: audio_player
@@ -258,9 +283,45 @@ wifi:
 api:
   on_client_connected:
     then:
+      - logger.log:
+          level: INFO
+          format: "API client connected: %s (%s)"
+          args: ["client_info.c_str()", "client_address.c_str()"]
+      - if:
+          condition:
+            lambda: return client_info.starts_with("Home Assistant");
+          then:
+            - logger.log:
+                level: INFO
+                format: "Home Assistant client detected: %s"
+                args: ["client_info.c_str()"]
+            - lvgl.widget.show: lvgl_img_status_api
+          else:
+            - logger.log:
+                level: INFO
+                format: "API client is not Home Assistant: %s"
+                args: ["client_info.c_str()"]
       - script.execute: update_symbols
   on_client_disconnected:
     then:
+      - logger.log:
+          level: INFO
+          format: "API client disconnected: %s (%s)"
+          args: ["client_info.c_str()", "client_address.c_str()"]
+      - if:
+          condition:
+            lambda: return client_info.starts_with("Home Assistant");
+          then:
+            - logger.log:
+                level: INFO
+                format: "Home Assistant client disconnected: %s"
+                args: ["client_info.c_str()"]
+            - lvgl.widget.hide: lvgl_img_status_api
+          else:
+            - logger.log:
+                level: INFO
+                format: "Disconnected API client is not Home Assistant: %s"
+                args: ["client_info.c_str()"]
       - script.execute: update_symbols
 
 media_player:

@@ -9,19 +9,13 @@
 namespace esphome {
 namespace my_moon {
 
-const std::string MOON_KEYS[] = {
-  "unknown",
-  "new_moon", "waxing_crescent", "first_quarter", "waxing_gibbous",
-  "full_moon", "waning_gibbous", "last_quarter", "waning_crescent"
-};
-
 class MoonSensor : public text_sensor::TextSensor, public PollingComponent {
  public:
   void set_time(time::RealTimeClock *time) { this->time_ = time; }
 
   void update() override {
     if (this->time_ == nullptr || !this->time_->now().is_valid()) {
-      this->publish_state(MOON_KEYS[0]);
+      this->publish_state("0");
       return;
     }
 
@@ -30,7 +24,7 @@ class MoonSensor : public text_sensor::TextSensor, public PollingComponent {
     const double lunar_cycle = 2551442.87232;
 
     if (now_ts < new_moon_ref) {
-      this->publish_state(MOON_KEYS[0]);
+      this->publish_state("0");
       return;
     }
 
@@ -40,7 +34,7 @@ class MoonSensor : public text_sensor::TextSensor, public PollingComponent {
     static const double phase_limits[8] = {
       0.03, 0.22, 0.28, 0.47, 0.53, 0.72, 0.78, 0.97
     };
-    int phase_idx = 1;
+    int phase_idx = 8;
     for (int i = 0; i < 8; i++) {
       if (cycle_position < phase_limits[i]) {
         phase_idx = i + 1;
@@ -48,7 +42,7 @@ class MoonSensor : public text_sensor::TextSensor, public PollingComponent {
       }
     }
 
-    this->publish_state(MOON_KEYS[phase_idx]);
+    this->publish_state(std::to_string(phase_idx));
   }
 
  protected:

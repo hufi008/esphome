@@ -5,7 +5,7 @@ esphome:
   min_version: 2026.12.0
   project:
     name: "hufi.musicbox"
-    version: "0.3.2"
+    version: "0.3.3"
   on_boot:
     - priority: -100
       then:
@@ -15,6 +15,7 @@ esphome:
         - lambda: id(backlight_pwm).set_level(1.0f);
         - delay: 5000ms
         - switch.turn_on: power_switch
+        - lvgl.widget.hide: lvgl_img_status_api
         - script.execute: update_symbols
         - script.execute:
             id: library_set_path
@@ -162,16 +163,6 @@ script:
             - lvgl.widget.hide: lvgl_img_status_wifi
       - if:
           condition:
-            lambda: return id(api_id).is_connected();
-          then:
-            - lvgl.widget.show: lvgl_img_status_api
-      - if:
-          condition:
-            lambda: return !id(api_id).is_connected();
-          then:
-            - lvgl.widget.hide: lvgl_img_status_api
-      - if:
-          condition:
             media_player.is_muted: audio_player
           then:
             - lvgl.image.update:
@@ -292,9 +283,19 @@ wifi:
 api:
   on_client_connected:
     then:
+      - if:
+          condition:
+            lambda: return client_info.starts_with("Home Assistant");
+          then:
+            - lvgl.widget.show: lvgl_img_status_api
       - script.execute: update_symbols
   on_client_disconnected:
     then:
+      - if:
+          condition:
+            lambda: return client_info.starts_with("Home Assistant");
+          then:
+            - lvgl.widget.hide: lvgl_img_status_api
       - script.execute: update_symbols
 
 media_player:

@@ -41,9 +41,6 @@ wifi:
   password: !secret wifi_password
   power_save_mode: NONE
   output_power: 19.5dBm
-  ap:
-    ssid: "Sendspin Visualizer Test Fallback"
-    password: !secret wifi_ap_password
 
 captive_portal:
 

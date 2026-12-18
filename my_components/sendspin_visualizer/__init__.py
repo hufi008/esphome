@@ -21,6 +21,7 @@ SendspinChild = sendspin_ns.class_(
 )
 visualizer_ns = cg.esphome_ns.namespace("sendspin_visualizer")
 VisualizerRoleListener = sendspin_library_ns.class_("VisualizerRoleListener")
+VisualizerDataType = sendspin_library_ns.enum("VisualizerDataType", is_class=True)
 
 SendspinVisualizer = visualizer_ns.class_(
     "SendspinVisualizer",
@@ -66,7 +67,7 @@ async def to_code(config: ConfigType) -> None:
     # Keep the role registered, but do not request visualization data.
     stream = cg.StructInitializer(
         VisualizerStreamConfig,
-        ("types", []),
+        ("types", [VisualizerDataType.PEAK]),
         ("rate_max", 1),
     )
     role_config = cg.new_variable(

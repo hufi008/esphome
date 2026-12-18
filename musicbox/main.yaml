@@ -5,17 +5,17 @@ esphome:
   min_version: 2026.12.0
   project:
     name: "hufi.musicbox"
-    version: "0.3.5"
+    version: "0.3.6"
   on_boot:
     - priority: -100
       then:
         - light.turn_off: onboard_led
         - lambda: id(backlight_pwm).set_level(0.0f);
+        - lvgl.widget.hide: lvgl_img_status_api
         - lvgl.page.show: lvgl_page_boot
         - lambda: id(backlight_pwm).set_level(1.0f);
         - delay: 5000ms
         - switch.turn_on: power_switch
-        - lvgl.widget.hide: lvgl_img_status_api
         - script.execute: update_symbols
         - script.execute:
             id: library_set_path
@@ -148,7 +148,7 @@ script:
           id: lvgl_img_status_wifi
           src: !lambda |-
             const float rssi = id(wifi_signal_id).state;
-            int level = isnan(rssi) ? 1 : floorf((rssi + 55.0f) / 5.0f) + 1;
+            int level = isnan(rssi) ? 1 : floorf((rssi + 60.0f) / 5.0f) + 1;
             level = clamp(level, 1, 4);
             return id(custom_wifi_image)[level];
       - if:

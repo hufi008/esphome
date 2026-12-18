@@ -67,7 +67,7 @@ async def to_code(config: ConfigType) -> None:
     # An empty types list registers the role without requesting visualization data.
     stream = cg.StructInitializer(
         VisualizerStreamConfig,
-        ("types", [VisualizerDataType.PEAK]),
+        ("types", [VisualizerDataType.F_PEAK]),
         ("rate_max", 1),
     )
     role_config = cg.new_variable(

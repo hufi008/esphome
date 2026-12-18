@@ -5,7 +5,7 @@ esphome:
   min_version: 2026.12.0
   project:
     name: "hufi.musicbox"
-    version: "0.3.0"
+    version: "0.3.1"
   on_boot:
     - priority: -100
       then:
@@ -29,6 +29,10 @@ globals:
     type: uint32_t
     restore_value: no
     initial_value: "0"
+  - id: button_request_toggle_ack
+    type: bool
+    restore_value: no
+    initial_value: "false"
 
 gesture_rotary:
   id: my_gesture_rotary
@@ -106,6 +110,37 @@ script:
                 then:
                   - switch.turn_off: power_switch
           
+
+  - id: button_request_toggle
+    mode: restart
+    then:
+      - lambda: id(button_request_toggle_ack) = false;
+      - lvgl.image.update:
+          id: lvgl_img_play_pause
+          image_recolor: 0xFFC66D
+          image_recolor_opa: COVER
+      - media_player.toggle: sendspin_player
+      - wait_until:
+          condition:
+            lambda: return id(button_request_toggle_ack);
+          timeout: 2s
+          continue_on_timeout: true
+      - if:
+          condition:
+            lambda: return id(button_request_toggle_ack);
+          then:
+            - lvgl.image.update:
+                id: lvgl_img_play_pause
+                image_recolor: 0xFFFFFF
+                image_recolor_opa: COVER
+      - if:
+          condition:
+            lambda: return !id(button_request_toggle_ack);
+          then:
+            - lvgl.image.update:
+                id: lvgl_img_play_pause
+                image_recolor: 0xFF4040
+                image_recolor_opa: COVER
 
   - id: update_symbols
     then:

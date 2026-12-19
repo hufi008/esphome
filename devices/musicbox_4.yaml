@@ -82,7 +82,7 @@ external_components:
   - source:
       type: local
       path: ../my_components
-    components: [gesture_rotary]
+    components: [gesture_rotary, my_moon, sendspin_palette]
 
 packages:
   # Holt die Grundfunktionen (WLAN, API, etc.)

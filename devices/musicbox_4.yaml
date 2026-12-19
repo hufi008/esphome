@@ -60,7 +60,7 @@ logger:
   logs:
     xpt2046: DEBUG
     esp-idf.httpd: ERROR
-    sendspin.player: ERROR    
+    sendspin.player: ERROR
 
 sensor:
   - platform: htu21d
@@ -92,4 +92,6 @@ packages:
   sound: !include ../common/MediaPlayerSendspin.yaml
   light: !include ../common/LedStripOnboard.yaml
   hardware: !include ../musicbox/hardware.yaml
+  library: !include ../musicbox/library.yaml
+  display_ui: !include ../musicbox/display.yaml
   functions: !include ../musicbox/main.yaml

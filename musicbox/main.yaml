@@ -5,7 +5,7 @@ esphome:
   min_version: 2026.12.0
   project:
     name: "hufi.musicbox"
-    version: "0.4.0"
+    version: "0.4.1"
   on_boot:
     - priority: -100
       then:
@@ -71,9 +71,9 @@ script:
                 str_sprintf("Sleep: %.0f:%02.0f",
                             floorf(duration_seconds / 60.0f),
                             fmodf(duration_seconds, 60.0f)));
+            ESP_LOGD("sleep_timer", "start: duration=%u seconds",
+                    duration_seconds);
           }
-          ESP_LOGD("sleep_timer", "start: duration=%u seconds",
-                   duration_seconds);
       - if:
           condition:
             lambda: |-

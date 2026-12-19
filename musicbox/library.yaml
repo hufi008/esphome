@@ -72,7 +72,6 @@ script:
       - homeassistant.action:
           action: music_assistant.get_library
           data:
-            favorite: "true"
             order_by: "sort_name"
             limit: "25"
           data_template:

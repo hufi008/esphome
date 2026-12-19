@@ -1643,6 +1643,7 @@ lvgl:
                   group: my_lvgl_group
                   mode: NORMAL
                   visible_row_count: 5
+                  scrollbar_mode: "ON"
                   selected_index: 0
                   text_font: font_large
                   text_color: 0xFFFFFF

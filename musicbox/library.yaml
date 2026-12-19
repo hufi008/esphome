@@ -6,6 +6,10 @@ globals:
     type: std::string
     restore_value: no
     initial_value: '""'
+  - id: current_library_root_index
+    type: uint16_t
+    restore_value: no
+    initial_value: "0"
   - id: current_library_names
     type: std::vector<std::string>
     restore_value: no
@@ -73,7 +77,7 @@ script:
           action: music_assistant.get_library
           data:
             order_by: "sort_name"
-            limit: "25"
+            limit: "500"
           data_template:
             config_entry_id: "{{ config_entry_id('${media_player_entity_id}') }}"
             media_type: "{{ my_media_type }}"
@@ -135,6 +139,9 @@ script:
           if (uri.empty()) return;
 
           if (uri.rfind("special://", 0) == 0) {
+            if (id(current_library_path).empty()) {
+              id(current_library_root_index) = index;
+            }
             id(library_set_path).execute(uri.substr(10));
             return;
           }
@@ -154,7 +161,9 @@ script:
           }
 
           id(lvgl_roller_library).set_options(std::move(options_vector));
-          id(lvgl_roller_library).set_selected_index(0, LV_ANIM_OFF);
+          const uint16_t selected_index =
+              id(current_library_path).empty() ? id(current_library_root_index) : 0;
+          id(lvgl_roller_library).set_selected_index(selected_index, LV_ANIM_OFF);
 
   - id: library_play_media
     mode: single

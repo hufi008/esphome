@@ -173,7 +173,7 @@ script:
       - homeassistant.action:
           action: music_assistant.play_media
           data:
-            entity_id: ${media_player_entity_id}_2
+            entity_id: ${media_player_entity_id}
             media_id: !lambda return media_id;
           on_success:
             - logger.log: "Library: playback request successful"

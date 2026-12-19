@@ -72,9 +72,6 @@ packages:
   library: !include ../musicbox/library.yaml
   display_ui: !include ../musicbox/display.yaml
   musicbox: !include ../musicbox/main.yaml
-
-# Falsch Herum eingebaut :-(
-
 display:
   - id : !extend my_display
     transform:

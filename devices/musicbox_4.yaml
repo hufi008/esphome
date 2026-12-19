@@ -87,9 +87,9 @@ external_components:
 packages:
   # Holt die Grundfunktionen (WLAN, API, etc.)
   base: !include ../common/base-s3_devkitc_1.yaml
-  illuminance: !include ../common/bh1750.yaml
+  onboard_led: !include ../common/LedStripOnboard.yaml
   display: !include ../common/ST7796_FT6336U.yaml
-  light: !include ../common/LedStripOnboard.yaml
+  illuminance: !include ../common/bh1750.yaml
   hardware: !include ../musicbox/hardware.yaml
   library: !include ../musicbox/library.yaml
   display_ui: !include ../musicbox/display.yaml

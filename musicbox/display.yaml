@@ -932,9 +932,11 @@ lvgl:
             scrollable: false
             on_click:
               then:
+                - logger.log: "Power ON requested by lvgl_obj_page_off.on_click"
                 - switch.turn_on: power_switch
             on_key:
               then:
+                - logger.log: "Power ON requested by lvgl_obj_page_off.on_key"
                 - switch.turn_on: power_switch
             layout:
               type: FLEX

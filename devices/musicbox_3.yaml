@@ -86,3 +86,21 @@ touchscreen:
       swap_xy: true
       mirror_x: false
       mirror_y: true
+    on_touch:
+      then:
+        - lambda: |-
+            ESP_LOGI("touch_diag", "on_touch id=%d x=%d y=%d raw=(%d,%d) weight=%d state=%d",
+              touch.id, touch.x, touch.y, touch.x_raw, touch.y_raw, touch.z_raw, touch.state);
+    on_update:
+      then:
+        - lambda: |-
+            for (const auto &point : touches) {
+              ESP_LOGI("touch_diag", "on_update id=%d x=%d y=%d raw=(%d,%d) weight=%d state=%d",
+                point.id, point.x, point.y, point.x_raw, point.y_raw, point.z_raw, point.state);
+            }
+    on_release:
+      then:
+        - logger.log:
+            level: INFO
+            tag: touch_diag
+            format: "on_release"

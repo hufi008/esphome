@@ -83,7 +83,7 @@ logger:
   level: VERBOSE
   initial_level: INFO
   logs:
-    touchscreen: VERBOSE
+    touchscreen: DEBUG
     touch_diag: INFO
 
 touchscreen:

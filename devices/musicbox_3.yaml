@@ -79,6 +79,13 @@ display:
       mirror_x: false
       mirror_y: false
 
+logger:
+  level: VERBOSE
+  initial_level: INFO
+  logs:
+    touchscreen: VERBOSE
+    touch_diag: INFO
+
 touchscreen:
   - id: !extend my_touch
     display: my_display

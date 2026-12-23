@@ -3,6 +3,7 @@
 substitutions:
   device_name: "esphome-web-bd4978"
   friendly_name: "MusicBox 3"
+  page_off_min_press_ms: "25"
   media_player_entity_id: "media_player.${ friendly_name | lower | replace(' ', '_') }"
   weather_forecast_id: weather.forecast_home
 

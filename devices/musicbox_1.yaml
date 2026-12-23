@@ -3,6 +3,7 @@
 substitutions:
   device_name: "esphome-web-47a1fc"
   friendly_name: "MusicBox 1"
+  page_off_min_press_ms: "0"
   weather_forecast_id: weather.forecast_home
 
   # ========================================================

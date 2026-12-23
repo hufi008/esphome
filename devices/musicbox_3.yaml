@@ -80,19 +80,6 @@ display:
       mirror_x: false
       mirror_y: false
 
-globals:
-  - id: touch_diag_start_ms
-    type: uint32_t
-    restore_value: no
-    initial_value: "0"
-
-logger:
-  level: VERBOSE
-  initial_level: INFO
-  logs:
-    touchscreen: DEBUG
-    touch_diag: INFO
-
 touchscreen:
   - id: !extend my_touch
     display: my_display
@@ -100,22 +87,3 @@ touchscreen:
       swap_xy: true
       mirror_x: false
       mirror_y: true
-    on_touch:
-      then:
-        - lambda: |-
-            id(touch_diag_start_ms) = millis();
-            ESP_LOGI("touch_diag", "on_touch at %u ms id=%d x=%d y=%d raw=(%d,%d) weight=%d state=%d",
-              id(touch_diag_start_ms), touch.id, touch.x, touch.y, touch.x_raw, touch.y_raw, touch.z_raw, touch.state);
-    on_update:
-      then:
-        - lambda: |-
-            for (const auto &point : touches) {
-              ESP_LOGI("touch_diag", "on_update id=%d x=%d y=%d raw=(%d,%d) weight=%d state=%d",
-                point.id, point.x, point.y, point.x_raw, point.y_raw, point.z_raw, point.state);
-            }
-    on_release:
-      then:
-        - lambda: |-
-            const uint32_t released_ms = millis();
-            ESP_LOGI("touch_diag", "on_release at %u ms; touch duration=%u ms",
-              released_ms, released_ms - id(touch_diag_start_ms));

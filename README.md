@@ -1,6 +1,6 @@
 # ESPHome-Projekte
 
-Dieses Repository bündelt mehrere ESPHome-Projekte, konkrete Gerätekonfigurationen sowie gemeinsam verwendete Hardware- und Softwarebausteine.
+Dieses Repository bündelt mehrere ESPHome-Projekte, konkrete Gerätekonfigurationen sowie projektübergreifende und projektspezifische Hardware- und Softwarebausteine.
 
 ## Projekte und Dokumentation
 
@@ -26,7 +26,7 @@ Dieses Repository bündelt mehrere ESPHome-Projekte, konkrete Gerätekonfigurati
 | `common/` | Wiederverwendbare Board-Grundlagen, generische Hardware-Bausteine und Sensor-Konfigurationen |
 | `musicbox/`, `akkubox/` | Projektpakete und Projekt-READMEs |
 | `saurons_eye/`, `spoolman_scale/`, `voice_satellite/` | Projektpakete und jeweilige Projekt-READMEs |
-| `my_components/` | Eigene ESPHome-Komponenten, darunter die von der Spoolman-Waage verwendete PN532-CFS-Komponente |
+| `my_components/` | Eigene ESPHome-Komponenten; Projektzuordnung und technische Dokumentation stehen in der [Komponentenübersicht](my_components/README.md) |
 | `sounds/` | Audiodateien des Voice Satellite |
 | `tests/` | Test- und Experimentierkonfigurationen |
 

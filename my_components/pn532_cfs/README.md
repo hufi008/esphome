@@ -1,6 +1,6 @@
 # PN532 CFS component
 
-This is the active, single-folder ESPHome component combining the upstream PN532 core and its PN532 I2C transport with Creality CFS-specific MIFARE Classic support.
+This is the active, single-folder ESPHome component combining the upstream PN532 core and its PN532 I2C transport with Creality CFS-specific MIFARE Classic support. It is used by the [Spoolman-Waage](../../spoolman_scale/README.md).
 
 The untouched source baseline is preserved under `upstream/`. Active source files are based on ESPHome `2026.10.2`; mechanical integration and CFS-specific changes are marked with `HUFI`.
 
@@ -31,8 +31,6 @@ Non-CFS MIFARE Classic tags retain the upstream NDEF handling. The original PN53
 ## Hardware status
 
 The component is deployed and in active use in the Spoolman-Waage. Its PN532/CFS read path and serial-number write path are used by the running device. The component is therefore not an untested prototype.
-
-The separate RFID CFS Writer configuration in `devices/rfid_cfs.yaml` also uses this component through its `write_filament_tag` API service.
 
 ## Reference implementation
 

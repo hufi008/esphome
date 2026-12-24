@@ -17,7 +17,7 @@ The component reads Creality CFS MIFARE Classic tags:
 
 ## CFS write support
 
-The component also supports changing the six-byte CFS serial number:
+The component also supports changing the six-character CFS serial number:
 
 - The currently selected, successfully read CFS tag is required.
 - The complete 48-byte sector-1 record is read before modification.

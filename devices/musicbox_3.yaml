@@ -58,6 +58,13 @@ wifi:
   power_save_mode: NONE
   output_power: 19.5dBm
 
+logger:
+  level: DEBUG
+  logs:
+    esp-idf.httpd: ERROR
+    sendspin.player: ERROR
+    ft63x6: INFO
+
 external_components:
   - source:
       type: local
@@ -73,6 +80,9 @@ packages:
   library: !include ../musicbox/library.yaml
   display_ui: !include ../musicbox/display.yaml
   musicbox: !include ../musicbox/main.yaml
+
+
+# Falsch rum eingebaut!!!
 display:
   - id : !extend my_display
     transform:

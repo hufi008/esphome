@@ -4,6 +4,7 @@ substitutions:
   device_name: "esphome-web-47a1fc"
   friendly_name: "MusicBox 1"
   page_off_min_press_ms: "0"
+  media_player_entity_id: "media_player.${ friendly_name | lower | replace(' ', '_') }"
   weather_forecast_id: weather.forecast_home
 
   # ========================================================
@@ -40,6 +41,8 @@ wifi:
 logger:
   level: DEBUG
   logs:
+    esp-idf.httpd: ERROR
+    sendspin.player: ERROR
     xpt2046: INFO
 
 external_components:
@@ -54,5 +57,7 @@ packages:
   display: !include ../common/ILI9341_XPT2046.yaml
   illuminance: !include ../common/bh1750_sim.yaml
   hardware: !include ../musicbox/hardware.yaml
+  library: !include ../musicbox/library.yaml
   display_ui: !include ../musicbox/display.yaml
   musicbox: !include ../musicbox/main.yaml
+

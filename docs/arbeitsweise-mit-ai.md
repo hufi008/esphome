@@ -38,7 +38,7 @@ Diese Zuordnung nicht ungeprüft auf andere Projekte übertragen. Deren README i
 
 ## 4. Code- und YAML-Konventionen
 
-Für ESPHome-/C++-Änderungen gelten die vorhandenen Projektkonventionen:
+Für neu geschriebenen oder im Rahmen des konkreten Auftrags geänderten ESPHome-/C++-Code gelten die vorhandenen Projektkonventionen. Bestehender Code wird nicht allein zur nachträglichen Anpassung an diese Regeln umgeschrieben; sachfremde Refactorings bleiben ausgeschlossen:
 
 - Keine langen `if / else if / else`-Ketten; unabhängige Bedingungen oder geeignete Zuordnungen bevorzugen.
 - Keine fest dimensionierten `char`-Puffer und keine `snprintf`-Formatierung; geeignete ESPHome-/C++-String-Hilfen verwenden.

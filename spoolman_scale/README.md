@@ -1,6 +1,6 @@
 # Spoolman-Waage
 
-**Spoolman-Waage V1.0** ist eine ESPHome-basierte Waage zur Erkennung und Gewichtserfassung von Filament-Spulen. Ein PN532 liest den RFID-Tag der Spule, die zugehörige Spule wird über die Spoolman-API gesucht und das gemessene Gewicht kann an Spoolman zurückgemeldet werden.
+**Spoolman-Waage V1.0** ist eine ESPHome-basierte Waage zur Erkennung und Gewichtserfassung von Filament-Spulen. Ein PN532 liest den RFID-Tag der Spule, die zugehörige Spule wird über die Spoolman-API gesucht und das gemessene Gewicht kann an Spoolman zurückgemeldet werden. Das Gerät ist bereits im produktiven Einsatz und läuft stabil.
 
 ## Funktionen
 
@@ -15,6 +15,8 @@
 - Das Display bleibt eingeschaltet, solange mehr als 50 g auf der Waage liegen.
 
 Bei jedem Neustart wird automatisch tariert.
+
+Der aktuelle Aufbau verwendet ein monochromes SSD1306-OLED. Als nächste Erweiterung ist ein Touch-Farbdisplay vorgesehen; diese geplante Hardware-/UI-Erweiterung ist noch nicht Bestandteil der hier beschriebenen aktuellen Gerätekonfiguration.
 
 ## Home Assistant: Creality CFS RFID und Spoolman
 

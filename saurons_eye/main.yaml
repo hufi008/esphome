@@ -18,7 +18,7 @@ display:
       auto draw_fps = [&]() {
         it.filled_rectangle(88, 0, 64, 24, Color::BLACK);
         if (id(fps_switch).state) {
-          it.printf(120, 5, id(font_small), Color(130, 130, 130),
+          it.printf(120, 5, id(common_font_small), Color(130, 130, 130),
                     TextAlign::CENTER, "FPS %.1f", fps);
         }
       };
@@ -57,8 +57,8 @@ display:
         const auto t = id(homeassistant_time).now();
 
         if (!t.is_valid()) {
-          it.printf(120, 112, id(font_large), Color(255, 255, 255), TextAlign::CENTER, "--:--");
-          it.printf(120, 145, id(font_small), Color(180, 180, 180), TextAlign::CENTER, "Warte auf Uhrzeit");
+          it.printf(120, 112, id(common_font_large), Color(255, 255, 255), TextAlign::CENTER, "--:--");
+          it.printf(120, 145, id(common_font_small), Color(180, 180, 180), TextAlign::CENTER, "Warte auf Uhrzeit");
         } else {
           switch (mode_index) {
             case 1: {  // Analoge Uhr
@@ -80,15 +80,15 @@ display:
               it.line(CX, CY, CX + (int)(cosf(min_a) * 65), CY + (int)(sinf(min_a) * 65), Color(255, 180, 40));
               it.line(CX, CY, CX + (int)(cosf(sec_a) * 72), CY + (int)(sinf(sec_a) * 72), Color(220, 60, 40));
               it.filled_circle(CX, CY, 4, Color(255, 255, 255));
-              it.printf(120, 218, id(font_small), Color(255, 255, 255), TextAlign::CENTER,
+              it.printf(120, 218, id(common_font_small), Color(255, 255, 255), TextAlign::CENTER,
                         "%02d.%02d.%04d", t.day_of_month, t.month, t.year);
               break;
             }
 
             case 2: {  // Digitale Uhr
-              it.printf(120, 91, id(font_large), Color(255, 255, 255), TextAlign::CENTER,
+              it.printf(120, 91, id(common_font_large), Color(255, 255, 255), TextAlign::CENTER,
                         "%02d:%02d:%02d", t.hour, t.minute, t.second);
-              it.printf(120, 139, id(font_large), Color(210, 170, 80), TextAlign::CENTER,
+              it.printf(120, 139, id(common_font_large), Color(210, 170, 80), TextAlign::CENTER,
                         "%02d.%02d.%04d", t.day_of_month, t.month, t.year);
               break;
             }

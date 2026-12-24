@@ -45,6 +45,8 @@ Referenzaufbau auf einem ESP32-DevKit-kompatiblen ESP32-Board:
 
 Zusätzlich werden eine Wägezelle mit HX711, ein PN532-RFID-Lesemodul und ein SSD1306-OLED benötigt. Die Module werden entsprechend ihrer Versorgungsspezifikation angeschlossen; die aktuelle Referenzkonfiguration verwendet den 3,3-V-Aufbau.
 
+Die technische Beschreibung der lokal angepassten PN532-CFS-Komponente einschließlich ihrer Lese- und Schreibfunktionen steht in der [Komponentendokumentation](../my_components/pn532_cfs/README.md). Die Komponente ist Teil dieses Projekts und kein eigenständiger Writer.
+
 ## Spoolman konfigurieren
 
 Die Entität **Spoolman URL** enthält die Basisadresse der Spoolman-Instanz. Der voreingestellte Wert lautet:

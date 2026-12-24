@@ -11,7 +11,7 @@
 - Konfigurierbare Spoolman-URL.
 - Einstellbarer und gespeicherter Tara-Offset.
 - Automatische Tara beim Kaltstart.
-- Automatisches Ausschalten des Displays nach fünf Minuten Inaktivität.
+- Automatisches Ausschalten des Displays nach 60 Sekunden Inaktivität.
 - Das Display bleibt eingeschaltet, solange mehr als 50 g auf der Waage liegen.
 
 Bei jedem Neustart wird automatisch tariert.
@@ -59,7 +59,7 @@ Beim erfolgreichen Erkennen werden Spuleninformationen auf dem Display angezeigt
 
 ## Bedienung und Display-Abschaltung
 
-Die Touch-Taste startet die Messung und setzt den fünfminütigen Inaktivitätszeitraum zurück. Nach Ablauf dieses Zeitraums prüft das Gerät, ob die Waage entlastet ist. Solange mehr als 50 g gemessen werden, bleibt das Display eingeschaltet und die Prüfung wird alle zehn Sekunden wiederholt. Ist die Waage entlastet, wird nur das Display ausgeschaltet; der ESP32 und die angeschlossenen Komponenten bleiben in Betrieb.
+Die Gewichtsmessung wird automatisch gestartet, wenn ein RFID-Tag erkannt und Gewicht aufgelegt wird. Die Touch-Taste weckt das Display und setzt den 60-sekündigen Inaktivitätszeitraum zurück. Ein langer Tastendruck schreibt die Spoolman-Seriennummer nur dann auf den CFS-Tag, wenn die vorherigen Prüfungen erfolgreich waren und die Seriennummer auf der Fehler-/Ergebnisseite korrigiert werden kann. Nach Ablauf des Inaktivitätszeitraums prüft das Gerät, ob die Waage entlastet ist. Solange mehr als 50 g gemessen werden, bleibt das Display eingeschaltet und die Prüfung wird alle zehn Sekunden wiederholt. Ist die Waage entlastet, wird nur das Display ausgeschaltet; der ESP32 und die angeschlossenen Komponenten bleiben in Betrieb.
 
 Ein erkannter oder entfernter RFID-Tag sowie eine Tastenbetätigung schalten das Display wieder ein. Ein Neustart und ein Factory Reset sind als ESPHome-Bedienelemente vorhanden.
 

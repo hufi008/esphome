@@ -9,7 +9,7 @@ sensor:
       - script.execute: update_symbols
 
 display:
-  - id: !extend my_display
+  - id: !extend common_display
     lambda: |-
       // Statussymbole in der Kopfzeile (jeweils 16x16 Pixel)
       for (int i = 0; i < 4; i++) {
@@ -177,7 +177,7 @@ script:
           }
 
           id(my_status_symbols)[3] = nullptr;
-      - component.update: my_display
+      - component.update: common_display
 
   # Zentrale Prioritätsauflösung für den Display-Inhalt (blauer Bereich).
   - id: update_content
@@ -305,7 +305,7 @@ script:
                    id(display_message1).c_str(),
                    id(display_message2).c_str(),
                    id(display_message3).c_str());
-      - component.update: my_display
+      - component.update: common_display
 
 # Prüfung und Aktualisierung einmal pro Sekunde.
 # Die normale Seite wechselt erst nach Ablauf ihrer eingestellten Anzeigedauer.
@@ -360,4 +360,4 @@ interval:
                 id(info_page_progress) =
                     (float) id(info_page_elapsed) / (float) duration;
                 id(info_page_show_progress) = true;
-            - component.update: my_display
+            - component.update: common_display

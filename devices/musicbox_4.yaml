@@ -4,6 +4,7 @@ substitutions:
   device_name: "esphome-web-d541d0"
   friendly_name: "MusicBox 4"
   page_off_min_press_ms: "25"
+  page_off_min_press_ms: "25"
   media_player_entity_id: "media_player.${ friendly_name | lower | replace(' ', '_') }"
   weather_forecast_id: weather.forecast_home
 

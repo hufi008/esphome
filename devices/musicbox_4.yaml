@@ -1,16 +1,21 @@
 # musicbox_4.yaml
 
 substitutions:
+  # ========================================================
+  # --- GENERELL  ---
+  # ========================================================
   device_name: "esphome-web-d541d0"
   friendly_name: "MusicBox 4"
   page_off_min_press_ms: "25"
   media_player_entity_id: "media_player.${ friendly_name | lower | replace(' ', '_') }"
   weather_forecast_id: weather.forecast_home
 
+  # Zusätzlich I2C Klima verbaut!!!
+  htu21_addr: 0x40
+
   # ========================================================
-  # --- LINKE SEITE: (3V3) DISPLAY/TOUCH, Drehimpulsgeber --
+  # --- LINKE SEITE: (3V3) DISPLAY/TOUCH, Drehimpulsgeber ---
   # ========================================================
-  # --- ILI9341 Block ---
   # 3V3                      # -> VCC 
   # GND                      # -> GND
   pin_display_cs:    GPIO4   # -> LCD_CS
@@ -34,13 +39,8 @@ substitutions:
   # GND                      # -> GND
 
   # ========================================================
-  # --- RECHTE SEITE (5V): AUDIO, LED  ---
+  # --- RECHTE SEITE (5V): AUDIO  ---
   # ========================================================
-
-  # --- WS2812 RGB-LED ---
-  # 5V                       # -> +5V
-  pin_ws2812_din:    GPIO01  # -> DIN
-  # GND                      # -> GND
 
   # --- MAX98357 I2S Audio Block ---
   pin_max98357_lrc:  GPIO41  # -> LRC
@@ -52,8 +52,6 @@ substitutions:
   # SD: nix = (L+R)/2, 370kΩ VCC = Rechts, 100kΩ = Links
   # GND                      # -> GND
   # 5V                       # -> VIN
-
-  htu21_addr: 0x40
 
 
 esphome:
@@ -76,7 +74,6 @@ external_components:
     components: [gesture_rotary, my_moon, sendspin_palette]
 
 packages:
-  # Holt die Grundfunktionen (WLAN, API, etc.)
   base: !include ../common/base-s3_devkitc_1.yaml
   onboard_led: !include ../common/LedStripOnboard.yaml
   display: !include ../common/ST7796_FT6336U.yaml

@@ -1,6 +1,6 @@
 # Spoolman-Waage
 
-**Spoolman-Waage V1.0** ist eine ESPHome-basierte Waage zur Erkennung und Gewichtserfassung von Filament-Spulen. Ein PN532 liest den RFID-Tag der Spule, die zugehörige Spule wird über die Spoolman-API gesucht und das gemessene Gewicht kann an Spoolman zurückgemeldet werden.
+**Spoolman-Waage** ist eine ESPHome-basierte Waage zur Erkennung und Gewichtserfassung von Filament-Spulen. Ein PN532 liest den RFID-Tag der Spule, die zugehörige Spule wird über die Spoolman-API gesucht und das gemessene Gewicht kann an Spoolman zurückgemeldet werden. Das Gerät ist bereits im produktiven Einsatz und läuft stabil.
 
 ## Funktionen
 
@@ -11,10 +11,12 @@
 - Konfigurierbare Spoolman-URL.
 - Einstellbarer und gespeicherter Tara-Offset.
 - Automatische Tara beim Kaltstart.
-- Automatisches Ausschalten des Displays nach fünf Minuten Inaktivität.
+- Automatisches Ausschalten des Displays nach 60 Sekunden Inaktivität.
 - Das Display bleibt eingeschaltet, solange mehr als 50 g auf der Waage liegen.
 
 Bei jedem Neustart wird automatisch tariert.
+
+Der aktuelle Aufbau verwendet ein monochromes SSD1306-OLED. Als nächste Erweiterung ist ein Touch-Farbdisplay vorgesehen; diese geplante Hardware-/UI-Erweiterung ist noch nicht Bestandteil der hier beschriebenen aktuellen Gerätekonfiguration.
 
 ## Home Assistant: Creality CFS RFID und Spoolman
 
@@ -43,6 +45,8 @@ Referenzaufbau auf einem ESP32-DevKit-kompatiblen ESP32-Board:
 
 Zusätzlich werden eine Wägezelle mit HX711, ein PN532-RFID-Lesemodul und ein SSD1306-OLED benötigt. Die Module werden entsprechend ihrer Versorgungsspezifikation angeschlossen; die aktuelle Referenzkonfiguration verwendet den 3,3-V-Aufbau.
 
+Die technische Beschreibung der lokal angepassten PN532-CFS-Komponente einschließlich ihrer Lese- und Schreibfunktionen steht in der [Komponentendokumentation](../my_components/pn532_cfs/README.md). Die Komponente ist Teil dieses Projekts und kein eigenständiger Writer.
+
 ## Spoolman konfigurieren
 
 Die Entität **Spoolman URL** enthält die Basisadresse der Spoolman-Instanz. Der voreingestellte Wert lautet:
@@ -57,7 +61,7 @@ Beim erfolgreichen Erkennen werden Spuleninformationen auf dem Display angezeigt
 
 ## Bedienung und Display-Abschaltung
 
-Die Touch-Taste startet die Messung und setzt den fünfminütigen Inaktivitätszeitraum zurück. Nach Ablauf dieses Zeitraums prüft das Gerät, ob die Waage entlastet ist. Solange mehr als 50 g gemessen werden, bleibt das Display eingeschaltet und die Prüfung wird alle zehn Sekunden wiederholt. Ist die Waage entlastet, wird nur das Display ausgeschaltet; der ESP32 und die angeschlossenen Komponenten bleiben in Betrieb.
+Die Gewichtsmessung wird automatisch gestartet, wenn ein RFID-Tag erkannt und Gewicht aufgelegt wird. Die Touch-Taste weckt das Display und setzt den 60-sekündigen Inaktivitätszeitraum zurück. Ein langer Tastendruck schreibt die Spoolman-Seriennummer nur dann auf den CFS-Tag, wenn die vorherigen Prüfungen erfolgreich waren und die Seriennummer auf der Fehler-/Ergebnisseite korrigiert werden kann. Nach Ablauf des Inaktivitätszeitraums prüft das Gerät, ob die Waage entlastet ist. Solange mehr als 50 g gemessen werden, bleibt das Display eingeschaltet und die Prüfung wird alle zehn Sekunden wiederholt. Ist die Waage entlastet, wird nur das Display ausgeschaltet; der ESP32 und die angeschlossenen Komponenten bleiben in Betrieb.
 
 Ein erkannter oder entfernter RFID-Tag sowie eine Tastenbetätigung schalten das Display wieder ein. Ein Neustart und ein Factory Reset sind als ESPHome-Bedienelemente vorhanden.
 

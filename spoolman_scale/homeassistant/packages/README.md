@@ -1,13 +1,22 @@
 # Home Assistant: Spoolman-Package
 
-Die Datei [`cfs_rfid.yaml`](cfs_rfid.yaml) stellt die Spoolman-REST-Befehle und die Helfer für den Schutz vor doppelten Verbrauchsbuchungen bereit.
+Die Datei [`cfs_rfid.yaml`](cfs_rfid.yaml) stellt REST-Befehle für Spoolman und Helfer zur Verbrauchsverbuchung bereit. Sie wird als Home-Assistant-Package eingebunden.
 
 ## Inhalt
 
-- `rest_command.cfs_rfid_spoolman_get_spool`: Spool-Datensatz anhand der Spool-ID aus Spoolman lesen (wird für den Filamentwechsel-Abgleich verwendet).
-- `rest_command.cfs_rfid_spoolman_use_length`: Filamentverbrauch in Millimetern über die Spoolman-API buchen.
-- `input_text.cfs_rfid_last_usage_filename`: Dateiname der letzten erfolgreich verbuchten G-code-Datei.
+### REST-Befehle
+
+- `cfs_rfid_spoolman_get_spool`: einzelnen Spool-Datensatz anhand der Spool-ID abrufen.
+- `cfs_rfid_spoolman_get_spools`: Spool-Liste abrufen; wird für die automatische Slot-Zuordnung verwendet.
+- `cfs_rfid_spoolman_update_extra`: das `extra`-Objekt eines Spools aktualisieren, wobei vorhandene benutzerdefinierte Felder erhalten bleiben müssen.
+- `cfs_rfid_spoolman_use_length`: Filamentverbrauch in Millimetern an Spoolman melden.
+
+### Helfer
+
+- `input_text.cfs_rfid_last_usage_filename`: Dateiname der letzten erfolgreich verbuchten Druckdatei.
 - `input_datetime.cfs_rfid_last_usage_time`: Zeitpunkt der letzten erfolgreichen Verbrauchsbuchung.
+
+Die Helfer schützen die Verbrauchsbuchung vor doppelten Abschlussmeldungen.
 
 ## Installation
 
@@ -19,14 +28,13 @@ Die Datei [`cfs_rfid.yaml`](cfs_rfid.yaml) stellt die Spoolman-REST-Befehle und 
      packages: !include_dir_named packages
    ```
 
-   Ist bereits ein `homeassistant:`-Abschnitt vorhanden, den Eintrag dort ergänzen und keinen zweiten Abschnitt anlegen. Bestehende Package-Einbindungen nicht überschreiben.
-
-3. Die Spoolman-Basisadresse in beiden REST-Befehlen anpassen. Standardmäßig wird `http://jarvis:8000` verwendet.
-4. Home Assistant Konfiguration prüfen und neu starten.
+   Ist bereits ein `homeassistant:`-Abschnitt vorhanden, den Eintrag dort ergänzen und keinen zweiten Abschnitt anlegen.
+3. Die Spoolman-Basisadresse in allen REST-Befehlen an die eigene Installation anpassen. Im aktuellen Repository ist `http://jarvis:8000` eingetragen.
+4. Home-Assistant-Konfiguration prüfen und neu laden bzw. neu starten.
 
 ## Verwendende Automationen
 
-- [CFS-/Spoolman-Abgleich](../automation/creality_cfs_rfid_spoolman_check.yaml): prüft nach einem erkannten Filamentwechsel Spool-ID, Filamentprofil und Farbe. Die Automation ändert keine Spoolman-Daten.
-- [Verbrauchsbuchung](../automation/creality_cfs_rfid_spoolman_usage.yaml): meldet nach Druckende die verbrauchte Länge anhand der frisch gelesenen RFID-Spool-ID und unterdrückt doppelte Abschlussmeldungen derselben Datei innerhalb von 180 Sekunden.
+- [CFS-RFID-Abgleich und AutoSelect](../automation/creality_cfs_rfid_spoolman_check.yaml): reagiert auf einen erkannten Filamentwechsel, liest die RFID-Daten frisch aus dem CFS, prüft den Spoolman-Datensatz und ordnet eine gültige, nicht archivierte Spule dem betreffenden SpoolmanSync-Slot zu.
+- [Verbrauchsbuchung](../automation/creality_cfs_rfid_spoolman_usage.yaml): liest nach Druckende die RFID des aktiven Slots frisch aus und meldet den Verbrauch an Spoolman. Doppelte Abschlussmeldungen derselben Datei innerhalb von 180 Sekunden werden unterdrückt.
 
-Die Automationen werden separat über **Einstellungen → Automationen & Szenen** als einzelne YAML-Automationen angelegt. Details stehen in der [Home-Assistant-Installationsanleitung](../README.md).
+Die Automationen werden separat in Home Assistant als einzelne YAML-Automationen angelegt. Details und Voraussetzungen stehen in der [zentralen Home-Assistant-Anleitung](../README.md).

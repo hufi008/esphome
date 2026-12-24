@@ -20,12 +20,12 @@ substitutions:
   pin_display_cs:    GPIO4   # -> CS (Display)
   pin_display_reset: GPIO5   # -> RESET (Display)
   pin_display_dc:    GPIO6   # -> D/C (Display)
-  pin_spi_mosi:      GPIO7   # -> SDI(MOSI) und T_DIN
-  pin_spi_clk:       GPIO15  # -> SCK und T_CLK
-  pin_touch_cs:      GPIO16  # -> T_CS
-  pin_display_led:   GPIO17  # -> LED
-  pin_spi_miso:      GPIO18  # -> SDO/MISO
-  pin_touch_irq:     GPIO8   # -> T_IRQ
+  pin_spi_mosi:      GPIO7   # -> SDI(MOSI)         und   ---+
+  pin_spi_clk:       GPIO15  # -> SCK               und      |  -> T_CLK
+  pin_touch_cs:      GPIO16  # -> nix (SDO/MISO blind!)      |  -> T_CS
+  pin_display_led:   GPIO17  # -> LED               und quer +---> T_DN
+  pin_spi_miso:      GPIO18  # -> nix                           -> T_OUT
+  pin_touch_irq:     GPIO8   # -> nix                           -> T_IRQ
 
   # --- KY-040 Drehgeber ---
   pin_encoder_clk:   GPIO12  # -> CLK

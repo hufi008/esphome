@@ -5,7 +5,7 @@ esphome:
   min_version: 2026.12.0
   project:
     name: "hufi.musicbox"
-    version: "0.4.1"
+    version: "0.4.11"
   on_boot:
     - priority: -100
       then:
@@ -15,6 +15,7 @@ esphome:
         - lvgl.page.show: lvgl_page_boot
         - lambda: id(backlight_pwm).set_level(1.0f);
         - delay: 5000ms
+        - logger.log: "Power ON requested by on_boot"
         - switch.turn_on: power_switch
         - script.execute: update_symbols
         - script.execute:
@@ -183,6 +184,7 @@ script:
           condition:
             switch.is_off: power_switch
           then:
+            - logger.log: "Power ON requested by rotary_page_next"
             - switch.turn_on: power_switch
           else:
             - lvgl.page.next:
@@ -195,6 +197,7 @@ script:
           condition:
             switch.is_off: power_switch
           then:
+            - logger.log: "Power ON requested by rotary_page_previous"
             - switch.turn_on: power_switch
           else:
             - lvgl.page.previous:
@@ -331,6 +334,7 @@ media_player:
           condition:
             switch.is_off: power_switch
           then:
+            - logger.log: "Power ON requested by sendspin_player.on_play"
             - switch.turn_on: power_switch
 
   - id: !extend audio_player
@@ -358,7 +362,7 @@ switch:
     on_turn_on:
       then:
         - lambda: |-
-            ESP_LOGD("power_switch", "Power ON");
+            ESP_LOGI("power_switch", "Power ON acknowledged");
         - lvgl.page.show: lvgl_page_media
         - script.execute: update_backlight
     on_turn_off:

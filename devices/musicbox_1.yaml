@@ -1,18 +1,26 @@
 # musicbox_1.yaml
 
 substitutions:
+  # ========================================================
+  # --- GENERELL  ---
+  # ========================================================
   device_name: "esphome-web-47a1fc"
   friendly_name: "MusicBox 1"
+  page_off_min_press_ms: "0"
+  media_player_entity_id: "media_player.${ friendly_name | lower | replace(' ', '_') }"
   weather_forecast_id: weather.forecast_home
 
   # ========================================================
-  # --- LINKE SEITE: (3V3) ILI9341/TOUCH, Drehimpulsgeber --
+  # --- LINKE SEITE: (3V3) DISPLAY/TOUCH, Drehimpulsgeber --
   # ========================================================
+  # 3V3                      # -> VCC 
+  # GND                      # -> GND
   pin_display_cs:    GPIO4   # -> CS (Display)
   pin_display_reset: GPIO5   # -> RESET (Display)
   pin_display_dc:    GPIO6   # -> D/C (Display)
   pin_spi_mosi:      GPIO7   # -> SDI(MOSI) und T_DIN
   pin_spi_clk:       GPIO15  # -> SCK und T_CLK
+
   pin_touch_cs:      GPIO16  # -> T_CS
   pin_display_led:   GPIO17  # -> LED
   pin_spi_miso:      GPIO18  # -> SDO/MISO
@@ -22,13 +30,21 @@ substitutions:
   pin_encoder_clk:   GPIO12  # -> CLK
   pin_encoder_dt:    GPIO13  # -> DT
   pin_encoder_sw:    GPIO14  # -> SW
+  # 3V3 !!!                  # -> +
+  # GND                      # -> GND
 
   # ========================================================
-  # --- RECHTE SEITE (5V): MAX98357 I2S Audio ---
+  # --- RECHTE SEITE (5V): Audio ---
   # ========================================================
   pin_max98357_lrc:  GPIO41  # -> LRC
   pin_max98357_bclk: GPIO40  # -> BCLK
   pin_max98357_din:  GPIO39  # -> DIN
+  # 100kOhm gegen GND        # -> GAIN
+  # frei für stereo          # -> SD
+  # GAIN: 100kΩ GND = 15dB, GND = 12dB, nix = 9dB, VCC = 6dB, 100kΩ VCC = 3DB
+  # SD: nix = (L+R)/2, 370kΩ VCC = Rechts, 100kΩ = Links
+  # GND                      # -> GND
+  # 5V                       # -> VIN
 
 esphome:
 
@@ -39,6 +55,8 @@ wifi:
 logger:
   level: DEBUG
   logs:
+    esp-idf.httpd: ERROR
+    sendspin.player: ERROR
     xpt2046: INFO
 
 external_components:
@@ -53,5 +71,7 @@ packages:
   display: !include ../common/ILI9341_XPT2046.yaml
   illuminance: !include ../common/bh1750_sim.yaml
   hardware: !include ../musicbox/hardware.yaml
+  library: !include ../musicbox/library.yaml
   display_ui: !include ../musicbox/display.yaml
-  musicbox: !include ../musicbox/main.yaml
+  functions: !include ../musicbox/main.yaml
+

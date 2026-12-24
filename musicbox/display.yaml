@@ -4,6 +4,16 @@
 substitutions:
   statusbar_height: 30
 
+globals:
+  - id: page_off_press_start_ms
+    type: uint32_t
+    restore_value: no
+    initial_value: "0"
+  - id: page_off_press_duration_ms
+    type: uint32_t
+    restore_value: no
+    initial_value: "0"
+
 font:
   - file:
       type: gfonts
@@ -930,11 +940,28 @@ lvgl:
             pad_all: 6
             clickable: true
             scrollable: false
-            on_click:
+            on_press:
               then:
-                - switch.turn_on: power_switch
+                - lambda: id(page_off_press_start_ms) = millis();
+            on_release:
+              then:
+                - lambda: id(page_off_press_duration_ms) = millis() - id(page_off_press_start_ms);
+                - if:
+                    condition:
+                      lambda: return id(page_off_press_duration_ms) < ${page_off_min_press_ms};
+                    then:
+                      - lambda: |-
+                          ESP_LOGW("power_switch", "Ignoring short touch on power-off page: %u ms (minimum %d ms)",
+                            id(page_off_press_duration_ms), ${page_off_min_press_ms});
+                - if:
+                    condition:
+                      lambda: return id(page_off_press_duration_ms) >= ${page_off_min_press_ms};
+                    then:
+                      - logger.log: "Power ON requested by lvgl_obj_page_off.on_release"
+                      - switch.turn_on: power_switch
             on_key:
               then:
+                - logger.log: "Power ON requested by lvgl_obj_page_off.on_key"
                 - switch.turn_on: power_switch
             layout:
               type: FLEX
@@ -1643,6 +1670,7 @@ lvgl:
                   group: my_lvgl_group
                   mode: NORMAL
                   visible_row_count: 5
+                  scrollbar_mode: "ON"
                   selected_index: 0
                   text_font: font_large
                   text_color: 0xFFFFFF

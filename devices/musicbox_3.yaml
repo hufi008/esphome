@@ -1,15 +1,18 @@
-# antbox_1.yaml
+# musicbox_3.yaml
 
 substitutions:
+  # ========================================================
+  # --- GENERELL  ---
+  # ========================================================
   device_name: "esphome-web-bd4978"
-  friendly_name: "AntBox 1"
+  friendly_name: "MusicBox 3"
+  page_off_min_press_ms: "25"
   media_player_entity_id: "media_player.${ friendly_name | lower | replace(' ', '_') }"
   weather_forecast_id: weather.forecast_home
 
   # ========================================================
   # --- LINKE SEITE: (3V3) DISPLAY/TOUCH, Drehimpulsgeber --
   # ========================================================
-  # --- ILI9341 Block ---
   # 3V3                      # -> VCC 
   # GND                      # -> GND
   pin_display_cs:    GPIO4   # -> LCD_CS
@@ -18,7 +21,7 @@ substitutions:
   pin_spi_mosi:      GPIO7   # -> SDI(MOSI)
   pin_spi_clk:       GPIO15  # -> SCK
   pin_display_led:   GPIO16  # -> LED
-  pin_spi_miso:      GPIO17  # -> SDO(MISO) nicht verbinden
+  pin_spi_miso:      GPIO17  # -> SDO(MISO)
 
   pin_touch_irq:     GPIO18  # -> CTP_INT
   pin_touch_reset:   GPIO08  # -> CTP_RST
@@ -33,13 +36,8 @@ substitutions:
   # GND                      # -> GND
 
   # ========================================================
-  # --- RECHTE SEITE (5V): AUDIO, LED  ---
+  # --- RECHTE SEITE (5V): AUDIO  ---
   # ========================================================
-
-  # --- WS2812 RGB-LED ---
-  # 5V                       # -> +5V
-  pin_ws2812_din:    GPIO01  # -> DIN
-  # GND                      # -> GND
 
   # --- MAX98357 I2S Audio Block ---
   pin_max98357_lrc:  GPIO41  # -> LRC
@@ -47,6 +45,8 @@ substitutions:
   pin_max98357_din:  GPIO39  # -> DIN
   # 100kOhm gegen GND        # -> GAIN
   # frei für stereo          # -> SD
+  # GAIN: 100kΩ GND = 15dB, GND = 12dB, nix = 9dB, VCC = 6dB, 100kΩ VCC = 3DB
+  # SD: nix = (L+R)/2, 370kΩ VCC = Rechts, 100kΩ = Links
   # GND                      # -> GND
   # 5V                       # -> VIN
 
@@ -56,6 +56,13 @@ esphome:
 wifi:
   power_save_mode: NONE
   output_power: 19.5dBm
+
+logger:
+  level: DEBUG
+  logs:
+    esp-idf.httpd: ERROR
+    sendspin.player: ERROR
+    ft63x6: INFO
 
 external_components:
   - source:
@@ -71,10 +78,10 @@ packages:
   hardware: !include ../musicbox/hardware.yaml
   library: !include ../musicbox/library.yaml
   display_ui: !include ../musicbox/display.yaml
-  musicbox: !include ../musicbox/main.yaml
+  functions: !include ../musicbox/main.yaml
 
-# Falsch Herum eingebaut :-(
 
+# Falsch rum eingebaut!!!
 display:
   - id : !extend my_display
     transform:

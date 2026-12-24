@@ -153,7 +153,7 @@ output:
     id: backlight_pwm
     min_power: 5%
     max_power: 95%
-    frequency: 20000Hz
+    frequency: 2000Hz
 
 # touchscreen:
 #   - id: !extend my_touch

@@ -300,13 +300,13 @@ i2c:
 # Video
 # -------------------------------------------------------------------
 font:
-  - id: font_small
+  - id: common_font_small
     file:
       type: gfonts
       family: Ubuntu
       weight: 300
     size: 8
-  - id: font_medium
+  - id: common_font_medium
     file:
       type: gfonts
       family: Ubuntu
@@ -316,7 +316,7 @@ font:
       - "äöüÄÖÜß°"
     glyphsets:
       - GF_Latin_Kernel
-  - id: font_large
+  - id: common_font_large
     file:
       type: gfonts
       family: Ubuntu
@@ -417,7 +417,7 @@ image:
 display:
   - platform: ssd1306_i2c
     model: SSD1306_128X64
-    id: my_display           # NEU: ID geändert auf my_display
+    id: common_display           # NEU: ID geändert auf common_display
     address: ${ssd_addr}
     update_interval: 100ms
          
@@ -430,7 +430,7 @@ script:
     then: 
       - media_player.stop: sendspin_player
       - light.turn_off: onboard_rgb
-      - lambda: 'id(my_display).turn_off();'
+      - lambda: 'id(common_display).turn_off();'
       - wait_until:
           and:
             - light.is_off: onboard_rgb

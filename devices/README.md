@@ -11,7 +11,6 @@ Die Projektlogik liegt in den jeweiligen Projektverzeichnissen; gemeinsam verwen
 | `musicbox_*.yaml`, `musicbox_IB*.yaml` | [MusicBox](../musicbox/README.md) |
 | `akkubox_*.yaml` | [Akkubox](../akkubox/README.md) |
 | `spoolman_scale.yaml` | [Spoolman-Waage](../spoolman_scale/README.md) |
-| `rfid_cfs.yaml` | [RFID CFS Writer](../rfid_cfs/README.md) |
 | `voice_satellite_*.yaml` | [Voice Satellite](../voice_satellite/README.md) |
 | `Saurons Eye *.yaml` | [Saurons Eye](../saurons_eye/README.md) |
 

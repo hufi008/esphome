@@ -92,4 +92,13 @@ Wenn ein Test nicht ausgeführt werden konnte, den Grund ausdrücklich nennen.
 - Bei Änderungen an Verhalten, Hardware, Installation oder Schnittstellen die zugehörige README mitprüfen.
 - Veraltete Anleitungen korrigieren oder klar als historisch kennzeichnen; konkurrierende Installationsanleitungen vermeiden.
 
+### Dokumentationsstruktur für lokale Komponenten
+
+- Die Projekt-README beschreibt den konkreten Einsatzzweck, die Einbindung und das Verhalten einer Komponente innerhalb dieses Projekts.
+- `my_components/README.md` ist die zentrale Übersicht aller lokalen Komponenten. Sie ordnet sie den Projekten zu und kennzeichnet gemeinsam genutzte Komponenten.
+- Eine README im jeweiligen Komponentenverzeichnis dokumentiert technische Details wie API, Konfiguration, Implementierung, Upstream-Herkunft und bekannte Einschränkungen.
+- Eine lokale Komponente ist nicht automatisch ein eigenständiges Projekt. Für eine Komponente, die lediglich Bestandteil eines anderen Projekts ist, wird keine zusätzliche Projekt-README auf oberster Ebene angelegt.
+- Wird eine Komponente von mehreren Projekten verwendet, muss die Übersicht alle betreffenden Projekte nennen. Projektspezifische Nutzung gehört weiterhin in die jeweilige Projekt-README.
+- Vor Änderungen an einer gemeinsam genutzten Komponente alle aktiven Verwender prüfen und mögliche Auswirkungen berücksichtigen.
+
 **Leitsatz:** Erst den tatsächlichen Stand verstehen, dann die kleinste passende Änderung vornehmen, anschließend nachvollziehbar prüfen und ehrlich berichten.

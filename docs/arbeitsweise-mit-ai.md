@@ -46,6 +46,7 @@ Für ESPHome-/C++-Änderungen gelten die vorhandenen Projektkonventionen:
 - Keine künstlichen harten Zeilenumbrüche bei 40 Zeichen.
 - Format-Strings und Argumenttypen exakt prüfen; Compiler-Warnungen ernst nehmen.
 - Vorhandene native ESPHome-Funktionen und Events bevorzugen, statt parallele oder erfundene Zustandsmodelle einzuführen.
+- Unveränderte Upstream-Snapshots nicht ohne ausdrücklichen Auftrag verändern; Abweichungen zum Upstream nachvollziehbar kennzeichnen.
 - Keine Secrets, Zugangsdaten oder privaten Schlüssel einchecken.
 
 ## 5. Änderungen und Git

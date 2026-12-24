@@ -34,7 +34,7 @@ Dieses Repository bündelt mehrere ESPHome-Projekte, konkrete Gerätekonfigurati
 
 Die YAML-Dateien unter `devices/` beschreiben konkrete Geräte. Sie legen insbesondere ESP32-Board, Geräteidentität, GPIO-Belegung, Substitutionswerte und eingebundene Packages fest.
 
-Die Projektverzeichnisse enthalten die jeweilige Funktionalität und projektspezifische Hardwaredefinitionen. `common/` bleibt auf wiederverwendbare, projektübergreifende Grundlagen beschränkt. Gemeinsame ESPHome-Komponenten liegen in `my_components/`.
+Die Projektverzeichnisse enthalten die jeweilige Funktionalität und projektspezifische Hardwaredefinitionen. `common/` bleibt auf wiederverwendbare, projektübergreifende Grundlagen beschränkt. Eigene ESPHome-Komponenten – sowohl projektübergreifende als auch projektspezifische – liegen in `my_components/`; ihre Zuordnung ist dort dokumentiert.
 
 ## Voraussetzungen
 

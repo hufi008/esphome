@@ -3,7 +3,7 @@
 substitutions:
   device_name: "esphome-web-d541d0"
   friendly_name: "MusicBox 4"
-  page_off_min_press_ms: "0"
+  page_off_min_press_ms: "25"
   media_player_entity_id: "media_player.${ friendly_name | lower | replace(' ', '_') }"
   weather_forecast_id: weather.forecast_home
 
@@ -53,31 +53,21 @@ substitutions:
   # GND                      # -> GND
   # 5V                       # -> VIN
 
+  htu21_addr: 0x40
+
 
 esphome:
+
+wifi:
+  power_save_mode: NONE
+  output_power: 19.5dBm
 
 logger:
   level: DEBUG
   logs:
-    xpt2046: DEBUG
     esp-idf.httpd: ERROR
     sendspin.player: ERROR
-
-sensor:
-  - platform: htu21d
-    id: climate_id
-    update_interval: 60s
-    address: 0x40
-    temperature:
-      id: room_temp
-      name: "Temperature"
-      device_class: temperature
-      state_class: measurement
-    humidity:
-      id: room_hum
-      name: "Humidity"
-      device_class: humidity
-      state_class: measurement
+    ft63x6: INFO
 
 external_components:
   - source:
@@ -91,6 +81,7 @@ packages:
   onboard_led: !include ../common/LedStripOnboard.yaml
   display: !include ../common/ST7796_FT6336U.yaml
   illuminance: !include ../common/bh1750.yaml
+  climate: !include ../common/htu21.yaml
   hardware: !include ../musicbox/hardware.yaml
   library: !include ../musicbox/library.yaml
   display_ui: !include ../musicbox/display.yaml

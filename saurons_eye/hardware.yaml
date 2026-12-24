@@ -35,9 +35,9 @@ button:
     name: "Restart"
 
 font:
-  - id: font_small
+  - id: common_font_small
     file: "gfonts://Roboto"
     size: ${font_size_small}
-  - id: font_large
+  - id: common_font_large
     file: "gfonts://Roboto"
     size: ${font_size_large}

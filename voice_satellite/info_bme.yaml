@@ -7,17 +7,17 @@ sensor:
     update_interval: 60s
     address: 0x76
     temperature:
-      id: my_room_temp
+      id: common_temperature
       name: "Temperature"
       device_class: temperature
       state_class: measurement
     humidity:
-      id: my_room_hum
+      id: common_humidity
       name: "Humidity"
       device_class: humidity
       state_class: measurement
     pressure:
-      id: my_room_press
+      id: common_pressure
       name: "Pressure"
       device_class: atmospheric_pressure
       state_class: measurement
@@ -27,7 +27,7 @@ script:
     then:
       - lambda: |-
           ESP_LOGD("info_bme", "update_temp");
-          id(display_message1) = str_sprintf("%.1f °C", id(my_room_temp).state);
+          id(display_message1) = str_sprintf("%.1f °C", id(common_temperature).state);
           id(display_message2).clear();
           id(display_message3).clear();
 
@@ -35,7 +35,7 @@ script:
     then:
       - lambda: |-
           ESP_LOGD("info_bme", "update_hum");
-          id(display_message1) = str_sprintf("%.0f%% rF", id(my_room_hum).state);
+          id(display_message1) = str_sprintf("%.0f%% rF", id(common_humidity).state);
           id(display_message2).clear();
           id(display_message3).clear();
 
@@ -43,7 +43,7 @@ script:
     then:
       - lambda: |-
           ESP_LOGD("info_bme", "update_press");
-          id(display_message1) = str_sprintf("%.0f hPa", id(my_room_press).state);
+          id(display_message1) = str_sprintf("%.0f hPa", id(common_pressure).state);
           id(display_message2).clear();
           id(display_message3).clear();
 

@@ -4,9 +4,11 @@ Dieses Verzeichnis enthält lokal entwickelte ESPHome-Komponenten. Sie sind kein
 
 Die Dokumentation ist deshalb auf drei Ebenen aufgeteilt:
 
-- **Diese Datei** gibt einen Überblick über die Komponenten und ihre Projektzuordnung.
+- **Diese Datei** gibt einen Überblick über alle lokalen Komponenten, ihre Projektzuordnung und ihren Einsatzstatus.
 - **Die README im Komponentenverzeichnis** beschreibt die technische Schnittstelle, Implementierung, Herkunft und Einschränkungen der Komponente.
 - **Die Projekt-README** beschreibt, warum und wie das jeweilige Projekt die Komponente verwendet.
+
+Eine lokale Komponente ist kein eigenständiges Projekt. Für Komponenten, die lediglich Teil eines Projekts sind, wird daher keine zusätzliche Projekt-README auf oberster Ebene angelegt. Wird eine Komponente projektübergreifend genutzt, werden alle Verwender hier aufgeführt; die konkrete Nutzung bleibt in den jeweiligen Projekt-READMEs dokumentiert.
 
 ## Komponenten nach Projekt
 

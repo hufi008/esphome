@@ -101,5 +101,5 @@ packages:
   functions: !include ../musicbox/main.yaml
 
 display:
-  - id: !extend my_display
+  - id: !extend common_display
     invert_colors: true

@@ -206,7 +206,7 @@ binary_sensor:
           - script.execute: start_shutdown
 
 display:
-  - id: !extend my_display
+  - id: !extend common_display
     lambda: |-
       int w = it.get_width();
       int h = it.get_height();
@@ -252,7 +252,7 @@ display:
         float rssi = id(wifi_rssi).state;
         
         // Prüft, ob der ESP ein eigenes Netz aufspannt (AP-Modus)
-        if (id(wifi_id).is_ap_active()) {
+        if (id(common_wifi).is_ap_active()) {
           it.image(icon_x, icon_y, id(symbol_wifi_ap)); // Ihr Symbol für AP-Modus
         } 
         // Falls nicht im AP-Modus, normales Signal anzeigen
@@ -274,7 +274,7 @@ display:
       icon_x -= 18; 
       {
         // --- HOME ASSISTANT / API SYMBOL ---
-        if (id(api_id).is_connected()) {
+        if (id(common_api).is_connected()) {
           it.image(icon_x, icon_y, id(symbol_api));
         }
       }      
@@ -285,7 +285,7 @@ display:
         float track_val = id(sendspin_track).state;
         if (track_val > 0.0f) {
           // TextAlign::TOP_RIGHT sorgt dafür, dass die Schrift exakt links neben den Icons aufhört
-          it.print(icon_x, 0, id(font_medium), TextAlign::TOP_RIGHT, str_sprintf("T.%.0f", track_val).c_str());
+          it.print(icon_x, 0, id(common_font_medium), TextAlign::TOP_RIGHT, str_sprintf("T.%.0f", track_val).c_str());
         }
       }
 
@@ -317,8 +317,8 @@ display:
       // =================================================================
       // 3. MITTELTEIL (STATISCH): TITEL & ARTIST IMMER AN GLEICHER STELLE
       // =================================================================
-      draw_scrollable_line(id(sendspin_title).state.c_str(),  id(font_large),  14, pos_title,  true);
-      draw_scrollable_line(id(sendspin_artist).state.c_str(), id(font_medium), 32, pos_artist, false);
+      draw_scrollable_line(id(sendspin_title).state.c_str(),  id(common_font_large),  14, pos_title,  true);
+      draw_scrollable_line(id(sendspin_artist).state.c_str(), id(common_font_medium), 32, pos_artist, false);
 
       // =================================================================
       // 4. DYNAMISCHES BEDIENTEIL UNTEN (JETZT MIT GROSSEN 24x24 ICONS) &
@@ -339,11 +339,11 @@ display:
         
         case 0: // MODUS 0: Standard-Album / Volume-Overlay
           if (id(show_volume).is_running()) {
-            it.print(0, 0, id(font_medium), TextAlign::TOP_LEFT, "VOLUME");
+            it.print(0, 0, id(common_font_medium), TextAlign::TOP_LEFT, "VOLUME");
             
             float vol = id(audio_player).volume;
             if (std::isnan(vol)) vol = 0.0f;
-            it.print(cx, y_control, id(font_medium), TextAlign::TOP_CENTER, str_sprintf("%.0f %%", vol * 100.0f).c_str());
+            it.print(cx, y_control, id(common_font_medium), TextAlign::TOP_CENTER, str_sprintf("%.0f %%", vol * 100.0f).c_str());
             
             int bar_x = 14;
             int bar_y = 61; 
@@ -354,11 +354,11 @@ display:
               it.filled_rectangle(bar_x, bar_y, fill_w, bar_h);
             }
           } else {
-            it.print(0, 0, id(font_medium), TextAlign::TOP_LEFT, 
+            it.print(0, 0, id(common_font_medium), TextAlign::TOP_LEFT, 
                      id(audio_player).state == esphome::media_player::MEDIA_PLAYER_STATE_PLAYING ? "PLAY" :
                      id(audio_player).state == esphome::media_player::MEDIA_PLAYER_STATE_PAUSED  ? "PAUSE" : "IDLE");
             
-            draw_scrollable_line(id(sendspin_album).state.c_str(), id(font_medium), y_control, pos_album, false);
+            draw_scrollable_line(id(sendspin_album).state.c_str(), id(common_font_medium), y_control, pos_album, false);
             
             if (progress_pct > 0.0f) {
               it.horizontal_line(0, h - 1, progress_pct * w);
@@ -367,7 +367,7 @@ display:
           break;
 
         case 1: // MODUS 1: CONTROL (Große Play/Pause & Stop Symbole)
-          it.print(0, 0, id(font_medium), TextAlign::TOP_LEFT, "CONTROL");
+          it.print(0, 0, id(common_font_medium), TextAlign::TOP_LEFT, "CONTROL");
           {
             // Links-Knopp: Startet bei X=0, reicht bis X=24
             if (id(audio_player).state == esphome::media_player::MEDIA_PLAYER_STATE_PLAYING) {
@@ -386,7 +386,7 @@ display:
           break;
 
         case 2: // MODUS 2: TRACK (Große Zurück- & Vor-Skippen Symbole)
-          it.print(0, 0, id(font_medium), TextAlign::TOP_LEFT, "TRACK");
+          it.print(0, 0, id(common_font_medium), TextAlign::TOP_LEFT, "TRACK");
           {
             // Previous-Symbol ganz links
             it.image(0, y_icons, id(symbol_prev));

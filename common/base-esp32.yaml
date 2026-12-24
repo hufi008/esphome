@@ -6,18 +6,18 @@ esphome:
   name_add_mac_suffix: false
 
 api:
-  id: api_id
+  id: common_api
   encryption:
     key: !secret api_encryption_key
 
 ota:
-- id: ota_esphome
+- id: common_ota
   platform: esphome
   allow_partition_access: true
   encryption:
 
 wifi:
-  id: wifi_id
+  id: common_wifi
   ssid: !secret wifi_ssid
   password: !secret wifi_password
   ap: 

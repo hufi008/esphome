@@ -156,7 +156,7 @@ output:
     frequency: 2000Hz
 
 # touchscreen:
-#   - id: !extend my_touch
+#   - id: !extend common_touch
 #     on_touch:
 #       - lambda: |-
 #           ESP_LOGI("TOUCH", "Touch start id=%d x=%d y=%d",

@@ -22,7 +22,7 @@ spi:
 display:
   - platform: mipi_spi
     model: ILI9341
-    id: my_display
+    id: common_display
     spi_mode: MODE0
     data_rate: 40MHz
     cs_pin: ${pin_display_cs}
@@ -41,7 +41,7 @@ display:
 
 touchscreen:
   - platform: xpt2046
-    id: my_touch
+    id: common_touch
     cs_pin: ${pin_touch_cs}
     interrupt_pin: ${pin_touch_irq}
     update_interval: never

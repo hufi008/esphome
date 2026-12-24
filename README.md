@@ -53,6 +53,15 @@ esphome config .\devices\spoolman_scale.yaml
 esphome compile .\devices\spoolman_scale.yaml
 ```
 
+Alle Gerätekonfigurationen direkt unter `devices/` – ausgenommen Dateinamen, die `_IB` enthalten – lassen sich gesammelt prüfen bzw. kompilieren:
+
+```powershell
+.\scripts\config_all.ps1
+.\scripts\compile_all.ps1
+```
+
+Beide Skripte arbeiten die Dateien einzeln und alphabetisch ab, setzen nach einem Fehler mit dem nächsten Gerät fort und geben am Ende eine Fehlerübersicht sowie einen Fehler-Exitcode aus. Die ESPHome-CLI muss im PATH verfügbar sein.
+
 Gerätespezifische Befehle, Voraussetzungen und Besonderheiten stehen in der jeweiligen Projekt-README.
 
 ## Versionen

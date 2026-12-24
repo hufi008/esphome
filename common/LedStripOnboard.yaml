@@ -6,7 +6,7 @@
 # Onboard WS2812 LED
 light:
   - platform: esp32_rmt_led_strip
-    id: onboard_led
+    id: common_onboard_led
     name: "Onboard RGB"
     pin: GPIO48
     num_leds: 1

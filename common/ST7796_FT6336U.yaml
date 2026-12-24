@@ -28,7 +28,7 @@ i2c:
 display:
   - platform: mipi_spi
     model: ST7796
-    id: my_display
+    id: common_display
     spi_mode: MODE0
     data_rate: 40MHz
     cs_pin: ${pin_display_cs}
@@ -48,7 +48,7 @@ display:
 touchscreen:
   # adress: 0x38
   - platform: ft63x6
-    id: my_touch
+    id: common_touch
     i2c_id: my_i2c
     interrupt_pin: ${pin_touch_irq}
     reset_pin: ${pin_touch_reset}

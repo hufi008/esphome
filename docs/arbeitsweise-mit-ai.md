@@ -51,8 +51,10 @@ Für neu geschriebenen oder im Rahmen des konkreten Auftrags geänderten ESPHome
 
 ## 5. Änderungen und Git
 
-- Kleine, klar begrenzte und risikoarme Korrekturen können nach Prüfung direkt auf `main` erfolgen.
-- Neue Funktionen, größere Umbauten, Experimente und Änderungen über mehrere Projekte erhalten einen eigenen Feature-Branch.
+- Alle Änderungen – auch kleine, klar begrenzte und risikoarme Korrekturen – erfolgen auf einem eigenen Branch.
+- Änderungen an `main` werden ausschließlich über einen Pull Request integriert. Direkte Commits oder Pushes auf `main` sind ausgeschlossen.
+- Fehlersuche, temporäre Testkonfigurationen und Experimente mit offenem Lösungsweg erfolgen ausschließlich auf separaten, temporären Branches. Diese Branches werden nach Abschluss der Untersuchung gelöscht; temporäre Testdateien werden nicht in dauerhafte Branches übernommen.
+- Neue Funktionen, größere Umbauten und Änderungen über mehrere Projekte erhalten einen eigenen Feature-Branch.
 - Branches von einem ausdrücklich festgestellten aktuellen Ausgangsstand erstellen.
 - Änderungen klein und thematisch zusammenhängend halten.
 - Vor einem Commit Diff und betroffene Dateien prüfen.

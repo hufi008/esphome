@@ -19,7 +19,7 @@ font:
       type: gfonts
       family: Roboto Condensed
       weight: 400
-    id: font_small
+    id: common_font_small
     size: ${font_size_small}
     glyphs:
       - äöüÄÖÜß°»«
@@ -30,7 +30,7 @@ font:
       type: gfonts
       family: Roboto Condensed
       weight: 400
-    id: font_medium
+    id: common_font_medium
     size: ${font_size_medium}
     glyphs:
       - äöüÄÖÜß°»«
@@ -41,7 +41,7 @@ font:
       type: gfonts
       family: Roboto Condensed
       weight: 400
-    id: font_large
+    id: common_font_large
     size: ${font_size_large}
     glyphs:
       - äöüÄÖÜß°»«
@@ -52,7 +52,7 @@ font:
       type: gfonts
       family: Roboto Condensed
       weight: 400
-    id: font_huge
+    id: common_font_huge
     size: ${font_size_huge}
     glyphs:
       - äöüÄÖÜß°»«
@@ -63,7 +63,7 @@ font:
       type: gfonts
       family: Roboto Condensed
       weight: 400
-    id: font_giant
+    id: common_font_giant
     size: ${font_size_giant}
     glyphs:
       - äöüÄÖÜß°»«
@@ -431,7 +431,7 @@ sensor:
               if (isnan(x) || isnan(progress) || progress < 0 || x <= 0) return 0;
               return lroundf(100.0f * progress / x);
 
-  - id: !extend illuminance_id
+  - id: !extend common_illuminance
     on_value:
       then:
         - lvgl.label.update:
@@ -543,7 +543,7 @@ switch:
               lambda: return id(music_palette).primary().has_value();
             then:
               - light.turn_on:
-                  id: onboard_led
+                  id: common_onboard_led
                   effect: None
                   red: !lambda return id(music_palette).primary()->r / 255.0f;
                   green: !lambda return id(music_palette).primary()->g / 255.0f;
@@ -551,7 +551,7 @@ switch:
                   brightness: 25%
     on_turn_off:
       then:
-        - light.turn_off: onboard_led
+        - light.turn_off: common_onboard_led
 
 
 # Sendspin palette drives all visual outputs: LVGL and the LED strip.
@@ -565,7 +565,7 @@ sendspin_palette:
             switch.is_on: palette_led_enabled
           then:
             - light.turn_on:
-                id: onboard_led
+                id: common_onboard_led
                 effect: None
                 red: !lambda return x.r / 255.0f;
                 green: !lambda return x.g / 255.0f;
@@ -573,7 +573,7 @@ sendspin_palette:
                 brightness: 25%
   on_primary_clear:
     then:
-      - light.turn_off: onboard_led
+      - light.turn_off: common_onboard_led
   on_background_dark:
     then:
       - lvgl.page.update:
@@ -618,9 +618,9 @@ lvgl:
   default_group: my_lvgl_group
   buffer_size: 100%
   displays:
-    - my_display
+    - common_display
   touchscreens:
-    - my_touch
+    - common_touch
   on_idle:
     - timeout: 500ms
       then:
@@ -629,14 +629,14 @@ lvgl:
     dark_mode: true
     label:
       text_color: 0xFFFFFF
-      text_font: font_medium
+      text_font: common_font_medium
     button:
       bg_color: 0x23384A
       bg_opa: COVER
       radius: 8
       border_width: 0
       text_color: 0xFFFFFF
-      text_font: font_medium
+      text_font: common_font_medium
       pressed:
         bg_color: 0x315A78
   top_layer:
@@ -706,7 +706,7 @@ lvgl:
                 id: lvgl_label_status_title
                 text: "MUSICBOX"
                 text_color: 0xFFFFFF
-                text_font: font_small
+                text_font: common_font_small
                 align: LEFT_MID
                 x: 30
                 y: 0
@@ -831,14 +831,14 @@ lvgl:
                 text: "FIRMWARE-UPDATE"
                 width: 100%
                 text_align: CENTER
-                text_font: font_large
+                text_font: common_font_large
                 text_color: 0xFFFFFF
             - label:
                 id: lvgl_label_ota_progress
                 text: "Firmware wird übertragen …"
                 width: 100%
                 text_align: CENTER
-                text_font: font_medium
+                text_font: common_font_medium
                 text_color: 0xAFC8D8
             - bar:
                 id: lvgl_bar_ota_progress
@@ -881,7 +881,7 @@ lvgl:
                   text: "Musicbox"
                   width: 100%
                   text_align: CENTER
-                  text_font: font_large
+                  text_font: common_font_large
                   text_color: 0x00D2FF
               - obj:
                   width: 100%
@@ -910,7 +910,7 @@ lvgl:
               - label:
                   width: 100%
                   text_align: CENTER
-                  text_font: font_small
+                  text_font: common_font_small
                   text_color: 0x00D2FF
                   text: !lambda |-
                     return str_sprintf("PROJ %s | IDF: %s | ESP: %s",
@@ -975,14 +975,14 @@ lvgl:
                   text: "--:--"
                   width: 100%
                   text_align: CENTER
-                  text_font: font_giant
+                  text_font: common_font_giant
                   text_color: 0xFFFFFF
               - label:
                   id: lvgl_label_off_date
                   text: "Warte auf Zeit"
                   width: 100%
                   text_align: CENTER
-                  text_font: font_medium
+                  text_font: common_font_medium
                   text_color: 0xAFC8D8
 
     - id: lvgl_page_media
@@ -1042,7 +1042,7 @@ lvgl:
               - label:
                   id: lvgl_label_track_title
                   text: "Warte auf Titel ..."
-                  text_font: font_large
+                  text_font: common_font_large
                   text_align: CENTER
                   long_mode: SCROLL
                   grid_cell_row_pos: 0
@@ -1083,14 +1083,14 @@ lvgl:
                         width: 100%
                         text_align: CENTER
                         long_mode: SCROLL_CIRCULAR
-                        text_font: font_medium
+                        text_font: common_font_medium
                     - label:
                         id: lvgl_label_media_album
                         text: ""
                         width: 100%
                         text_align: CENTER
                         long_mode: SCROLL_CIRCULAR
-                        text_font: font_small
+                        text_font: common_font_small
                         text_color: 0xB0B0B0
 
               # Sleep timer and volume readout.
@@ -1114,12 +1114,12 @@ lvgl:
                     - label:
                         id: lvgl_label_sleep_timer
                         text: "Sleep: Off"
-                        text_font: font_small
+                        text_font: common_font_small
                         text_color: 0xAFC8D8
                     - label:
                         id: lvgl_label_volume
                         text: "VOL 100%"
-                        text_font: font_small
+                        text_font: common_font_small
                         text_color: 0xFFFFFF
 
               # Elapsed time, duration and progress bar.
@@ -1157,12 +1157,12 @@ lvgl:
                           - label:
                               id: lvgl_label_progress
                               text: "--:--"
-                              text_font: font_small
+                              text_font: common_font_small
                               text_color: 0xAFC8D8
                           - label:
                               id: lvgl_label_duration
                               text: "--:--"
-                              text_font: font_small
+                              text_font: common_font_small
                               text_color: 0xAFC8D8
                     - bar:
                         id: lvgl_bar_track_progress
@@ -1323,21 +1323,21 @@ lvgl:
                   text: "Manuell"
                   width: 100%
                   text_align: CENTER
-                  text_font: font_large
+                  text_font: common_font_large
                   text_color: 0xFFFFFF
               - label:
                   id: lvgl_label_illuminance
                   text: "Umgebung: -- lx"
                   width: 100%
                   text_align: CENTER
-                  text_font: font_medium
+                  text_font: common_font_medium
                   text_color: 0xAFC8D8
               - label:
                   id: lvgl_label_brightness_value
                   text: "Display: 75%"
                   width: 100%
                   text_align: CENTER
-                  text_font: font_large
+                  text_font: common_font_large
                   text_color: 0x35A7D8
               - slider:
                   id: lvgl_slider_backlight
@@ -1353,12 +1353,12 @@ lvgl:
                   click_focusable: false
                   align: CENTER
                   text: "Automatik"
-                  text_font: font_medium
+                  text_font: common_font_medium
               - label:
                   text: "Drehen: Helligkeit  |  Drücken: Auto"
                   width: 100%
                   text_align: CENTER
-                  text_font: font_small
+                  text_font: common_font_small
                   text_color: 0xAFC8D8
 
     - id: lvgl_page_sleeptimer
@@ -1389,7 +1389,7 @@ lvgl:
             widgets:
               - label:
                   text: "Ausschalten nach"
-                  text_font: font_medium
+                  text_font: common_font_medium
               - obj:
                   width: 75%
                   height: 42
@@ -1402,7 +1402,7 @@ lvgl:
                         id: lvgl_dropdown_sleep_timer
                         width: 100%
                         height: 42
-                        text_font: font_medium
+                        text_font: common_font_medium
                         dir: BOTTOM
                         options:
                           - "Aus"
@@ -1412,18 +1412,18 @@ lvgl:
                           - "60 Minuten"
                         dropdown_list:
                           max_height: 140
-                          text_font: font_small
+                          text_font: common_font_small
                         indicator:
                           text_font: montserrat_16
 
               - label:
                   text: "Der Countdown läuft während der Wiedergabe."
-                  text_font: font_small
+                  text_font: common_font_small
                   text_color: 0xAFC8D8
                   text_align: CENTER
               - label:
                   text: "Jede Bedienung setzt ihn zurück."
-                  text_font: font_small
+                  text_font: common_font_small
                   text_color: 0xAFC8D8
                   text_align: CENTER
 
@@ -1450,7 +1450,7 @@ lvgl:
                     );
                   align: CENTER
                   text_align: CENTER
-                  text_font: font_large
+                  text_font: common_font_large
 
     - id: lvgl_page_info
       on_load:
@@ -1483,14 +1483,14 @@ lvgl:
                   text: "--:--"
                   width: 100%
                   text_align: CENTER
-                  text_font: font_huge
+                  text_font: common_font_huge
                   text_color: 0xFFFFFF
               - label:
                   id: lvgl_label_info_date
                   text: "Warte auf Zeit"
                   width: 100%
                   text_align: CENTER
-                  text_font: font_small
+                  text_font: common_font_small
                   text_color: 0xAFC8D8
               - obj:
                   width: 100%
@@ -1516,7 +1516,7 @@ lvgl:
                         id: lvgl_label_info_weather
                         text: "Wetter: --"
                         width: 58%
-                        text_font: font_small
+                        text_font: common_font_small
                         text_color: 0xFFFFFF
                         long_mode: SCROLL
                     - label:
@@ -1524,7 +1524,7 @@ lvgl:
                         text: "--.- °C"
                         width: 25%
                         text_align: RIGHT
-                        text_font: font_small
+                        text_font: common_font_small
                         text_color: 0xFFC66D
               - obj:
                   width: 100%
@@ -1542,17 +1542,17 @@ lvgl:
                     - label:
                         id: lvgl_label_info_pressure
                         text: "Luft -- hPa"
-                        text_font: font_small
+                        text_font: common_font_small
                         text_color: 0xB0B0B0
                     - label:
                         id: lvgl_label_info_humidity
                         text: "Feuchte --%"
-                        text_font: font_small
+                        text_font: common_font_small
                         text_color: 0x6CB7E8
                     - label:
                         id: lvgl_label_info_wind
                         text: "Wind -- km/h"
-                        text_font: font_small
+                        text_font: common_font_small
                         text_color: 0x8CCF9B
               - obj:
                   width: 100%
@@ -1589,7 +1589,7 @@ lvgl:
                           - label:
                               id: lvgl_label_info_sunrise
                               text: "Aufgang --:--"
-                              text_font: font_small
+                              text_font: common_font_small
                               text_color: 0xFFC66D
                     - obj:
                         width: 48%
@@ -1613,7 +1613,7 @@ lvgl:
                           - label:
                               id: lvgl_label_info_sunset
                               text: "Untergang --:--"
-                              text_font: font_small
+                              text_font: common_font_small
                               text_color: 0xFF9A72
               - obj:
                   width: 100%
@@ -1639,7 +1639,7 @@ lvgl:
                     - label:
                         id: lvgl_label_info_moon
                         text: "Mondphase: Unbekannt"
-                        text_font: font_small
+                        text_font: common_font_small
                         text_color: 0xB0C7E8
 
     - id: lvgl_page_library
@@ -1672,7 +1672,7 @@ lvgl:
                   visible_row_count: 5
                   scrollbar_mode: "ON"
                   selected_index: 0
-                  text_font: font_large
+                  text_font: common_font_large
                   text_color: 0xFFFFFF
                   bg_opa: TRANSP
                   border_width: 0

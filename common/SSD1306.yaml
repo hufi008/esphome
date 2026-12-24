@@ -15,13 +15,13 @@ substitutions:
 display:
   - platform: ssd1306_i2c
     model: SSD1306_128X64
-    id: my_display
-    i2c_id: my_i2c_display
+    id: common_display
+    i2c_id: common_i2c
     address: ${ssd_addr}
     update_interval: 50ms
 
 font:
-  - id: font_small
+  - id: common_font_small
     file:
       type: gfonts
       family: Roboto Condensed
@@ -32,7 +32,7 @@ font:
     glyphsets:
       - GF_Latin_Kernel
 
-  - id: font_medium
+  - id: common_font_medium
     file:
       type: gfonts
       family: Roboto Condensed
@@ -43,7 +43,7 @@ font:
     glyphsets:
       - GF_Latin_Kernel
 
-  - id: font_large
+  - id: common_font_large
     file:
       type: gfonts
       family: Roboto Condensed
@@ -54,7 +54,7 @@ font:
     glyphsets:
       - GF_Latin_Kernel
 
-  - id: font_huge
+  - id: common_font_huge
     file:
       type: gfonts
       family: Roboto Condensed
@@ -65,7 +65,7 @@ font:
     glyphsets:
       - GF_Latin_Kernel
 
-  - id: font_giant
+  - id: common_font_giant
     file:
       type: gfonts
       family: Roboto Condensed

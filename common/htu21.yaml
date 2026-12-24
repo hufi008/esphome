@@ -9,12 +9,12 @@ sensor:
     update_interval: 60s
     address: ${htu21_addr}
     temperature:
-      id: my_room_temp
+      id: common_temperature
       name: "Temperature"
       device_class: temperature
       state_class: measurement
     humidity:
-      id: my_room_hum
+      id: common_humidity
       name: "Humidity"
       device_class: humidity
       state_class: measurement

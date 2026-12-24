@@ -10,7 +10,7 @@ packages:
 
 # I²C-Bus und daran angeschlossene Hardware
 i2c:
-  - id: my_i2c_display
+  - id: common_i2c
     sda: ${i2c_sda_pin}
     scl: ${i2c_scl_pin}
     scan: true

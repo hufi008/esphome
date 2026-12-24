@@ -11,8 +11,6 @@ Dieses Repository bündelt mehrere ESPHome-Projekte, konkrete Gerätekonfigurati
 | **Voice Satellite** | ESP32-S3-basierter Home-Assistant-Sprachassistent mit Mikrofon, Audioausgabe, OLED und LED-Statusanzeige. | [Projekt-README](voice_satellite/README.md) |
 | **MusicBox** | Sendspin-Musikplayer mit Touchdisplay, I²S-Audio, Drehgeber und Bibliothek. | [Projekt-README](musicbox/README.md) |
 | **Akkubox** | Batteriebetriebenes Sendspin-Gerät mit reduziertem Funktionsumfang. | [Projekt-README](akkubox/README.md) |
-| **RFID CFS Writer** | ESPHome-Gerät zum Beschreiben von RFID-Tags für das Creality Filament System. | [Projekt-README](rfid_cfs/README.md) |
-| **PN532 CFS-Komponente** | Lokale ESPHome-Komponente mit CFS-spezifischen PN532-Funktionen. | [Komponenten-README](my_components/pn532_cfs/README.md) |
 
 ## Zusammenarbeit und Entwicklung
 
@@ -28,8 +26,7 @@ Dieses Repository bündelt mehrere ESPHome-Projekte, konkrete Gerätekonfigurati
 | `common/` | Wiederverwendbare Board-Grundlagen, generische Hardware-Bausteine und Sensor-Konfigurationen |
 | `musicbox/`, `akkubox/` | Projektpakete und Projekt-READMEs |
 | `saurons_eye/`, `spoolman_scale/`, `voice_satellite/` | Projektpakete und jeweilige Projekt-READMEs |
-| `rfid_cfs/` | Dokumentation des RFID-CFS-Writers |
-| `my_components/` | Eigene ESPHome-Komponenten |
+| `my_components/` | Eigene ESPHome-Komponenten, darunter die von der Spoolman-Waage verwendete PN532-CFS-Komponente |
 | `sounds/` | Audiodateien des Voice Satellite |
 | `tests/` | Test- und Experimentierkonfigurationen |
 

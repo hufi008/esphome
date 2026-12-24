@@ -20,7 +20,7 @@ display:
       }
 
       it.line(0, 15, 127, 15);
-      it.print(0, 0, id(font_medium), id(display_title).c_str());
+      it.print(0, 0, id(common_font_medium), id(display_title).c_str());
 
       int cx = 64;
       int cy = 40;
@@ -33,19 +33,19 @@ display:
 
       const uint32_t now_ms = millis();
       if (id(display_message3).empty() && id(display_message2).empty()) {
-        voice_satellite::scroll_marquee(it, cx, cy, width, id(font_huge),
+        voice_satellite::scroll_marquee(it, cx, cy, width, id(common_font_huge),
                                         id(display_message1), TextAlign::CENTER, now_ms);
       } else if (id(display_message3).empty()) {
-        voice_satellite::scroll_marquee(it, cx, cy - 10, width, id(font_large),
+        voice_satellite::scroll_marquee(it, cx, cy - 10, width, id(common_font_large),
                                         id(display_message1), TextAlign::CENTER, now_ms);
-        voice_satellite::scroll_marquee(it, cx, cy + 10, width, id(font_large),
+        voice_satellite::scroll_marquee(it, cx, cy + 10, width, id(common_font_large),
                                         id(display_message2), TextAlign::CENTER, now_ms);
       } else {
-        voice_satellite::scroll_marquee(it, cx, cy - 13, width, id(font_medium),
+        voice_satellite::scroll_marquee(it, cx, cy - 13, width, id(common_font_medium),
                                         id(display_message1), TextAlign::CENTER, now_ms);
-        voice_satellite::scroll_marquee(it, cx, cy, width, id(font_medium),
+        voice_satellite::scroll_marquee(it, cx, cy, width, id(common_font_medium),
                                         id(display_message2), TextAlign::CENTER, now_ms);
-        voice_satellite::scroll_marquee(it, cx, cy + 13, width, id(font_medium),
+        voice_satellite::scroll_marquee(it, cx, cy + 13, width, id(common_font_medium),
                                         id(display_message3), TextAlign::CENTER, now_ms);
       }
 

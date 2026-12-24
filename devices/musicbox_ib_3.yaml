@@ -52,7 +52,7 @@ substitutions:
   # 5V                       # -> VIN
 
 esphome:
-
+  build_path: "C:/Users/Ingo/AppData/Local/esphome/build/musicbox_ib_3"
 wifi:
   power_save_mode: NONE
   output_power: 19.5dBm

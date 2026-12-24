@@ -1,4 +1,4 @@
-# musicbox_ib_1.yaml
+# musicbox_IB1.yaml
 
 substitutions:
   # ========================================================
@@ -51,7 +51,7 @@ substitutions:
   # 5V                       # -> VIN
 
 esphome:
-  build_path: "C:/Users/Ingo/AppData/Local/esphome/build/musicbox_ib_1"
+  build_path: "C:/Users/Ingo/AppData/Local/esphome/build/musicbox_IB1"
 wifi:
   power_save_mode: NONE
   output_power: 19.5dBm

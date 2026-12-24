@@ -1,35 +1,31 @@
-# musicbox_ib_new.yaml
+# musicbox_IB3.yaml
 
 substitutions:
   # ========================================================
   # --- GENERELL ---
   # ========================================================
-  device_name: "musicbox-ib-new"
-  friendly_name: "MusicBox IB New"
-  page_off_min_press_ms: "25"
+  device_name: "musicbox-ib3"
+  # device_name: "esphome-web-a2f8c0"
+  friendly_name: "MusicBox IB3"
+  page_off_min_press_ms: "0"
   media_player_entity_id: "media_player.${ friendly_name | lower | replace(' ', '_') }"
   weather_forecast_id: weather.forecast_home
 
-  # Zusätzlich I2C Klima verbaut!!!
-  htu21_addr: 0x40
-
   # ========================================================
-  # --- LINKE SEITE: (3V3) ST7796/FT6336U, Drehimpulsgeber ---
+  # --- LINKE SEITE: (3V3) ILI9341/XPT2046, Drehimpulsgeber ---
   # ========================================================
-  # 3V3                      # -> VCC
+  # --- ILI9341 Block ---
+  # 3V3                      # -> VCC (ggf. J1 trennen)
   # GND                      # -> GND
-  pin_display_cs:    GPIO4   # -> LCD_CS
-  pin_display_reset: GPIO5   # -> LCD_RST
-  pin_display_dc:    GPIO6   # -> LCD_DS
-  pin_spi_mosi:      GPIO7   # -> SDI(MOSI)
-  pin_spi_clk:       GPIO15  # -> SCK
-  pin_display_led:   GPIO16  # -> LED
-  pin_spi_miso:      GPIO17  # -> SDO(MISO) nicht verbinden
-
-  pin_touch_irq:     GPIO18  # -> CTP_INT
-  pin_touch_reset:   GPIO08  # -> CTP_RST
-  pin_i2c_scl:       GPIO09  # -> CTP_SCL
-  pin_i2c_sda:       GPIO10  # -> CTP_SDA
+  pin_display_cs:    GPIO4   # -> CS (Display)
+  pin_display_reset: GPIO5   # -> RESET (Display)
+  pin_display_dc:    GPIO6   # -> D/C (Display)
+  pin_spi_mosi:      GPIO7   # -> SDI(MOSI) und T_DIN
+  pin_spi_clk:       GPIO15  # -> SCK und T_CLK
+  pin_touch_cs:      GPIO16  # -> T_CS
+  pin_display_led:   GPIO17  # -> LED
+  pin_spi_miso:      GPIO18  # -> SDO/MISO
+  pin_touch_irq:     GPIO8   # -> T_IRQ
 
   # --- KY-040 Drehgeber ---
   pin_encoder_clk:   GPIO12  # -> CLK
@@ -56,7 +52,7 @@ substitutions:
   # 5V                       # -> VIN
 
 esphome:
-  build_path: "C:/Users/Ingo/AppData/Local/esphome/build/musicbox_ib_new"
+  build_path: "C:/Users/Ingo/AppData/Local/esphome/build/musicbox_IB3"
 wifi:
   power_save_mode: NONE
   output_power: 19.5dBm
@@ -66,23 +62,7 @@ logger:
   logs:
     esp-idf.httpd: ERROR
     sendspin.player: ERROR
-    ft63x6: INFO
-
-sensor:
-  - platform: htu21d
-    id: climate_id
-    update_interval: 60s
-    address: ${htu21_addr}
-    temperature:
-      id: room_temp
-      name: "Temperature"
-      device_class: temperature
-      state_class: measurement
-    humidity:
-      id: room_hum
-      name: "Humidity"
-      device_class: humidity
-      state_class: measurement
+    xpt2046: INFO
 
 external_components:
   - source:
@@ -93,13 +73,9 @@ external_components:
 packages:
   base: !include ../common/base-s3_devkitc_1.yaml
   onboard_led: !include ../common/LedStripOnboard.yaml
-  display: !include ../common/ST7796_FT6336U.yaml
-  illuminance: !include ../common/bh1750.yaml
+  display: !include ../common/ILI9341_XPT2046.yaml
+  illuminance: !include ../common/bh1750_sim.yaml
   hardware: !include ../musicbox/hardware.yaml
   library: !include ../musicbox/library.yaml
   display_ui: !include ../musicbox/display.yaml
   functions: !include ../musicbox/main.yaml
-
-display:
-  - id: !extend my_display
-    invert_colors: true

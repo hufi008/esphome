@@ -89,8 +89,8 @@ sensor:
     icon: "mdi:wifi-marker"
     entity_category: diagnostic
     lambda: |-
-      if (id(wifi_id).is_connected())
-        return id(wifi_id).get_wifi_channel();
+      if (id(common_wifi).is_connected())
+        return id(common_wifi).get_wifi_channel();
       return NAN;    
     update_interval: 30s      
 

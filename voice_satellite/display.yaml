@@ -143,8 +143,8 @@ script:
     then:
       - lambda: |-
           id(my_status_symbols)[0] =
-            id(wifi_id).is_ap_active() ? id(symbol_wifi_ap) :
-            !id(wifi_id).is_connected() ? nullptr :
+            id(common_wifi).is_ap_active() ? id(symbol_wifi_ap) :
+            !id(common_wifi).is_connected() ? nullptr :
             id(my_wifi_rssi).state > -55 ? id(symbol_wifi_4) :
             id(my_wifi_rssi).state > -65 ? id(symbol_wifi_3) :
             id(my_wifi_rssi).state > -75 ? id(symbol_wifi_2) :
@@ -152,7 +152,7 @@ script:
           id(my_status_symbols)[1] =
             id(my_microphone).get_mute_state() ? id(symbol_deaf) :
             id(va_engine).get_api_connection() != nullptr ? id(symbol_va) :
-            id(api_id).is_connected() ? id(symbol_api) : nullptr;
+            id(common_api).is_connected() ? id(symbol_api) : nullptr;
 
           // The Music Player is the master for the shared mute state.
           // Announcements remain visible even while music power is off.

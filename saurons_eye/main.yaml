@@ -1,7 +1,7 @@
 # saurons_eye/main.yaml
 
 display:
-  - id: !extend my_display
+  - id: !extend common_display
     update_interval: ${eye_update_interval}
     auto_clear_enabled: false
     lambda: |-

@@ -21,7 +21,7 @@ spi:
 display:
   - platform: mipi_spi
     model: GC9A01A
-    id: my_display
+    id: common_display
     spi_id: my_spi
     cs_pin: ${pin_display_cs}
     dc_pin: ${pin_display_dc}

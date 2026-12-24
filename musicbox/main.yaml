@@ -9,7 +9,7 @@ esphome:
   on_boot:
     - priority: -100
       then:
-        - light.turn_off: onboard_led
+        - light.turn_off: common_onboard_led
         - lambda: id(backlight_pwm).set_level(0.0f);
         - lvgl.widget.hide: lvgl_img_status_api
         - lvgl.page.show: lvgl_page_boot
@@ -154,12 +154,12 @@ script:
             return id(custom_wifi_image)[level];
       - if:
           condition:
-            lambda: return id(wifi_id).is_connected();
+            lambda: return id(common_wifi).is_connected();
           then:
             - lvgl.widget.show: lvgl_img_status_wifi
       - if:
           condition:
-            lambda: return !id(wifi_id).is_connected();
+            lambda: return !id(common_wifi).is_connected();
           then:
             - lvgl.widget.hide: lvgl_img_status_wifi
       - if:
@@ -216,11 +216,11 @@ script:
                 float brightness;
 
                 if (id(backlight_auto).state) {
-                  if (isnan(id(illuminance_id).state)) {
+                  if (isnan(id(common_illuminance).state)) {
                     brightness = 0.75f;
                     ESP_LOGD(__FILE__, "Backlight AUTO: sensor NaN => 75%%");
                   } else {
-                    const float lux = clamp(id(illuminance_id).state, 2.0f, 1000.0f);
+                    const float lux = clamp(id(common_illuminance).state, 2.0f, 1000.0f);
                     brightness = log10f(lux) / log10f(1000.0f);
                     ESP_LOGD(__FILE__, "Backlight AUTO: %.1f lx => %.0f%%",
                              lux, brightness * 100.0f);
@@ -234,7 +234,7 @@ script:
                 id(backlight_pwm).set_level(brightness);
 
 ota:
-  - id: !extend ota_esphome
+  - id: !extend common_ota
     on_begin:
       then:
         - media_player.stop: sendspin_player

@@ -33,7 +33,7 @@ font:
     size: ${font_size_large}
 
 display:
-  - id: !extend my_display
+  - id: !extend common_display
     update_interval: 50ms
     auto_clear_enabled: false
     lambda: |-

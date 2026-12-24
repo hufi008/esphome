@@ -252,7 +252,7 @@ display:
         float rssi = id(wifi_rssi).state;
         
         // Prüft, ob der ESP ein eigenes Netz aufspannt (AP-Modus)
-        if (id(wifi_id).is_ap_active()) {
+        if (id(common_wifi).is_ap_active()) {
           it.image(icon_x, icon_y, id(symbol_wifi_ap)); // Ihr Symbol für AP-Modus
         } 
         // Falls nicht im AP-Modus, normales Signal anzeigen
@@ -274,7 +274,7 @@ display:
       icon_x -= 18; 
       {
         // --- HOME ASSISTANT / API SYMBOL ---
-        if (id(api_id).is_connected()) {
+        if (id(common_api).is_connected()) {
           it.image(icon_x, icon_y, id(symbol_api));
         }
       }      

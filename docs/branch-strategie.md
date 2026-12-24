@@ -6,7 +6,9 @@ Diese Regeln beschreiben die tatsächliche Entwicklungsweise im Repository `hufi
 
 - `main` ist der stabile, integrierte Gesamtstand der aktiv gepflegten Projekte.
 - Feature-Branches isolieren neue Funktionen, größere Umbauten, Experimente und thematisch zusammenhängende Änderungen.
-- Kleine, klar begrenzte und risikoarme Korrekturen können direkt auf `main` erfolgen.
+- Jede Änderung wird auf einem eigenen Branch vorbereitet und ausschließlich per Pull Request nach `main` integriert.
+- Direkte Commits und Pushes auf `main` sind ausgeschlossen.
+- Fehlersuche, temporäre Testkonfigurationen und Experimente erfolgen auf separaten, temporären Branches, die nach Abschluss gelöscht werden.
 - Releases markieren bewusst abgeschlossene und ausreichend geprüfte Projektstände.
 - `master` ist kein Bestandteil des aktuellen regulären Workflows. Es gibt keine geplante MusicBox-Portierung von `master`.
 
@@ -21,12 +23,12 @@ Diese Regeln beschreiben die tatsächliche Entwicklungsweise im Repository `hufi
 
 ## 2. Feature-Branches
 
-Einen eigenen Branch verwenden für:
+Für jede Änderung einen eigenen Branch verwenden, insbesondere für:
 
 - neue Funktionen,
 - größere Umbauten oder Refactorings,
 - Änderungen an mehreren Dateien oder Projekten,
-- Experimente oder Arbeiten mit noch offenem Lösungsweg,
+- Änderungen mit mehreren zusammenhängenden Teilaufgaben,
 - eigenständige Dokumentationsüberarbeitungen.
 
 Beispiele:
@@ -43,7 +45,9 @@ Ablauf:
 4. Diff und betroffene Dateien prüfen.
 5. Passende Konfigurationsprüfungen, Builds und gegebenenfalls Hardwaretests durchführen.
 6. Pull Request erstellen und prüfen.
-7. Nach erfolgreichem Merge den Feature-Branch löschen, sofern keine weitere Arbeit darauf basiert.
+7. Nach erfolgreichem Merge den Arbeits-Branch löschen. Temporäre Diagnose-Branches werden nach Abschluss der Untersuchung gelöscht.
+
+Temporäre Testdateien werden nicht in dauerhafte Feature-Branches übernommen.
 
 Nicht eingecheckte Änderungen dürfen nicht überschrieben oder versehentlich mitcommittet werden.
 
@@ -72,16 +76,16 @@ Für MusicBox werden projektbezogene Tags verwendet:
 
 Ein Release erst erstellen, wenn der Stand bewusst freigegeben und ausreichend geprüft wurde. Die Projektversion, der Tag und der Release-Inhalt müssen zusammenpassen.
 
-## 5. Direkt auf main oder eigener Branch?
+## 5. Branch-Auswahl und Integration
 
 | Änderung | Vorgehen |
 |---|---|
-| Kleine, risikoarme Korrektur an einer Stelle | Direkt auf `main` möglich |
+| Jede Änderung, auch kleine Korrekturen | Eigener Branch und Pull Request |
 | Neue Funktion oder mehrere betroffene Dateien | Feature-Branch |
 | Größerer Umbau / Refactoring | Feature-Branch |
-| Experiment mit offenem Lösungsweg | Feature-Branch |
+| Experiment oder Fehlersuche | Temporärer Diagnose-Branch, anschließend löschen |
 | Eigenständige Dokumentationsüberarbeitung | Eigener Dokumentations-Branch |
 
 ## Kurzfassung
 
-`main` ist der stabile Gesamtstand. Feature-Branches trennen größere oder eigenständige Arbeiten. Versionsnummern und Tags folgen den Regeln des jeweiligen Projekts. Builds und Hardwaretests werden getrennt ausgewiesen.
+`main` ist der stabile Gesamtstand. Jede Änderung wird auf einem eigenen Branch vorbereitet und per Pull Request integriert. Experimente und Fehlersuche bleiben auf temporären Diagnose-Branches, die anschließend gelöscht werden. Versionsnummern und Tags folgen den Regeln des jeweiligen Projekts. Builds und Hardwaretests werden getrennt ausgewiesen.

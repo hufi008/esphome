@@ -13,3 +13,12 @@ enum class FaceMode : uint8_t {
   CONFUSED = 5,
   WINK = 6,
 };
+
+// Voice Assistant lifecycle, independent of the face expression selector.
+enum class VoiceState : uint8_t {
+  IDLE = 0,
+  AWAKE = 1,
+  LISTENING = 2,
+  THINKING = 3,
+  ANSWERING = 4,
+};

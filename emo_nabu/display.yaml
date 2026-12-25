@@ -7,6 +7,12 @@ globals:
     restore_value: no
     initial_value: 'FaceMode::AUTO'
 
+  # Voice Assistant state controls sleep/awake independently of FaceMode.
+  - id: voice_state
+    type: VoiceState
+    restore_value: no
+    initial_value: 'VoiceState::IDLE'
+
   # Expression currently rendered by the display.
   - id: face_expression
     type: FaceMode
@@ -42,6 +48,14 @@ display:
       // The yellow status area (rows 0–15) remains reserved.
       it.line(0, 15, 127, 15);
 
+      // Sleep while idle; the wake word immediately opens both eyes.
+      if (id(voice_state) == VoiceState::IDLE) {
+        it.line(23, 40, 51, 40);
+        it.line(77, 40, 105, 40);
+        return;
+      }
+
+      const bool voice_active = true;
       int eye_width = 34;
       int eye_height = 30;
       int left_x = 20;
@@ -55,7 +69,8 @@ display:
       bool right_closed = false;
 
       // Select the eye shape. Motion within each expression remains continuous.
-      switch (id(face_expression)) {
+      if (!voice_active) {
+        switch (id(face_expression)) {
         case FaceMode::HAPPY:
           eye_width = 38;
           eye_height = 13;
@@ -112,11 +127,12 @@ display:
           right_closed = left_closed;
           break;
         }
+        }
       }
 
       // Morph each expression through a short blink-like transition.
       const uint32_t transition_elapsed = t - id(face_transition_started);
-      if (transition_elapsed < 300) {
+      if (!voice_active && transition_elapsed < 300) {
         const float transition_progress = transition_elapsed / 300.0f;
         const float transition_scale = transition_progress < 0.5f
             ? 1.0f - transition_progress * 2.0f

@@ -1,0 +1,92 @@
+# EMO Nabu – minimaler Home-Assistant-Voice-Assistant
+
+micro_wake_word:
+  id: wake_word_engine
+  task_core: 0
+  microphone:
+    microphone: my_microphone
+    bits_per_sample: 16
+    channels: 0
+    gain_factor: 12
+  models:
+    - model: okay_nabu
+      id: wake_word_model
+  on_wake_word_detected:
+    - lambda: id(voice_state) = VoiceState::AWAKE;
+    - voice_assistant.start:
+        wake_word: !lambda return wake_word;
+
+voice_assistant:
+  id: va_engine
+  microphone:
+    - microphone: my_microphone
+      channels: 0
+    - microphone: my_microphone
+      channels: 1
+  speaker: my_hw_speaker
+  micro_wake_word: wake_word_engine
+  use_wake_word: false
+  auto_gain: 16dBFS
+  noise_suppression_level: 1
+  volume_multiplier: 2.0
+  conversation_timeout: 300s
+
+  on_client_connected:
+    - delay: 300ms
+    - if:
+        condition:
+          voice_assistant.connected:
+        then:
+          - micro_wake_word.start:
+
+  on_client_disconnected:
+    - micro_wake_word.stop:
+    - lambda: id(voice_state) = VoiceState::IDLE;
+
+  on_start:
+    - lambda: id(voice_state) = VoiceState::AWAKE;
+
+  on_listening:
+    - lambda: id(voice_state) = VoiceState::LISTENING;
+
+  on_stt_vad_end:
+    - lambda: id(voice_state) = VoiceState::THINKING;
+
+  # Fallback for STT providers that do not emit on_stt_vad_end.
+  on_stt_end:
+    - lambda: |-
+        id(voice_state) = VoiceState::THINKING;
+        ESP_LOGI("emo_nabu", "STT: %s", x.c_str());
+
+  on_tts_start:
+    - lambda: |-
+        id(voice_state) = VoiceState::ANSWERING;
+        ESP_LOGI("emo_nabu", "TTS response started");
+
+  on_end:
+    - wait_until:
+        condition:
+          not:
+            voice_assistant.is_running:
+    - lambda: id(voice_state) = VoiceState::IDLE;
+    - if:
+        condition:
+          and:
+            - voice_assistant.connected:
+            - not:
+                micro_wake_word.is_running:
+        then:
+          - micro_wake_word.start:
+
+  on_error:
+    - lambda: |-
+        id(voice_state) = VoiceState::IDLE;
+        ESP_LOGW("emo_nabu", "Voice Assistant error (%s): %s", code.c_str(), message.c_str());
+    - if:
+        condition:
+          and:
+            - voice_assistant.connected:
+            - not:
+                micro_wake_word.is_running:
+        then:
+          - micro_wake_word.start:

@@ -18,12 +18,12 @@ substitutions:
   led_din_pin: "GPIO42"
   led_count: "10"
 
-  # INMP441 (für den Prototyp nicht eingebunden)
+  # INMP441
   mic_ws_pin: "GPIO06"
   mic_sck_pin: "GPIO05"
   mic_sd_pin: "GPIO04"
 
-  # MAX98357A (für den Prototyp nicht eingebunden)
+  # MAX98357A
   spk_lrc_pin: "GPIO40"
   spk_bclk_pin: "GPIO39"
   spk_din_pin: "GPIO38"
@@ -36,6 +36,8 @@ substitutions:
 
 packages:
   base: !include ../common/base-s3_devkitc_1.yaml
+  emo_audio: !include ../emo_nabu/audio.yaml
+  emo_assistant: !include ../emo_nabu/assistant.yaml
   emo_display: !include ../emo_nabu/display.yaml
   emo_main: !include ../emo_nabu/main.yaml
 

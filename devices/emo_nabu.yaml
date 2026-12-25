@@ -77,10 +77,22 @@ display:
       const int left_x = 20;
       const int right_x = 74;
 
+      // Abgerundete Augen aus den dokumentierten Grundformen zusammensetzen.
+      // Der Radius schrumpft beim Blinzeln mit der Augenhöhe.
+      const int radius = std::min(9, eye_height / 2);
+      auto draw_eye = [&](int x) {
+        it.filled_rectangle(x + radius, eye_y, eye_width - 2 * radius, eye_height);
+        it.filled_rectangle(x, eye_y + radius, eye_width, eye_height - 2 * radius);
+        it.filled_circle(x + radius, eye_y + radius, radius);
+        it.filled_circle(x + eye_width - radius, eye_y + radius, radius);
+        it.filled_circle(x + radius, eye_y + eye_height - radius, radius);
+        it.filled_circle(x + eye_width - radius, eye_y + eye_height - radius, radius);
+      };
+
       // Augen vollständig im blauen Displaybereich (Zeilen 16 bis 63).
       if (eye_height > 3) {
-        it.filled_rounded_rectangle(left_x, eye_y, eye_width, eye_height, 9);
-        it.filled_rounded_rectangle(right_x, eye_y, eye_width, eye_height, 9);
+        draw_eye(left_x);
+        draw_eye(right_x);
 
         const int pupil_y = eye_y + eye_height / 2;
         const int pupil_x_left = left_x + eye_width / 2 + gaze;

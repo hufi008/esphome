@@ -136,9 +136,9 @@ display:
         it.filled_rectangle(x + radius, y, width - 2 * radius, height);
         it.filled_rectangle(x, y + radius, width, height - 2 * radius);
         it.filled_circle(x + radius, y + radius, radius);
-        it.filled_circle(x + width - radius, y + radius, radius);
-        it.filled_circle(x + radius, y + height - radius, radius);
-        it.filled_circle(x + width - radius, y + height - radius, radius);
+        it.filled_circle(x + width - radius - 1, y + radius, radius);
+        it.filled_circle(x + radius, y + height - radius - 1, radius);
+        it.filled_circle(x + width - radius - 1, y + height - radius - 1, radius);
       };
 
       if (!left_closed) {

@@ -12,6 +12,7 @@ Die Projektlogik liegt in den jeweiligen Projektverzeichnissen; gemeinsam verwen
 | `akkubox_*.yaml` | [Akkubox](../akkubox/README.md) |
 | `spoolman_scale.yaml` | [Spoolman-Waage](../spoolman_scale/README.md) |
 | `voice_satellite_*.yaml` | [Voice Satellite](../voice_satellite/README.md) |
+| `emo_nabu.yaml` | [EMO Nabu](../emo_nabu/README.md) |
 | `Saurons Eye *.yaml` | [Saurons Eye](../saurons_eye/README.md) |
 
 Weitere Dateien können Testgeräte, Lautsprecher, LED-Strips oder temporäre Experimente enthalten. Nicht jede Datei ist ein eigenständiges Projekt.

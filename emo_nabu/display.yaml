@@ -1,0 +1,219 @@
+# EMO Nabu – Display und reine Darstellung der Augen
+
+globals:
+  # Requested mode: AUTO or an expression selected by project logic.
+  - id: face_mode
+    type: FaceMode
+    restore_value: no
+    initial_value: 'FaceMode::AUTO'
+
+  # Voice Assistant state controls sleep/awake independently of FaceMode.
+  - id: voice_state
+    type: VoiceState
+    restore_value: no
+    initial_value: 'VoiceState::IDLE'
+
+  # Expression currently rendered by the display.
+  - id: face_expression
+    type: FaceMode
+    restore_value: no
+    initial_value: 'FaceMode::NEUTRAL'
+
+  # Display-side transition tracking; independent of expression selection.
+  - id: face_last_expression
+    type: FaceMode
+    restore_value: no
+    initial_value: 'FaceMode::NEUTRAL'
+  - id: face_transition_started
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+
+display:
+  - platform: ssd1306_i2c
+    model: SSD1306_128X64
+    id: emo_display
+    i2c_id: common_i2c
+    address: ${ssd_addr}
+    update_interval: 40ms
+    lambda: |-
+      const uint32_t t = millis();
+      const float phase = t / 1000.0f;
+
+      if (id(face_expression) != id(face_last_expression)) {
+        id(face_last_expression) = id(face_expression);
+        id(face_transition_started) = t;
+      }
+
+      // The yellow status area (rows 0–15) remains reserved.
+      it.line(0, 15, 127, 15);
+
+      // Sleep while idle; the wake word immediately opens both eyes.
+      if (id(voice_state) == VoiceState::IDLE) {
+        it.line(23, 40, 51, 40);
+        it.line(77, 40, 105, 40);
+        return;
+      }
+
+      int eye_width = 34;
+      int eye_height = 30;
+      int left_x = 20;
+      int right_x = 74;
+      int left_y = 25;
+      int right_y = 25;
+      int pupil_radius = 6;
+      int gaze = (int) (sinf(phase * 0.65f) * 5.0f);
+      bool draw_pupils = true;
+      bool left_closed = false;
+      bool right_closed = false;
+
+      // Voice states take priority over the independently selected expression.
+      switch (id(voice_state)) {
+        case VoiceState::LISTENING:
+          // Focused, slightly strained eyes.
+          eye_width = 38;
+          eye_height = 13;
+          left_x = 18;
+          right_x = 72;
+          left_y = 37;
+          right_y = 37;
+          draw_pupils = false;
+          break;
+
+        case VoiceState::THINKING:
+          // Wide-open eyes while processing the request.
+          eye_width = 30;
+          eye_height = 38;
+          left_x = 22;
+          right_x = 76;
+          left_y = 19;
+          right_y = 19;
+          draw_pupils = false;
+          break;
+
+        case VoiceState::ANSWERING:
+          // A gentle vertical pulse gives the eyes a speaking rhythm.
+          eye_height = 24 + (int) (sinf(phase * 5.0f) * 4.0f);
+          left_y = 40 - eye_height / 2;
+          right_y = left_y;
+          draw_pupils = false;
+          break;
+
+        case VoiceState::IDLE:
+          // Handled above.
+          break;
+
+        case VoiceState::AWAKE:
+        default:
+          // Preserve the independently selected EMO expression while awake.
+          switch (id(face_expression)) {
+            case FaceMode::HAPPY:
+              eye_width = 38;
+              eye_height = 13;
+              left_x = 18;
+              right_x = 72;
+              left_y = 37;
+              right_y = 37;
+              draw_pupils = false;
+              break;
+
+            case FaceMode::SURPRISED:
+              eye_width = 30;
+              eye_height = 38;
+              left_x = 22;
+              right_x = 76;
+              left_y = 19;
+              right_y = 19;
+              pupil_radius = 4;
+              gaze = (int) (sinf(phase * 0.9f) * 2.0f);
+              break;
+
+            case FaceMode::SLEEPY:
+              eye_height = 17;
+              left_y = 34;
+              right_y = 34;
+              pupil_radius = 4;
+              gaze = (int) (sinf(phase * 0.3f) * 2.0f);
+              break;
+
+            case FaceMode::CONFUSED:
+              eye_height = 25;
+              left_y = 22;
+              right_y = 29;
+              pupil_radius = 5;
+              gaze = (int) (sinf(phase * 1.1f) * 4.0f);
+              break;
+
+            case FaceMode::WINK:
+              // Keep both eyes open while the Voice Assistant is active.
+              break;
+
+            case FaceMode::AUTO:
+            case FaceMode::NEUTRAL:
+            default: {
+              const float blink_phase = fmodf(t, 4300.0f);
+              const bool blink = blink_phase > 3950.0f && blink_phase < 4100.0f;
+              const float blink_amount = blink
+                  ? fabsf((blink_phase - 4025.0f) / 75.0f)
+                  : 1.0f;
+              eye_height = (int) (30.0f * blink_amount);
+              left_y = 25 + (30 - eye_height) / 2;
+              right_y = left_y;
+              left_closed = eye_height <= 3;
+              right_closed = left_closed;
+              break;
+            }
+          }
+          break;
+      }
+
+      // Morph each expression through a short blink-like transition.
+      const uint32_t transition_elapsed = t - id(face_transition_started);
+      if ((id(voice_state) == VoiceState::AWAKE) && transition_elapsed < 300) {
+        const float transition_progress = transition_elapsed / 300.0f;
+        const float transition_scale = transition_progress < 0.5f
+            ? 1.0f - transition_progress * 2.0f
+            : (transition_progress - 0.5f) * 2.0f;
+        const int unscaled_height = eye_height;
+        eye_height = (int) (eye_height * transition_scale);
+        left_y += (unscaled_height - eye_height) / 2;
+        right_y += (unscaled_height - eye_height) / 2;
+        left_closed = left_closed || eye_height <= 2;
+        right_closed = right_closed || eye_height <= 2;
+      }
+
+      // Build rounded rectangles from supported display primitives.
+      auto draw_eye = [&](int x, int y, int width, int height) {
+        const int radius = height / 3 < 6 ? height / 3 : 6;
+        if (radius <= 0) return;
+        it.filled_rectangle(x + radius, y, width - 2 * radius, height);
+        it.filled_rectangle(x, y + radius, width, height - 2 * radius);
+        it.filled_circle(x + radius, y + radius, radius);
+        it.filled_circle(x + width - radius - 1, y + radius, radius);
+        it.filled_circle(x + radius, y + height - radius - 1, radius);
+        it.filled_circle(x + width - radius - 1, y + height - radius - 1, radius);
+      };
+
+      if (!left_closed) {
+        draw_eye(left_x, left_y, eye_width, eye_height);
+      } else {
+        it.line(left_x + 3, 40, left_x + eye_width - 3, 40);
+      }
+
+      if (!right_closed) {
+        draw_eye(right_x, right_y, eye_width, eye_height);
+      } else {
+        it.line(right_x + 3, 40, right_x + eye_width - 3, 40);
+      }
+
+      // if (draw_pupils && !left_closed && !right_closed) {
+      //   const int pupil_y_left = left_y + eye_height / 2;
+      //   const int pupil_y_right = right_y + eye_height / 2;
+      //   const int pupil_x_left = left_x + eye_width / 2 + gaze;
+      //   const int pupil_x_right = right_x + eye_width / 2 + gaze;
+
+      //   it.filled_circle(pupil_x_left, pupil_y_left, pupil_radius, COLOR_OFF);
+      //   it.filled_circle(pupil_x_right, pupil_y_right, pupil_radius, COLOR_OFF);
+      //   it.filled_circle(pupil_x_left + 2, pupil_y_left - 2, 2, COLOR_ON);
+      //   it.filled_circle(pupil_x_right + 2, pupil_y_right - 2, 2, COLOR_ON);
+      // }

@@ -6,7 +6,7 @@ Das Projekt verwendet ausschließlich die bereits vorhandene Hardware von `devic
 
 ## Ziel
 
-Ein minimalistisches Gesicht im Stil des EMO-Roboters: Das Gesicht besteht nur aus zwei Augen. Die Mimik entsteht durch Animationen der Augenform und Blickrichtung.
+Ein minimalistisches Gesicht im Stil des EMO-Roboters: Das Gesicht besteht nur aus zwei Augen. Die Mimik entsteht durch Animationen der Augenform.
 
 Das vorhandene zweifarbige SSD1306-OLED bietet dafür zwei feste Anzeigebereiche:
 
@@ -39,7 +39,7 @@ Die derzeitigen Ausdrücke sind:
 - confused mit unterschiedlich hohen Augen,
 - wink mit einem geschlossenen Auge.
 
-Die Ausdrucksauswahl bleibt unabhängig vom Voice Assistant. Solange `VoiceState` nicht `IDLE` ist, zeigt das Display offene Augen; die zufälligen Gesichtsausdrücke laufen im Hintergrund weiter und werden nach Ende der Unterhaltung wieder sichtbar.
+Die Ausdrucksauswahl bleibt unabhängig vom Voice Assistant. Im Zustand `IDLE` zeigt das Display geschlossene Schlafaugen. Während einer Unterhaltung bleiben beide Augen offen; die zufällige Ausdrucksauswahl prägt dann ihre Form.
 
 Enthalten sind Wakeword-Erkennung, Listening, Verarbeitung und TTS-Antwort über das vorhandene Mikrofon und den Lautsprecher. Nicht enthalten sind Soundeffekte, LED-Strip, Tasten, Music Assistant und die Voice-Satellite-Modi. Die produktive Konfiguration `devices/voice_satellite_1.yaml` bleibt unverändert.
 

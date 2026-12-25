@@ -153,14 +153,14 @@ display:
         it.line(right_x + 3, 40, right_x + eye_width - 3, 40);
       }
 
-      if (draw_pupils && !left_closed && !right_closed) {
-        const int pupil_y_left = left_y + eye_height / 2;
-        const int pupil_y_right = right_y + eye_height / 2;
-        const int pupil_x_left = left_x + eye_width / 2 + gaze;
-        const int pupil_x_right = right_x + eye_width / 2 + gaze;
+      // if (draw_pupils && !left_closed && !right_closed) {
+      //   const int pupil_y_left = left_y + eye_height / 2;
+      //   const int pupil_y_right = right_y + eye_height / 2;
+      //   const int pupil_x_left = left_x + eye_width / 2 + gaze;
+      //   const int pupil_x_right = right_x + eye_width / 2 + gaze;
 
-        it.filled_circle(pupil_x_left, pupil_y_left, pupil_radius, COLOR_OFF);
-        it.filled_circle(pupil_x_right, pupil_y_right, pupil_radius, COLOR_OFF);
-        it.filled_circle(pupil_x_left + 2, pupil_y_left - 2, 2, COLOR_ON);
-        it.filled_circle(pupil_x_right + 2, pupil_y_right - 2, 2, COLOR_ON);
-      }
+      //   it.filled_circle(pupil_x_left, pupil_y_left, pupil_radius, COLOR_OFF);
+      //   it.filled_circle(pupil_x_right, pupil_y_right, pupil_radius, COLOR_OFF);
+      //   it.filled_circle(pupil_x_left + 2, pupil_y_left - 2, 2, COLOR_ON);
+      //   it.filled_circle(pupil_x_right + 2, pupil_y_right - 2, 2, COLOR_ON);
+      // }

@@ -25,7 +25,7 @@ foreach ($device in $devices) {
     Write-Host ''
     Write-Host "=== CONFIG: $($device.Name) ===" -ForegroundColor Cyan
 
-    & $esphome.Source config $device.FullName
+    & $esphome.Source config $device.FullName 1>$null
     $exitCode = $LASTEXITCODE
 
     if ($exitCode -eq 0) {

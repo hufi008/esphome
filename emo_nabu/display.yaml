@@ -131,7 +131,7 @@ display:
 
       // Build rounded rectangles from supported display primitives.
       auto draw_eye = [&](int x, int y, int width, int height) {
-        const int radius = height / 2 < 9 ? height / 2 : 9;
+        const int radius = height / 3 < 6 ? height / 3 : 6;
         if (radius <= 0) return;
         it.filled_rectangle(x + radius, y, width - 2 * radius, height);
         it.filled_rectangle(x, y + radius, width, height - 2 * radius);

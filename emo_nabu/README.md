@@ -21,10 +21,23 @@ Die eigenständige Testkonfiguration `devices/emo_nabu.yaml` übernimmt die Ger�
 
 Sie bindet bewusst nur den Basisbaustein und das benötigte SSD1306-Display ein. Der I²C-Bus wird direkt in der Testkonfiguration deklariert. Die umfangreiche Voice-Satellite-Hardwaredefinition wird nicht eingebunden, da sie neben dem Display auch Audio, Mikrofone, Lautsprecher, LEDs, Tasten und weitere Komponenten deklariert.
 
-Die erste Animation enthält:
-- weiches Blinzeln,
-- langsame Blickbewegungen,
-- geschlossene Augen während des Blinzelns.
+Die Animationen werden in zwei Bereiche getrennt:
+
+- `display.yaml` enthält ausschließlich das Zeichnen und die kontinuierliche Bewegung der Augen.
+- `main.yaml` wählt den aktiven Gesichtsausdruck. Derzeit geschieht das zufallsgesteuert.
+- `modes.h` definiert den gemeinsamen Enum `FaceMode`.
+
+Der Enum-Wert `FaceMode::AUTO` aktiviert die zufällige Auswahl. Andere Werte können von der Projektlogik gesetzt werden, zum Beispiel `id(face_mode) = FaceMode::HAPPY;`. Mit `FaceMode::AUTO` wird wieder auf die automatische Auswahl zurückgeschaltet.
+
+Die derzeitigen Ausdrücke sind:
+- neutral mit weichem Blinzeln und langsamer Blickbewegung,
+- happy mit zusammengekniffenen Augen,
+- überrascht mit großen Augen,
+- sleepy mit halb geschlossenen Augen,
+- confused mit unterschiedlich hohen Augen,
+- wink mit einem geschlossenen Auge.
+
+Die Darstellung liest nur `face_expression`; sie kennt weder den Zufallsgenerator noch die auslösende Projektlogik.
 
 Voice Assistant, Wake Word, Mikrofonverarbeitung, Sound, LED-Strip und die Voice-Satellite-Modi sind nicht Bestandteil dieses Prototyps. Die produktive Konfiguration `devices/voice_satellite_1.yaml` bleibt unverändert.
 

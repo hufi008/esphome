@@ -2,8 +2,7 @@
 
 substitutions:
   device_name: "esphome-web-f407a0"
-  friendly_name: "EMO Nabu"
-
+  friendly_name: "Voice Satellite 1"
   weather_entity: "weather.forecast_home"
   media_player_entity_id: "media_player.voice_satellite_1_music_player"
 
@@ -61,6 +60,9 @@ display:
       const uint32_t t = millis();
       const float phase = t / 1000.0f;
 
+      // Die gelbe Statuszone bleibt vom Gesicht getrennt.
+      it.line(0, 15, 127, 15);
+
       // Animation: ruhige Augenbewegung, gelegentliches Blinzeln.
       const float blink_phase = fmodf(t, 4300.0f);
       const bool blink = blink_phase > 3950.0f && blink_phase < 4100.0f;
@@ -75,7 +77,7 @@ display:
       const int left_x = 20;
       const int right_x = 74;
 
-      // Nur im blauen Displaybereich zeichnen (Zeilen 16 bis 63).
+      // Augen vollständig im blauen Displaybereich (Zeilen 16 bis 63).
       if (eye_height > 3) {
         it.filled_rounded_rectangle(left_x, eye_y, eye_width, eye_height, 9);
         it.filled_rounded_rectangle(right_x, eye_y, eye_width, eye_height, 9);
@@ -90,7 +92,7 @@ display:
         it.filled_circle(pupil_x_left + 2, pupil_y - 2, 2, COLOR_ON);
         it.filled_circle(pupil_x_right + 2, pupil_y - 2, 2, COLOR_ON);
       } else {
-        // Geschlossene Augen als schmale, leicht geschwungene Linien.
+        // Geschlossene Augen als schmale Linien.
         it.line(left_x + 3, 40, left_x + eye_width - 3, 40);
         it.line(right_x + 3, 40, right_x + eye_width - 3, 40);
       }

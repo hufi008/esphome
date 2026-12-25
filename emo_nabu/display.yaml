@@ -67,9 +67,10 @@ display:
       bool left_closed = false;
       bool right_closed = false;
 
-      // Select the eye shape. Motion within each expression remains continuous.
-      switch (id(face_expression)) {
-        case FaceMode::HAPPY:
+      // Voice states take priority over the independently selected expression.
+      switch (id(voice_state)) {
+        case VoiceState::LISTENING:
+          // Focused, slightly strained eyes.
           eye_width = 38;
           eye_height = 13;
           left_x = 18;
@@ -79,57 +80,96 @@ display:
           draw_pupils = false;
           break;
 
-        case FaceMode::SURPRISED:
+        case VoiceState::THINKING:
+          // Wide-open eyes while processing the request.
           eye_width = 30;
           eye_height = 38;
           left_x = 22;
           right_x = 76;
           left_y = 19;
           right_y = 19;
-          pupil_radius = 4;
-          gaze = (int) (sinf(phase * 0.9f) * 2.0f);
+          draw_pupils = false;
           break;
 
-        case FaceMode::SLEEPY:
-          eye_height = 17;
-          left_y = 34;
-          right_y = 34;
-          pupil_radius = 4;
-          gaze = (int) (sinf(phase * 0.3f) * 2.0f);
-          break;
-
-        case FaceMode::CONFUSED:
-          eye_height = 25;
-          left_y = 22;
-          right_y = 29;
-          pupil_radius = 5;
-          gaze = (int) (sinf(phase * 1.1f) * 4.0f);
-          break;
-
-        case FaceMode::WINK:
-          // Keep both eyes open while the Voice Assistant is active.
-          break;
-
-        case FaceMode::AUTO:
-        case FaceMode::NEUTRAL:
-        default: {
-          const float blink_phase = fmodf(t, 4300.0f);
-          const bool blink = blink_phase > 3950.0f && blink_phase < 4100.0f;
-          const float blink_amount = blink
-              ? fabsf((blink_phase - 4025.0f) / 75.0f)
-              : 1.0f;
-          eye_height = (int) (30.0f * blink_amount);
-          left_y = 25 + (30 - eye_height) / 2;
+        case VoiceState::ANSWERING:
+          // A gentle vertical pulse gives the eyes a speaking rhythm.
+          eye_height = 24 + (int) (sinf(phase * 5.0f) * 4.0f);
+          left_y = 40 - eye_height / 2;
           right_y = left_y;
-          left_closed = eye_height <= 3;
-          right_closed = left_closed;
+          draw_pupils = false;
           break;
-        }
+
+        case VoiceState::IDLE:
+          // Handled above.
+          break;
+
+        case VoiceState::AWAKE:
+        default:
+          // Preserve the independently selected EMO expression while awake.
+          switch (id(face_expression)) {
+            case FaceMode::HAPPY:
+              eye_width = 38;
+              eye_height = 13;
+              left_x = 18;
+              right_x = 72;
+              left_y = 37;
+              right_y = 37;
+              draw_pupils = false;
+              break;
+
+            case FaceMode::SURPRISED:
+              eye_width = 30;
+              eye_height = 38;
+              left_x = 22;
+              right_x = 76;
+              left_y = 19;
+              right_y = 19;
+              pupil_radius = 4;
+              gaze = (int) (sinf(phase * 0.9f) * 2.0f);
+              break;
+
+            case FaceMode::SLEEPY:
+              eye_height = 17;
+              left_y = 34;
+              right_y = 34;
+              pupil_radius = 4;
+              gaze = (int) (sinf(phase * 0.3f) * 2.0f);
+              break;
+
+            case FaceMode::CONFUSED:
+              eye_height = 25;
+              left_y = 22;
+              right_y = 29;
+              pupil_radius = 5;
+              gaze = (int) (sinf(phase * 1.1f) * 4.0f);
+              break;
+
+            case FaceMode::WINK:
+              // Keep both eyes open while the Voice Assistant is active.
+              break;
+
+            case FaceMode::AUTO:
+            case FaceMode::NEUTRAL:
+            default: {
+              const float blink_phase = fmodf(t, 4300.0f);
+              const bool blink = blink_phase > 3950.0f && blink_phase < 4100.0f;
+              const float blink_amount = blink
+                  ? fabsf((blink_phase - 4025.0f) / 75.0f)
+                  : 1.0f;
+              eye_height = (int) (30.0f * blink_amount);
+              left_y = 25 + (30 - eye_height) / 2;
+              right_y = left_y;
+              left_closed = eye_height <= 3;
+              right_closed = left_closed;
+              break;
+            }
+          }
+          break;
       }
 
       // Morph each expression through a short blink-like transition.
       const uint32_t transition_elapsed = t - id(face_transition_started);
-      if (transition_elapsed < 300) {
+      if ((id(voice_state) == VoiceState::AWAKE) && transition_elapsed < 300) {
         const float transition_progress = transition_elapsed / 300.0f;
         const float transition_scale = transition_progress < 0.5f
             ? 1.0f - transition_progress * 2.0f

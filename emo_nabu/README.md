@@ -39,7 +39,7 @@ Die derzeitigen Ausdrücke sind:
 - confused mit unterschiedlich hohen Augen,
 - wink mit einem geschlossenen Auge.
 
-Die Ausdrucksauswahl bleibt unabhängig vom Voice Assistant. Im Zustand `IDLE` zeigt das Display geschlossene Schlafaugen. Während einer Unterhaltung bleiben beide Augen offen; die zufällige Ausdrucksauswahl prägt dann ihre Form.
+Die Ausdrucksauswahl bleibt unabhängig vom Voice Assistant. Im Zustand `IDLE` zeigt das Display geschlossene Schlafaugen. Für `LISTENING` erscheinen angestrengt zusammengekniffene Augen, für `THINKING` weit aufgerissene Augen. Während `ANSWERING` pulsiert die Augenhöhe sanft und rhythmisch als eigene Sprechanimation. Im Zustand `AWAKE` bleibt die unabhängig gewählte Mimik sichtbar.
 
 Enthalten sind Wakeword-Erkennung, Listening, Verarbeitung und TTS-Antwort über das vorhandene Mikrofon und den Lautsprecher. Nicht enthalten sind Soundeffekte, LED-Strip, Tasten, Music Assistant und die Voice-Satellite-Modi. Die produktive Konfiguration `devices/voice_satellite_1.yaml` bleibt unverändert.
 

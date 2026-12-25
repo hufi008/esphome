@@ -79,7 +79,7 @@ display:
 
       // Abgerundete Augen aus den dokumentierten Grundformen zusammensetzen.
       // Der Radius schrumpft beim Blinzeln mit der Augenhöhe.
-      const int radius = std::min(9, eye_height / 2);
+      const int radius = eye_height / 2 < 9 ? eye_height / 2 : 9;
       auto draw_eye = [&](int x) {
         it.filled_rectangle(x + radius, eye_y, eye_width - 2 * radius, eye_height);
         it.filled_rectangle(x, eye_y + radius, eye_width, eye_height - 2 * radius);

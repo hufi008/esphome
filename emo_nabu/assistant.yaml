@@ -7,7 +7,7 @@ micro_wake_word:
     microphone: my_microphone
     bits_per_sample: 16
     channels: 0
-    gain_factor: 12
+    gain_factor: 20
   models:
     - model: okay_nabu
       id: wake_word_model
@@ -50,8 +50,8 @@ voice_assistant:
   speaker: my_hw_speaker
   micro_wake_word: wake_word_engine
   use_wake_word: false
-  auto_gain: 16dBFS
-  noise_suppression_level: 1
+  auto_gain: 24dBFS
+  noise_suppression_level: 2
   volume_multiplier: 2.0
   conversation_timeout: 300s
 

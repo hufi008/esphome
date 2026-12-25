@@ -21,25 +21,32 @@ interval:
 
           if (millis() < id(face_next_change)) return;
 
+          uint32_t duration = 0;
           switch (esphome::random_uint32() % 6) {
             case 0:
               id(face_expression) = FaceMode::NEUTRAL;
+              duration = 4000 + esphome::random_uint32() % 4000;
               break;
             case 1:
               id(face_expression) = FaceMode::HAPPY;
+              duration = 2500 + esphome::random_uint32() % 2000;
               break;
             case 2:
               id(face_expression) = FaceMode::SURPRISED;
+              duration = 1000 + esphome::random_uint32() % 800;
               break;
             case 3:
               id(face_expression) = FaceMode::SLEEPY;
+              duration = 3000 + esphome::random_uint32() % 2000;
               break;
             case 4:
               id(face_expression) = FaceMode::CONFUSED;
+              duration = 2500 + esphome::random_uint32() % 2000;
               break;
             default:
               id(face_expression) = FaceMode::WINK;
+              duration = 500 + esphome::random_uint32() % 400;
               break;
           }
 
-          id(face_next_change) = millis() + 3500 + esphome::random_uint32() % 5000;
+          id(face_next_change) = millis() + duration;

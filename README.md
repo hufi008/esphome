@@ -9,6 +9,7 @@ Dieses Repository bündelt mehrere ESPHome-Projekte, konkrete Gerätekonfigurati
 | **Saurons Auge** | Animiertes Auge mit Feuer-/Glutsimulation und Uhransichten auf einem runden GC9A01-Display. | [Projekt-README](saurons_eye/README.md) |
 | **Spoolman-Waage** | RFID-gestützte Spulenwaage mit HX711, PN532, OLED und Spoolman-Anbindung. | [Projekt-README](spoolman_scale/README.md) · [Home-Assistant-Erweiterung](spoolman_scale/homeassistant/README.md) |
 | **Voice Satellite** | ESP32-S3-basierter Home-Assistant-Sprachassistent mit Mikrofon, Audioausgabe, OLED und LED-Statusanzeige. | [Projekt-README](voice_satellite/README.md) |
+| **EMO Nabu** | EMO-inspirierte Augenanimation auf dem vorhandenen Voice-Satellite-OLED; zunächst als Display-Prototyp. | [Projekt-README](emo_nabu/README.md) |
 | **MusicBox** | Sendspin-Musikplayer mit Touchdisplay, I²S-Audio, Drehgeber und Bibliothek. | [Projekt-README](musicbox/README.md) |
 | **Akkubox** | Batteriebetriebenes Sendspin-Gerät mit reduziertem Funktionsumfang. | [Projekt-README](akkubox/README.md) |
 
@@ -25,7 +26,7 @@ Dieses Repository bündelt mehrere ESPHome-Projekte, konkrete Gerätekonfigurati
 | `devices/` | Konfigurationen konkreter Geräte: Board, Name, Pinbelegung, Substitutionen und Package-Auswahl |
 | `common/` | Wiederverwendbare Board-Grundlagen, generische Hardware-Bausteine und Sensor-Konfigurationen |
 | `musicbox/`, `akkubox/` | Projektpakete und Projekt-READMEs |
-| `saurons_eye/`, `spoolman_scale/`, `voice_satellite/` | Projektpakete und jeweilige Projekt-READMEs |
+| `saurons_eye/`, `spoolman_scale/`, `voice_satellite/`, `emo_nabu/` | Projektpakete und jeweilige Projekt-READMEs |
 | `my_components/` | Eigene ESPHome-Komponenten; Projektzuordnung und technische Dokumentation stehen in der [Komponentenübersicht](my_components/README.md) |
 | `sounds/` | Audiodateien des Voice Satellite |
 | `tests/` | Test- und Experimentierkonfigurationen |

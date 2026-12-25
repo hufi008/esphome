@@ -37,7 +37,7 @@ Die derzeitigen Ausdrücke sind:
 - confused mit unterschiedlich hohen Augen,
 - wink mit einem geschlossenen Auge.
 
-Die Darstellung liest nur `face_expression`; sie kennt weder den Zufallsgenerator noch die auslösende Projektlogik.
+Die Darstellung liest nur `face_expression`; sie kennt weder den Zufallsgenerator noch die auslösende Projektlogik. Ausdruckswechsel werden displayseitig durch eine kurze, blinzelartige Übergangsanimation geglättet.
 
 Voice Assistant, Wake Word, Mikrofonverarbeitung, Sound, LED-Strip und die Voice-Satellite-Modi sind nicht Bestandteil dieses Prototyps. Die produktive Konfiguration `devices/voice_satellite_1.yaml` bleibt unverändert.
 
@@ -61,4 +61,4 @@ Die vorhandenen Pin-Substitutions werden beibehalten; nicht benötigte Hardware 
 
 ## Status
 
-Projektstruktur und erste Display-Animationskonfiguration angelegt. Validierung, Compile und Hardwaretest stehen noch aus.
+Projektstruktur, getrennte Ausdruckssteuerung und erste zufallsgesteuerte Animationen angelegt. Validierung, Compile und Hardwaretest stehen noch aus.

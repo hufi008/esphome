@@ -1,0 +1,96 @@
+# EMO Nabu – Display-Prototyp auf Basis des Voice Satellite 1
+
+substitutions:
+  device_name: "esphome-web-f407a0"
+  friendly_name: "EMO Nabu"
+
+  weather_entity: "weather.forecast_home"
+  media_player_entity_id: "media_player.voice_satellite_1_music_player"
+
+  # OLED SSD1306 am I2C-Bus
+  i2c_sda_pin: "GPIO17"
+  i2c_scl_pin: "GPIO18"
+  ssd_addr: "0x3C"
+
+  # HTU21D (für den Prototyp nicht eingebunden)
+  htu21_addr: "0x40"
+
+  # WS2812 (für den Prototyp nicht eingebunden)
+  led_din_pin: "GPIO42"
+  led_count: "10"
+
+  # INMP441 (für den Prototyp nicht eingebunden)
+  mic_ws_pin: "GPIO06"
+  mic_sck_pin: "GPIO05"
+  mic_sd_pin: "GPIO04"
+
+  # MAX98357A (für den Prototyp nicht eingebunden)
+  spk_lrc_pin: "GPIO40"
+  spk_bclk_pin: "GPIO39"
+  spk_din_pin: "GPIO38"
+
+  # TTP221-Tasten (für den Prototyp nicht eingebunden)
+  btn_1_pin: "GPIO11"
+  btn_2_pin: "GPIO12"
+  btn_3_pin: "GPIO13"
+  btn_4_pin: "GPIO14"
+
+packages:
+  base: !include ../common/base-s3_devkitc_1.yaml
+
+esphome:
+  project:
+    name: "hufi.emo_nabu"
+    version: "0.1.0"
+
+i2c:
+  - id: common_i2c
+    sda: ${i2c_sda_pin}
+    scl: ${i2c_scl_pin}
+    scan: true
+    frequency: 400kHz
+
+display:
+  - platform: ssd1306_i2c
+    model: SSD1306_128X64
+    id: emo_display
+    i2c_id: common_i2c
+    address: ${ssd_addr}
+    update_interval: 40ms
+    lambda: |-
+      const uint32_t t = millis();
+      const float phase = t / 1000.0f;
+
+      // Animation: ruhige Augenbewegung, gelegentliches Blinzeln.
+      const float blink_phase = fmodf(t, 4300.0f);
+      const bool blink = blink_phase > 3950.0f && blink_phase < 4100.0f;
+      const float blink_amount = blink
+          ? fabsf((blink_phase - 4025.0f) / 75.0f)
+          : 1.0f;
+      const int eye_height = (int) (30.0f * blink_amount);
+      const int eye_y = 25 + (30 - eye_height) / 2;
+
+      const int gaze = (int) (sinf(phase * 0.65f) * 5.0f);
+      const int eye_width = 34;
+      const int left_x = 20;
+      const int right_x = 74;
+
+      // Nur im blauen Displaybereich zeichnen (Zeilen 16 bis 63).
+      if (eye_height > 3) {
+        it.filled_rounded_rectangle(left_x, eye_y, eye_width, eye_height, 9);
+        it.filled_rounded_rectangle(right_x, eye_y, eye_width, eye_height, 9);
+
+        const int pupil_y = eye_y + eye_height / 2;
+        const int pupil_x_left = left_x + eye_width / 2 + gaze;
+        const int pupil_x_right = right_x + eye_width / 2 + gaze;
+
+        it.filled_circle(pupil_x_left, pupil_y, 6, COLOR_OFF);
+        it.filled_circle(pupil_x_right, pupil_y, 6, COLOR_OFF);
+
+        it.filled_circle(pupil_x_left + 2, pupil_y - 2, 2, COLOR_ON);
+        it.filled_circle(pupil_x_right + 2, pupil_y - 2, 2, COLOR_ON);
+      } else {
+        // Geschlossene Augen als schmale, leicht geschwungene Linien.
+        it.line(left_x + 3, 40, left_x + eye_width - 3, 40);
+        it.line(right_x + 3, 40, right_x + eye_width - 3, 40);
+      }

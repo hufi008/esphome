@@ -16,6 +16,30 @@ micro_wake_word:
     - voice_assistant.start:
         wake_word: !lambda return wake_word;
 
+number:
+  - platform: template
+    id: emo_voice_volume
+    name: "Sprachlautstärke"
+    icon: mdi:volume-medium
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 15
+    restore_value: true
+    optimistic: true
+    set_action:
+      - speaker.volume_set:
+          id: my_hw_speaker
+          volume: !lambda return x / 100.0;
+
+esphome:
+  on_boot:
+    - priority: -100
+      then:
+        - speaker.volume_set:
+            id: my_hw_speaker
+            volume: !lambda return id(emo_voice_volume).state / 100.0;
+
 voice_assistant:
   id: va_engine
   microphone:
@@ -40,7 +64,7 @@ voice_assistant:
           - micro_wake_word.start:
 
   on_client_disconnected:
-    - micro_wake_word.stop:
+    - micro_wake_word.stop
     - lambda: id(voice_state) = VoiceState::IDLE;
 
   on_start:

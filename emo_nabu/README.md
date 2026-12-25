@@ -26,7 +26,7 @@ Die Animationen werden in zwei Bereiche getrennt:
 - `display.yaml` enthält das Zeichnen der Augen. Der Voice-Zustand übersteuert die Mimik: im Idle schlafen die Augen, nach dem Wakeword öffnen sie sich.
 - `main.yaml` wählt unabhängig davon den Gesichtsausdruck. Derzeit geschieht das zufallsgesteuert.
 - `audio.yaml` enthält nur Mikrofon, Lautsprecher und die beiden I²S-Busse.
-- `assistant.yaml` enthält `okay_nabu` und den Home-Assistant-Voice-Assistant.
+- `assistant.yaml` enthält `okay_nabu`, den Home-Assistant-Voice-Assistant und den Lautstärkeregler.
 - `modes.h` definiert die getrennten Enums `FaceMode` und `VoiceState`.
 
 Der Enum-Wert `FaceMode::AUTO` aktiviert die zufällige Auswahl. Andere Werte können von der Projektlogik gesetzt werden, zum Beispiel `id(face_mode) = FaceMode::HAPPY;`. Mit `FaceMode::AUTO` wird wieder auf die automatische Auswahl zurückgeschaltet.
@@ -41,7 +41,7 @@ Die derzeitigen Ausdrücke sind:
 
 Die Ausdrucksauswahl bleibt unabhängig vom Voice Assistant. Im Zustand `IDLE` zeigt das Display geschlossene Schlafaugen. Für `LISTENING` erscheinen angestrengt zusammengekniffene Augen, für `THINKING` weit aufgerissene Augen. Während `ANSWERING` pulsiert die Augenhöhe sanft und rhythmisch als eigene Sprechanimation. Im Zustand `AWAKE` bleibt die unabhängig gewählte Mimik sichtbar.
 
-Enthalten sind Wakeword-Erkennung, Listening, Verarbeitung und TTS-Antwort über das vorhandene Mikrofon und den Lautsprecher. Nicht enthalten sind Soundeffekte, LED-Strip, Tasten, Music Assistant und die Voice-Satellite-Modi. Die produktive Konfiguration `devices/voice_satellite_1.yaml` bleibt unverändert.
+Enthalten sind Wakeword-Erkennung, Listening, Verarbeitung und TTS-Antwort über das vorhandene Mikrofon und den Lautsprecher. Die Lautstärke der Sprachausgabe lässt sich über die Home-Assistant-Number-Entität **Sprachlautstärke** einstellen. Der Startwert beträgt 15 %; der zuletzt eingestellte Wert wird wiederhergestellt. Nicht enthalten sind Soundeffekte, LED-Strip, Tasten, Music Assistant und die Voice-Satellite-Modi. Die produktive Konfiguration `devices/voice_satellite_1.yaml` bleibt unverändert.
 
 ## Hardwarebasis
 
@@ -63,4 +63,4 @@ Die vorhandenen Pin-Substitutions für Display, INMP441-Mikrofon und MAX98357A-L
 
 ## Status
 
-Augenanimation und minimale Voice-Assistant-Konfiguration mit getrenntem Voice-Zustand angelegt. ESPHome-Konfigurationsprüfung, Compile und Hardwaretest stehen noch aus.
+Augenanimation und minimale Voice-Assistant-Konfiguration mit getrennter Voice-State-Steuerung und einstellbarer Sprachausgabe-Lautstärke angelegt. ESPHome-Konfigurationsprüfung, Compile und Hardwaretest stehen noch aus.

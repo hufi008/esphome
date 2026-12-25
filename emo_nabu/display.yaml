@@ -55,7 +55,6 @@ display:
         return;
       }
 
-      const bool voice_active = true;
       int eye_width = 34;
       int eye_height = 30;
       int left_x = 20;
@@ -69,8 +68,7 @@ display:
       bool right_closed = false;
 
       // Select the eye shape. Motion within each expression remains continuous.
-      if (!voice_active) {
-        switch (id(face_expression)) {
+      switch (id(face_expression)) {
         case FaceMode::HAPPY:
           eye_width = 38;
           eye_height = 13;
@@ -109,7 +107,7 @@ display:
           break;
 
         case FaceMode::WINK:
-          right_closed = true;
+          // Keep both eyes open while the Voice Assistant is active.
           break;
 
         case FaceMode::AUTO:
@@ -127,12 +125,11 @@ display:
           right_closed = left_closed;
           break;
         }
-        }
       }
 
       // Morph each expression through a short blink-like transition.
       const uint32_t transition_elapsed = t - id(face_transition_started);
-      if (!voice_active && transition_elapsed < 300) {
+      if (transition_elapsed < 300) {
         const float transition_progress = transition_elapsed / 300.0f;
         const float transition_scale = transition_progress < 0.5f
             ? 1.0f - transition_progress * 2.0f

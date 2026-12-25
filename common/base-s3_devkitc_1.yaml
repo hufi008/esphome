@@ -12,6 +12,8 @@ esp32:
   partitions: ../common/partitions_16MB.csv
   framework:
     type: esp-idf
+    advanced:
+      flash_chip: boya
     sdkconfig_options:
       CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_AND_LWIP_STACKS_IN_EXTERNAL_RAM: "y"
 

@@ -32,7 +32,10 @@ display:
       }
 
       const uint32_t now_ms = millis();
-      if (id(display_message3).empty() && id(display_message2).empty()) {
+      if (id(overlay_mode) == OverlayMode::MIC_TEST) {
+        it.print(0, 27, id(common_font_small), id(display_message1).c_str());
+        it.print(0, 45, id(common_font_small), id(display_message2).c_str());
+      } else if (id(display_message3).empty() && id(display_message2).empty()) {
         voice_satellite::scroll_marquee(it, cx, cy, width, id(common_font_huge),
                                         id(display_message1), TextAlign::CENTER, now_ms);
       } else if (id(display_message3).empty()) {

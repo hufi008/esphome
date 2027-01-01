@@ -6,6 +6,7 @@ substitutions:
   friendly_name: "Voice Satellite 1"
   weather_entity: "weather.forecast_home"
   media_player_entity_id: "media_player.voice_satellite_1_music_player"
+  wake_word_model: "okay_nabu"  # Okay Nabu
 
   # OLED SSD1306 am I2C-Bus
   i2c_sda_pin: "GPIO17"

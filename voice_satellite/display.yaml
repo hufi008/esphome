@@ -322,7 +322,8 @@ script:
                    id(display_message3).c_str());
       - component.update: common_display
 
-# Refresh the microphone test overlay while it is selected.
+# Prüfung und Aktualisierung einmal pro Sekunde.
+# Die normale Seite wechselt erst nach Ablauf ihrer eingestellten Anzeigedauer.
 interval:
   - interval: 1s
     then:
@@ -331,12 +332,6 @@ interval:
             lambda: return id(overlay_mode) == OverlayMode::MIC_TEST;
           then:
             - script.execute: update_content
-
-# Prüfung und Aktualisierung einmal pro Sekunde.
-# Die normale Seite wechselt erst nach Ablauf ihrer eingestellten Anzeigedauer.
-interval:
-  - interval: 1s
-    then:
       - lambda: |-
           id(info_pages_allowed) = false;
 

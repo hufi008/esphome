@@ -240,4 +240,5 @@ script:
             }
           }
           ESP_LOGD("ui_sound", "Playing sound '%s'", file_name.c_str());
-          id(va_player).play_file(sound_file, false, true);
+          // UI sounds are transient cues: start immediately and discard any stale queued cues.
+          id(va_player).play_file(sound_file, false, false);

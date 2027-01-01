@@ -211,6 +211,18 @@ script:
               id(display_message2) = " ";
               break;
 
+            case OverlayMode::MIC_TEST:
+              id(display_title) = "MIC TEST";
+              id(display_message1) = str_sprintf(
+                  "L  A:%0.f  P:%lu",
+                  id(mic_average_left),
+                  (unsigned long) id(mic_last_peak_left));
+              id(display_message2) = str_sprintf(
+                  "R  A:%0.f  P:%lu",
+                  id(mic_average_right),
+                  (unsigned long) id(mic_last_peak_right));
+              break;
+
             case OverlayMode::NONE:
               switch (id(assist_mode)) {
                 case AssistMode::LISTEN:
@@ -306,6 +318,16 @@ script:
                    id(display_message2).c_str(),
                    id(display_message3).c_str());
       - component.update: common_display
+
+# Refresh the microphone test overlay while it is selected.
+interval:
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            lambda: return id(overlay_mode) == OverlayMode::MIC_TEST;
+          then:
+            - script.execute: update_content
 
 # Prüfung und Aktualisierung einmal pro Sekunde.
 # Die normale Seite wechselt erst nach Ablauf ihrer eingestellten Anzeigedauer.

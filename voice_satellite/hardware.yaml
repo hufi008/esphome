@@ -105,24 +105,29 @@ globals:
     initial_value: '0'
 
 interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          id(mic_last_peak_left) = id(mic_peak_left);
+          id(mic_last_peak_right) = id(mic_peak_right);
+          id(sensor_mic_left_peak).publish_state(id(mic_last_peak_left));
+          id(sensor_mic_right_peak).publish_state(id(mic_last_peak_right));
+
+          id(mic_peak_left) = 0;
+          id(mic_peak_right) = 0;
+
   - interval: 5s
     then:
       - lambda: |-
           const uint32_t count = id(mic_sample_count);
           if (count > 0) {
-            id(mic_last_peak_left) = id(mic_peak_left);
-            id(mic_last_peak_right) = id(mic_peak_right);
             id(mic_average_left) = (float) id(mic_sum_left) / count;
             id(mic_average_right) = (float) id(mic_sum_right) / count;
 
-            id(sensor_mic_left_peak).publish_state(id(mic_last_peak_left));
-            id(sensor_mic_right_peak).publish_state(id(mic_last_peak_right));
             id(sensor_mic_left_average).publish_state(id(mic_average_left));
             id(sensor_mic_right_average).publish_state(id(mic_average_right));
           }
 
-          id(mic_peak_left) = 0;
-          id(mic_peak_right) = 0;
           id(mic_sum_left) = 0;
           id(mic_sum_right) = 0;
           id(mic_sample_count) = 0;

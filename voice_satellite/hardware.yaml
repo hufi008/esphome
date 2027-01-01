@@ -38,6 +38,95 @@ sensor:
     name: "WiFi Signal dB"
     update_interval: 30s
 
+  - platform: template
+    id: sensor_mic_left_peak
+    name: "Mic Left Peak"
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: sensor_mic_right_peak
+    name: "Mic Right Peak"
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: sensor_mic_left_average
+    name: "Mic Left Average"
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: sensor_mic_right_average
+    name: "Mic Right Average"
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: never
+
+globals:
+  - id: mic_peak_left
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+  - id: mic_peak_right
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+  - id: mic_sum_left
+    type: uint64_t
+    restore_value: no
+    initial_value: '0'
+  - id: mic_sum_right
+    type: uint64_t
+    restore_value: no
+    initial_value: '0'
+  - id: mic_sample_count
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+  - id: mic_average_left
+    type: float
+    restore_value: no
+    initial_value: '0.0f'
+  - id: mic_average_right
+    type: float
+    restore_value: no
+    initial_value: '0.0f'
+  - id: mic_last_peak_left
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+  - id: mic_last_peak_right
+    type: uint32_t
+    restore_value: no
+    initial_value: '0'
+
+interval:
+  - interval: 5s
+    then:
+      - lambda: |-
+          const uint32_t count = id(mic_sample_count);
+          if (count > 0) {
+            id(mic_last_peak_left) = id(mic_peak_left);
+            id(mic_last_peak_right) = id(mic_peak_right);
+            id(mic_average_left) = (float) id(mic_sum_left) / count;
+            id(mic_average_right) = (float) id(mic_sum_right) / count;
+
+            id(sensor_mic_left_peak).publish_state(id(mic_last_peak_left));
+            id(sensor_mic_right_peak).publish_state(id(mic_last_peak_right));
+            id(sensor_mic_left_average).publish_state(id(mic_average_left));
+            id(sensor_mic_right_average).publish_state(id(mic_average_right));
+          }
+
+          id(mic_peak_left) = 0;
+          id(mic_peak_right) = 0;
+          id(mic_sum_left) = 0;
+          id(mic_sum_right) = 0;
+          id(mic_sample_count) = 0;
+
 # Vier physische TTP221-Tasten
 binary_sensor:
   - platform: gpio
@@ -108,6 +197,55 @@ microphone:
     channel: stereo
     num_channels: 2
     i2s_mode: primary
+    on_data:
+      then:
+        - lambda: |-
+            if (x.empty()) return;
+
+            uint32_t max_left = id(mic_peak_left);
+            uint32_t max_right = id(mic_peak_right);
+            uint64_t sum_left = id(mic_sum_left);
+            uint64_t sum_right = id(mic_sum_right);
+            uint32_t sample_count = id(mic_sample_count);
+
+            // Each stereo frame contains two 32-bit samples (8 bytes).
+            for (size_t i = 0; i + 7 < x.size(); i += 8) {
+              const uint32_t raw_left =
+                  (static_cast<uint32_t>(x[i + 3]) << 24) |
+                  (static_cast<uint32_t>(x[i + 2]) << 16) |
+                  (static_cast<uint32_t>(x[i + 1]) << 8) |
+                  static_cast<uint32_t>(x[i]);
+              const uint32_t raw_right =
+                  (static_cast<uint32_t>(x[i + 7]) << 24) |
+                  (static_cast<uint32_t>(x[i + 6]) << 16) |
+                  (static_cast<uint32_t>(x[i + 5]) << 8) |
+                  static_cast<uint32_t>(x[i + 4]);
+
+              const int32_t left_sample = static_cast<int32_t>(raw_left);
+              const int32_t right_sample = static_cast<int32_t>(raw_right);
+              const uint64_t left_abs = left_sample < 0
+                  ? -static_cast<int64_t>(left_sample)
+                  : left_sample;
+              const uint64_t right_abs = right_sample < 0
+                  ? -static_cast<int64_t>(right_sample)
+                  : right_sample;
+
+              // Keep the existing 16-bit amplitude scale used by the old peak meter.
+              const uint32_t left_level = left_abs >> 16;
+              const uint32_t right_level = right_abs >> 16;
+
+              if (left_level > max_left) max_left = left_level;
+              if (right_level > max_right) max_right = right_level;
+              sum_left += left_level;
+              sum_right += right_level;
+              sample_count++;
+            }
+
+            id(mic_peak_left) = max_left;
+            id(mic_peak_right) = max_right;
+            id(mic_sum_left) = sum_left;
+            id(mic_sum_right) = sum_right;
+            id(mic_sample_count) = sample_count;
 
 # MAX98357A-Ausgang, Mixer und Resampler
 speaker:

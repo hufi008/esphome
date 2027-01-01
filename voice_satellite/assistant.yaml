@@ -10,7 +10,9 @@ micro_wake_word:
     channels: 0
     gain_factor: 12
   models:
-    - model: okay_nabu
+    # Selected per device via the wake_word_model substitution.
+    # Official options: okay_nabu, hey_jarvis, alexa, hey_mycroft.
+    - model: ${wake_word_model}
       id: wake_word_model
   on_wake_word_detected:
     - voice_assistant.start:

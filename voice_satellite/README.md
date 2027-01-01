@@ -1,6 +1,6 @@
 # Voice Satellite
 
-**Voice Satellite 1.2.0** ist ein ESPHome-basierter Sprachassistent für Home Assistant auf einem ESP32-S3 DevKitC-1. Das Gerät kombiniert ein Stereo-Mikrofon, einen Stereo-Lautsprecherausgang, ein OLED-Display, einen WS2812-LED-Strip und vier Tasten.
+**Voice Satellite 1.5.0** ist ein ESPHome-basierter Sprachassistent für Home Assistant auf einem ESP32-S3 DevKitC-1. Das Gerät kombiniert ein Stereo-Mikrofon, einen Stereo-Lautsprecherausgang, ein OLED-Display, einen WS2812-LED-Strip und vier Tasten.
 
 ## Funktionen
 

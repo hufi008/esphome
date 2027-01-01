@@ -75,6 +75,7 @@ select:
       - VOLUME
       - ERROR
       - ALARM
+      - MIC_TEST
     initial_option: NONE
     optimistic: false
     set_action:

@@ -5,8 +5,8 @@
 
 binary_sensor:
   - id: !extend my_button_1
-    on_press:
-      - lambda: id(play_ui_sound).execute(id(snd_click));
+    # on_press:
+    #   - lambda: id(play_ui_sound).execute(id(snd_click));
     on_multi_click:
       # Short press: Start or stop the Voice Assistant.
       - timing:
@@ -44,8 +44,8 @@ binary_sensor:
                 - switch.turn_on: music_player_power
 
   - id: !extend my_button_2
-    on_press:
-      - lambda: id(play_ui_sound).execute(id(snd_click));
+    # on_press:
+    #   - lambda: id(play_ui_sound).execute(id(snd_click));
     on_multi_click:
       # Short press: Toggle music playback.
       - timing:
@@ -79,8 +79,8 @@ binary_sensor:
                 - lambda: 'ESP_LOGW("buttons", "Music Assistant stop ERROR");'
 
   - id: !extend my_button_3
-    on_press:
-      - lambda: id(play_ui_sound).execute(id(snd_click));
+    # on_press:
+    #   - lambda: id(play_ui_sound).execute(id(snd_click));
     on_multi_click:
       # Short press: Decrease volume.
       - timing:
@@ -106,8 +106,8 @@ binary_sensor:
                 - media_player.mute: music_player
 
   - id: !extend my_button_4
-    on_press:
-      - lambda: id(play_ui_sound).execute(id(snd_click));
+    # on_press:
+    #   - lambda: id(play_ui_sound).execute(id(snd_click));
     on_multi_click:
       # Short press: Increase volume.
       - timing:

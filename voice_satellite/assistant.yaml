@@ -11,7 +11,13 @@ micro_wake_word:
     gain_factor: 12
   models:
     - model: okay_nabu
-      id: wake_word_model
+      id: okay_nabu_model
+    - model: hey_jarvis
+      id: hey_jarvis_model
+    - model: alexa
+      id: alexa_model
+    - model: hey_mycroft
+      id: hey_mycroft_model
   on_wake_word_detected:
     - voice_assistant.start:
         wake_word: !lambda return wake_word;

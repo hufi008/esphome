@@ -32,7 +32,25 @@ display:
       }
 
       const uint32_t now_ms = millis();
-      if (id(display_message3).empty() && id(display_message2).empty()) {
+      if (id(overlay_mode) == OverlayMode::MIC_TEST) {
+        it.print(0, 27, id(common_font_small), id(display_message1).c_str());
+        it.print(0, 45, id(common_font_small), id(display_message2).c_str());
+
+        // One-second peak level, scaled to the full 16-bit sample range.
+        const int left_bar_width = id(mic_last_peak_left) >= 32768
+            ? 128
+            : (int) (128.0f * id(mic_last_peak_left) / 32768.0f);
+        const int right_bar_width = id(mic_last_peak_right) >= 32768
+            ? 128
+            : (int) (128.0f * id(mic_last_peak_right) / 32768.0f);
+
+        if (left_bar_width > 0) {
+          it.filled_rectangle(0, 37, left_bar_width, 3);
+        }
+        if (right_bar_width > 0) {
+          it.filled_rectangle(0, 55, right_bar_width, 3);
+        }
+      } else if (id(display_message3).empty() && id(display_message2).empty()) {
         voice_satellite::scroll_marquee(it, cx, cy, width, id(common_font_huge),
                                         id(display_message1), TextAlign::CENTER, now_ms);
       } else if (id(display_message3).empty()) {
@@ -211,6 +229,18 @@ script:
               id(display_message2) = " ";
               break;
 
+            case OverlayMode::MIC_TEST:
+              id(display_title) = "MIC TEST";
+              id(display_message1) = str_sprintf(
+                  "L  A:%0.f  P:%lu",
+                  id(mic_average_left),
+                  (unsigned long) id(mic_last_peak_left));
+              id(display_message2) = str_sprintf(
+                  "R  A:%0.f  P:%lu",
+                  id(mic_average_right),
+                  (unsigned long) id(mic_last_peak_right));
+              break;
+
             case OverlayMode::NONE:
               switch (id(assist_mode)) {
                 case AssistMode::LISTEN:
@@ -312,6 +342,11 @@ script:
 interval:
   - interval: 1s
     then:
+      - if:
+          condition:
+            lambda: return id(overlay_mode) == OverlayMode::MIC_TEST;
+          then:
+            - script.execute: update_content
       - lambda: |-
           id(info_pages_allowed) = false;
 

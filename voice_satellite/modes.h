@@ -27,6 +27,7 @@ enum class OverlayMode : uint8_t {
   VOLUME = 1,
   ERROR = 2,
   ALARM = 3,
+  MIC_TEST = 4,
 };
 
 // Home-Assistant-Debug-Selects verwenden dieselben Namen wie die Enum-Werte.
@@ -77,6 +78,7 @@ inline constexpr ModeOption<OverlayMode> OVERLAY_MODE_OPTIONS[] = {
     {"VOLUME", OverlayMode::VOLUME},
     {"ERROR", OverlayMode::ERROR},
     {"ALARM", OverlayMode::ALARM},
+    {"MIC_TEST", OverlayMode::MIC_TEST},
 };
 
 inline bool content_mode_from_string(const char *name, ContentMode &mode) {
